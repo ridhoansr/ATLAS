@@ -250,6 +250,47 @@ class TugasController extends BaseController
         }
     }
 
+
+    public function ubahItem(int $id): ResponseInterface
+    {
+        $workspaceId = $this->workspaceId();
+        if (!(new LayananHakAkses())->boleh((int) session()->get('pengguna_id'), $workspaceId, 'tugas.ubah')) {
+            return $this->json(['berhasil' => false, 'pesan' => 'Anda tidak memiliki izin mengubah item.'], 403);
+        }
+        try {
+            (new \App\Libraries\LayananHierarkiTugas())->ubahItem($id, [
+                'nama_item' => $this->request->getPost('nama_item'),
+                'petugas_id' => $this->request->getPost('petugas_id'),
+                'tanggal_mulai' => $this->request->getPost('tanggal_mulai'),
+                'tenggat_waktu' => $this->request->getPost('tenggat_waktu'),
+                'catatan_internal' => $this->request->getPost('catatan_internal'),
+            ], $workspaceId, (int) session()->get('pengguna_id'));
+            return $this->json(['berhasil' => true, 'pesan' => 'Item tugas diperbarui.']);
+        } catch (RuntimeException $e) {
+            return $this->json(['berhasil' => false, 'pesan' => $e->getMessage()], 422);
+        } catch (Throwable $e) {
+            log_message('error', 'Ubah item tugas gagal: {pesan}', ['pesan' => $e->getMessage()]);
+            return $this->json(['berhasil' => false, 'pesan' => 'Item tugas gagal diperbarui.'], 500);
+        }
+    }
+
+    public function hapusItem(int $id): ResponseInterface
+    {
+        $workspaceId = $this->workspaceId();
+        if (!(new LayananHakAkses())->boleh((int) session()->get('pengguna_id'), $workspaceId, 'tugas.hapus')) {
+            return $this->json(['berhasil' => false, 'pesan' => 'Anda tidak memiliki izin mengarsipkan item.'], 403);
+        }
+        try {
+            (new \App\Libraries\LayananHierarkiTugas())->hapusItem($id, $workspaceId, (int) session()->get('pengguna_id'));
+            return $this->json(['berhasil' => true, 'pesan' => 'Item beserta seluruh turunannya diarsipkan.']);
+        } catch (RuntimeException $e) {
+            return $this->json(['berhasil' => false, 'pesan' => $e->getMessage()], 422);
+        } catch (Throwable $e) {
+            log_message('error', 'Arsip item tugas gagal: {pesan}', ['pesan' => $e->getMessage()]);
+            return $this->json(['berhasil' => false, 'pesan' => 'Item tugas gagal diarsipkan.'], 500);
+        }
+    }
+
     public function urutkanItem(): ResponseInterface
     {
         $workspaceId = $this->workspaceId();
