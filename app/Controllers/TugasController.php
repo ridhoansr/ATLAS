@@ -40,7 +40,7 @@ class TugasController extends BaseController
             'visibilitas' => trim((string) $this->request->getGet('visibilitas')),
         ];
         $tugas = (new TugasModel())->daftarWorkspace($workspaceId, $filter);
-        $layanan = new \\App\\Libraries\\LayananHierarkiTugas();
+        $layanan = new \App\Libraries\LayananHierarkiTugas();
         foreach ($tugas as &$item) {
             $item['ringkasan'] = $layanan->ringkasan((int) $item['id'], $workspaceId);
         }
@@ -189,7 +189,7 @@ class TugasController extends BaseController
     {
         $workspaceId = $this->workspaceId();
         try {
-            $layanan = new \\App\\Libraries\\LayananHierarkiTugas();
+            $layanan = new \App\Libraries\LayananHierarkiTugas();
             $tugas = (new TugasModel())->where('id', $id)->where('workspace_id', $workspaceId)
                 ->where('dihapus_pada', null)->first();
             if (!$tugas) return $this->json(['berhasil' => false, 'pesan' => 'Tugas tidak ditemukan.'], 404);
@@ -210,7 +210,7 @@ class TugasController extends BaseController
             return $this->json(['berhasil' => false, 'pesan' => 'Anda tidak memiliki izin menambah item tugas.'], 403);
         }
         try {
-            $id = (new \\App\\Libraries\\LayananHierarkiTugas())->tambah([
+            $id = (new \App\Libraries\LayananHierarkiTugas())->tambah([
                 'tugas_id' => (int) $this->request->getPost('tugas_id'),
                 'parent_id' => (int) $this->request->getPost('parent_id'),
                 'petugas_id' => (int) $this->request->getPost('petugas_id'),
@@ -235,7 +235,7 @@ class TugasController extends BaseController
             return $this->json(['berhasil' => false, 'pesan' => 'Anda tidak memiliki izin mengubah progres.'], 403);
         }
         try {
-            (new \\App\\Libraries\\LayananHierarkiTugas())->ubahProgres(
+            (new \App\Libraries\LayananHierarkiTugas())->ubahProgres(
                 $id, (string) $this->request->getPost('status'),
                 $this->request->getPost('persentase_progres') !== null ? (float) $this->request->getPost('persentase_progres') : null,
                 trim((string) $this->request->getPost('catatan_perubahan')),
@@ -258,7 +258,7 @@ class TugasController extends BaseController
         }
         $payload = $this->request->getJSON(true) ?? [];
         try {
-            (new \\App\\Libraries\\LayananHierarkiTugas())->urutkan(
+            (new \App\Libraries\LayananHierarkiTugas())->urutkan(
                 (int) ($payload['tugas_id'] ?? 0), (int) ($payload['parent_id'] ?? 0),
                 (array) ($payload['ids'] ?? []), $workspaceId
             );
