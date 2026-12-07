@@ -221,6 +221,7 @@
 
     async function bukaDetailAgenda(id) {
         try {
+            if (!pilihanFormulir) await muatPilihanFormulir();
             const respons = await fetch(konfigurasi.urlDetail + '/' + id, {credentials:'same-origin', headers:{'Accept':'application/json'}});
             const hasil = await respons.json();
             if (!respons.ok || !hasil.berhasil) throw new Error(hasil.pesan || 'Detail agenda gagal dimuat.');
