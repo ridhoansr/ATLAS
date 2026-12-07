@@ -96,11 +96,15 @@ class LayananHariLibur
             $this->db->transBegin();
             $transaksiDimulai = true;
 
-            $lama = $this->db->table('hari_libur_nasional')
-                ->where('tahun', $tahun)->where('status_aktif', 1)->get()->getResultArray();
+            $semuaLama = $this->db->table('hari_libur_nasional')
+                ->where('tahun', $tahun)->get()->getResultArray();
             $lamaIndex = [];
-            foreach ($lama as $item) {
+            $lamaAktifIndex = [];
+            foreach ($semuaLama as $item) {
                 $lamaIndex[$item['sidik_data']] = $item;
+                if ((int) $item['status_aktif'] === 1) {
+                    $lamaAktifIndex[$item['sidik_data']] = $item;
+                }
             }
 
             foreach ($barisUnik as $sidik => $baris) {
@@ -129,7 +133,7 @@ class LayananHariLibur
             }
 
             $sidikAktif = array_keys($barisUnik);
-            $sidikYangDinonaktifkan = array_diff(array_keys($lamaIndex), $sidikAktif);
+            $sidikYangDinonaktifkan = array_diff(array_keys($lamaAktifIndex), $sidikAktif);
             $hasil['jumlah_dinonaktifkan'] = count($sidikYangDinonaktifkan);
             if ($sidikAktif) {
                 $this->db->table('hari_libur_nasional')
