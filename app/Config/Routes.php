@@ -33,6 +33,15 @@ $routes->group('', ['filter' => 'autentikasi'], static function (RouteCollection
 
     // Modul OFFICE: seluruh endpoint admin wajib melewati autentikasi, workspace, dan hak akses.
     $routes->group('office', ['filter' => 'workspace:OFFICE'], static function (RouteCollection $routes): void {
+        // Modul Agenda OFFICE.
+        $routes->get('agenda', 'AgendaController::index', ['filter' => 'izin:agenda.lihat']);
+        $routes->get('agenda/data', 'AgendaController::dataKalender', ['filter' => 'izin:agenda.lihat']);
+        $routes->get('agenda/daftar', 'AgendaController::daftar', ['filter' => 'izin:agenda.lihat']);
+        $routes->post('agenda/simpan', 'AgendaController::simpan', ['filter' => 'izin:agenda.tambah']);
+        $routes->post('agenda/(:num)/kejadian', 'AgendaController::ubahKejadian/$1', ['filter' => 'izin:agenda.ubah']);
+        $routes->post('agenda/(:num)/berikutnya', 'AgendaController::ubahBerikutnya/$1', ['filter' => 'izin:agenda.ubah']);
+        $routes->post('agenda/(:num)/status', 'AgendaController::ubahStatus/$1', ['filter' => 'izin:agenda.ubah']);
+
         $routes->get('petugas', 'PetugasController::index', ['filter' => 'izin:petugas.lihat']);
         $routes->get('petugas/data', 'PetugasController::daftar', ['filter' => 'izin:petugas.lihat']);
         $routes->post('petugas/simpan', 'PetugasController::simpan');
