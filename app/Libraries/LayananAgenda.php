@@ -39,7 +39,10 @@ class LayananAgenda
                 ->orWhere('a.tanggal_akhir_pengulangan >=', $dari)
             ->groupEnd();
 
-        $this->terapkanFilterAgenda($builder, $filter);
+        // Status kejadian dapat berbeda dari status seri; filter status diterapkan setelah pengecualian.
+        $filterInduk = $filter;
+        unset($filterInduk['status']);
+        $this->terapkanFilterAgenda($builder, $filterInduk);
         $agenda = $builder->orderBy('a.tanggal_mulai', 'ASC')->get()->getResultArray();
         $hasil = [];
 
@@ -137,6 +140,8 @@ class LayananAgenda
     {
         $data = $this->normalisasiData($data);
         $this->validasiReferensi($data, $workspaceId);
+        $relasi = $this->ambilDataRelasi($data);
+        $this->hapusDataRelasi($data);
         $sekarang = date('Y-m-d H:i:s');
 
         $this->db->transBegin();
@@ -149,7 +154,7 @@ class LayananAgenda
             $id = $this->db->table('agenda')->insert($data, true);
             if (!$id) throw new RuntimeException('Agenda gagal disimpan.');
 
-            $this->simpanRelasi($id, $data, $penggunaId, $sekarang);
+            $this->simpanRelasi($id, $relasi, $penggunaId, $sekarang);
             $this->catatRiwayat($id, 'DIBUAT', null, $data, $penggunaId, $sekarang);
 
             if ($this->db->transStatus() === false) throw new RuntimeException('Penyimpanan agenda gagal.');
@@ -247,8 +252,19 @@ class LayananAgenda
 
         $baru = array_merge($lama, $perubahan);
         unset($baru['id'], $baru['agenda_induk_id'], $baru['workspace_id'], $baru['dihapus_pada']);
+        $durasiHari = (int) (new DateTimeImmutable($kejadian[0]['tanggal_mulai']))
+            ->diff(new DateTimeImmutable($kejadian[0]['tanggal_selesai']))->format('%a');
+        if (!array_key_exists('tanggal_mulai', $perubahan)) {
+            $baru['tanggal_mulai'] = $tanggalEfektif;
+        }
+        if (!array_key_exists('tanggal_selesai', $perubahan)) {
+            $baru['tanggal_selesai'] = (new DateTimeImmutable($tanggalEfektif))
+                ->modify('+' . $durasiHari . ' day')->format('Y-m-d');
+        }
         $baru = $this->normalisasiData($baru);
         $this->validasiReferensi($baru, $workspaceId);
+        $relasiBaru = $this->ambilDataRelasi($baru);
+        $this->hapusDataRelasi($baru);
 
         $tanggalPenutup = (new DateTimeImmutable($tanggalEfektif))->modify('-1 day')->format('Y-m-d');
         $sekarang = date('Y-m-d H:i:s');
@@ -271,7 +287,7 @@ class LayananAgenda
             $idBaru = $this->db->table('agenda')->insert($baru, true);
             if (!$idBaru) throw new RuntimeException('Rangkaian lanjutan gagal dibuat.');
 
-            $this->salinRelasi($agendaId, (int) $idBaru, $penggunaId, $sekarang);
+            $this->simpanRelasi((int) $idBaru, $relasiBaru, $penggunaId, $sekarang);
 
             // Pengecualian pada tanggal efektif dan setelahnya mengikuti seri baru.
             $pengecualian = $this->db->table('kejadian_agenda')
@@ -389,6 +405,20 @@ class LayananAgenda
         foreach ($data['pengingat'] ?? [] as $menit) {
             if ($menit < 0 || $menit > 525600) throw new RuntimeException('Nilai pengingat harus antara 0 hingga 525600 menit.');
         }
+    }
+
+    private function ambilDataRelasi(array $data): array
+    {
+        return [
+            'peserta' => $data['peserta'] ?? [],
+            'pengingat' => $data['pengingat'] ?? [],
+            'tugas' => $data['tugas'] ?? [],
+        ];
+    }
+
+    private function hapusDataRelasi(array &$data): void
+    {
+        unset($data['peserta'], $data['pengingat'], $data['tugas']);
     }
 
     private function simpanRelasi(int $agendaId, array $data, int $penggunaId, string $sekarang): void
