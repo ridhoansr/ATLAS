@@ -8,7 +8,7 @@ use Throwable;
 
 /**
  * Menyusun antrean pengingat Agenda dan Tugas.
- * Seluruh waktu operasional menggunakan zona Asia/Jakarta.
+ * Seluruh waktu operasional menggunakan zona Asia/Makassar.
  */
 class LayananPenjadwalanNotifikasi
 {
@@ -18,7 +18,7 @@ class LayananPenjadwalanNotifikasi
     public function __construct()
     {
         $this->db = db_connect();
-        $this->zona = new DateTimeZone('Asia/Jakarta');
+        $this->zona = new DateTimeZone('Asia/Makassar');
     }
 
     public function susunAntrean(): array
@@ -83,7 +83,7 @@ class LayananPenjadwalanNotifikasi
                             (string) $item['tanggal_mulai_asli'], $kode,
                             'Pengingat agenda',
                             'Agenda "' . $induk['judul_agenda'] . '" akan dimulai pada '
-                                . $waktuMulai->format('d-m-Y H:i') . ' WIB.',
+                                . $waktuMulai->format('d-m-Y H:i') . ' WITA.',
                             site_url('office/agenda'), $waktuKirim
                         );
                     }
@@ -129,7 +129,7 @@ class LayananPenjadwalanNotifikasi
                         $item['tenggat_waktu'], $kode,
                         'Pengingat tenggat tugas',
                         'Tugas "' . $item['judul_tugas'] . '" memiliki tenggat '
-                            . $waktuTenggat->format('d-m-Y H:i') . ' WIB.',
+                            . $waktuTenggat->format('d-m-Y H:i') . ' WITA.',
                         site_url('office/tugas'), $waktuKirim
                     );
                 }
