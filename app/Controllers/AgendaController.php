@@ -49,6 +49,52 @@ class AgendaController extends BaseController
         return $data;
     }
 
+
+    public function arsip()
+    {
+        if (!$this->boleh('lihat')) {
+            return redirect()->to(site_url('office/agenda'))->with('pesan_gagal', 'Anda tidak memiliki izin melihat arsip agenda.');
+        }
+
+        return view('atlas/agenda/arsip', ['judul' => 'Arsip Agenda']);
+    }
+
+    public function dataArsip(): ResponseInterface
+    {
+        if (!$this->boleh('lihat')) {
+            return $this->json(['berhasil' => false, 'pesan' => 'Anda tidak memiliki izin melihat arsip agenda.'], 403);
+        }
+
+        try {
+            $data = (new LayananAgenda())->daftarArsip($this->workspaceId());
+            return $this->json(['berhasil' => true, 'data' => $data]);
+        } catch (Throwable $e) {
+            log_message('error', 'Memuat arsip agenda gagal: {pesan}', ['pesan' => $e->getMessage()]);
+            return $this->json(['berhasil' => false, 'pesan' => 'Arsip agenda gagal dimuat.'], 500);
+        }
+    }
+
+    public function pulihkan(int $id): ResponseInterface
+    {
+        if (!$this->boleh('hapus')) {
+            return $this->json(['berhasil' => false, 'pesan' => 'Anda tidak memiliki izin memulihkan agenda.'], 403);
+        }
+
+        try {
+            (new LayananAgenda())->pulihkan(
+                $id,
+                $this->workspaceId(),
+                (int) session()->get('pengguna_id')
+            );
+            return $this->json(['berhasil' => true, 'pesan' => 'Agenda berhasil dipulihkan.']);
+        } catch (RuntimeException $e) {
+            return $this->json(['berhasil' => false, 'pesan' => $e->getMessage()], 404);
+        } catch (Throwable $e) {
+            log_message('error', 'Memulihkan agenda gagal: {pesan}', ['pesan' => $e->getMessage()]);
+            return $this->json(['berhasil' => false, 'pesan' => 'Agenda gagal dipulihkan.'], 500);
+        }
+    }
+
     public function index()
     {
         return view('atlas/agenda/index', ['judul' => 'Agenda OFFICE']);
