@@ -125,6 +125,54 @@ class PenggunaController extends BaseController
         }
     }
 
+    public function hapus($id)
+    {
+        if ($tolak = $this->pemilik()) return $tolak;
+
+        $id = (int) $id;
+        if ($id === (int) session()->get('pengguna_id')) {
+            return redirect()->to(site_url('pengguna'))->with('pesan_gagal', 'Akun yang sedang digunakan tidak dapat dihapus.');
+        }
+
+        $model = new PenggunaModel();
+        if (!$model->find($id)) {
+            return redirect()->to(site_url('pengguna'))->with('pesan_gagal', 'Data pengguna tidak ditemukan.');
+        }
+
+        $db = db_connect();
+        $targetPemilik = $db->table('pengguna_workspace pw')
+            ->join('peran r', 'r.id = pw.peran_id')
+            ->where('pw.pengguna_id', $id)
+            ->where('r.kode_peran', 'PEMILIK')
+            ->countAllResults();
+
+        if ($targetPemilik > 0) {
+            $pemilikLain = $db->table('pengguna_workspace pw')
+                ->join('peran r', 'r.id = pw.peran_id')
+                ->where('r.kode_peran', 'PEMILIK')
+                ->where('pw.pengguna_id !=', $id)
+                ->countAllResults();
+            if ($pemilikLain === 0) {
+                return redirect()->to(site_url('pengguna'))->with('pesan_gagal', 'Satu-satunya akun pemilik ATLAS tidak dapat dihapus.');
+            }
+        }
+
+        $db->transBegin();
+        try {
+            // Relasi workspace dihapus otomatis oleh foreign key CASCADE.
+            $model->delete($id);
+            if ($db->transStatus() === false) {
+                throw new \\RuntimeException('Transaksi penghapusan gagal.');
+            }
+            $db->transCommit();
+            return redirect()->to(site_url('pengguna'))->with('pesan_sukses', 'Pengguna berhasil dihapus.');
+        } catch (\\Throwable $e) {
+            $db->transRollback();
+            log_message('error', 'Gagal menghapus pengguna ATLAS: {pesan}', ['pesan' => $e->getMessage()]);
+            return redirect()->to(site_url('pengguna'))->with('pesan_gagal', 'Pengguna gagal dihapus. Periksa relasi data dan coba kembali.');
+        }
+    }
+
     public function ubahStatus($id)
     {
         if ($tolak=$this->pemilik()) return $tolak;
