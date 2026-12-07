@@ -1,0 +1,32 @@
+.agenda-toolbar{border-radius:1rem}
+.agenda-search{width:min(100%,260px)}
+.agenda-filter{width:auto;min-width:145px}
+#kalender-agenda{min-height:620px}
+#kalender-agenda .fc{--fc-border-color:#e9eef4;--fc-button-bg-color:#24466d;--fc-button-border-color:#24466d;--fc-button-hover-bg-color:#183653;--fc-button-hover-border-color:#183653;--fc-button-active-bg-color:#32a9bd;--fc-button-active-border-color:#32a9bd;--fc-today-bg-color:rgba(50,184,207,.09);color:#24364b}
+#kalender-agenda .fc-toolbar-title{font-size:1.2rem;font-weight:700;color:#172b4d}
+#kalender-agenda .fc-button{border-radius:.55rem!important;text-transform:capitalize;box-shadow:none!important}
+#kalender-agenda .fc-daygrid-day-number{color:#50627a;text-decoration:none;padding:.45rem}
+#kalender-agenda .fc-event{border:0;border-radius:6px;padding:2px 4px;font-size:.76rem;cursor:pointer}
+#kalender-agenda .fc-daygrid-event-dot{display:none}
+#kalender-agenda .fc-highlight{background:rgba(50,184,207,.2)}
+.agenda-list-item{display:flex;gap:14px;padding:14px 4px;border-bottom:1px solid #edf1f5}
+.agenda-list-item:last-child{border-bottom:0}
+.agenda-date{width:54px;min-width:54px;height:58px;border-radius:13px;background:#eff7fb;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#24466d}
+.agenda-date strong{font-size:1.2rem;line-height:1.1}
+.agenda-date span{font-size:.68rem;text-transform:uppercase;font-weight:700}
+.agenda-list-title{font-weight:650;color:#20344c}
+.agenda-list-meta{font-size:.8rem;color:#718096;display:flex;flex-wrap:wrap;gap:10px;margin-top:5px}
+.agenda-status{font-size:.68rem;font-weight:700;border-radius:30px;padding:4px 9px;background:#eef2f7;color:#53657a;white-space:nowrap}
+.agenda-status[data-status="SELESAI"]{background:#e6f6ed;color:#218653}
+.agenda-status[data-status="BERLANGSUNG"]{background:#e4f4fb;color:#147b9b}
+.agenda-status[data-status="DITUNDA"]{background:#fff4df;color:#a66b08}
+.agenda-status[data-status="DIBATALKAN"]{background:#fdebec;color:#bd3e48}
+@media(max-width:767.98px){
+    .agenda-search,.agenda-filter{width:100%}
+    #kalender-agenda{min-height:540px}
+    #kalender-agenda .fc-toolbar{display:flex;flex-direction:column;gap:10px;align-items:stretch}
+    #kalender-agenda .fc-toolbar-chunk{display:flex;justify-content:center}
+    #kalender-agenda .fc-toolbar-title{font-size:1rem}
+    #kalender-agenda .fc-header-toolbar{margin-bottom:.8rem!important}
+    .agenda-list-item{gap:10px}
+}
