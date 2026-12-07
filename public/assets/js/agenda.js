@@ -10,6 +10,10 @@ document.addEventListener('DOMContentLoaded', function () {
     const keterangan = document.getElementById('agenda-keterangan-daftar');
     const kataKunci = document.getElementById('agenda-kata-kunci');
     const filterStatus = document.getElementById('agenda-filter-status');
+    const filterJenis = document.getElementById('agenda-filter-jenis');
+    const filterPJ = document.getElementById('agenda-filter-pj');
+    const filterPeserta = document.getElementById('agenda-filter-peserta');
+    const filterPengulangan = document.getElementById('agenda-filter-pengulangan');
     const tombolRentang = document.getElementById('agenda-mode-rentang');
     const petunjukRentang = document.getElementById('agenda-petunjuk-rentang');
     const labelRentang = document.getElementById('agenda-label-rentang');
@@ -68,6 +72,10 @@ document.addEventListener('DOMContentLoaded', function () {
         const parameter = new URLSearchParams();
         if (kataKunci.value.trim()) parameter.set('q', kataKunci.value.trim());
         if (filterStatus.value) parameter.set('status', filterStatus.value);
+        if (filterJenis.value) parameter.set('jenis_agenda_id', filterJenis.value);
+        if (filterPJ.value) parameter.set('penanggung_jawab_id', filterPJ.value);
+        if (filterPeserta.value) parameter.set('peserta_id', filterPeserta.value);
+        if (filterPengulangan.value) parameter.set('aturan_pengulangan', filterPengulangan.value);
         return parameter;
     }
 
@@ -256,6 +264,11 @@ document.addEventListener('DOMContentLoaded', function () {
         document.getElementById('agenda-pj').innerHTML = '<option value="">Belum ditentukan</option>' + isiOpsi(pilihanFormulir.pengguna, 'nama_lengkap', 'id');
         document.getElementById('agenda-peserta').innerHTML = isiOpsi(pilihanFormulir.pengguna, 'nama_lengkap', 'id');
         document.getElementById('agenda-tugas').innerHTML = isiOpsi(pilihanFormulir.tugas, 'judul_tugas', 'id');
+
+        filterJenis.innerHTML = '<option value="">Semua jenis</option>' + isiOpsi(pilihanFormulir.jenis, 'nama_jenis', 'id');
+        const opsiPengguna = isiOpsi(pilihanFormulir.pengguna, 'nama_lengkap', 'id');
+        filterPJ.innerHTML = '<option value="">Semua penanggung jawab</option>' + opsiPengguna;
+        filterPeserta.innerHTML = '<option value="">Semua peserta</option>' + opsiPengguna;
     }
 
     function resetFormAgenda() {
@@ -385,6 +398,10 @@ document.addEventListener('DOMContentLoaded', function () {
         modeRentang = false;
         kataKunci.value = '';
         filterStatus.value = '';
+        filterJenis.value = '';
+        filterPJ.value = '';
+        filterPeserta.value = '';
+        filterPengulangan.value = '';
         petunjukRentang.classList.add('d-none');
         tombolRentang.classList.remove('active');
         kalender.getEventById('agenda-rentang-terpilih')?.remove();
@@ -401,7 +418,9 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     kataKunci.addEventListener('input', filterBerubah);
-    filterStatus.addEventListener('change', filterBerubah);
+    [filterStatus, filterJenis, filterPJ, filterPeserta, filterPengulangan].forEach(function (filter) {
+        filter.addEventListener('change', filterBerubah);
+    });
 
     document.addEventListener('keydown', function (event) {
         if (event.key === 'Escape' && modeRentang) {
