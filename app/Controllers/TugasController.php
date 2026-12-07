@@ -3,6 +3,7 @@
 namespace App\Controllers;
 
 use App\Libraries\LayananTugas;
+use App\Libraries\LayananHakAkses;
 use App\Models\PetugasModel;
 use App\Models\RincianTugasModel;
 use App\Models\TugasModel;
@@ -53,6 +54,11 @@ class TugasController extends BaseController
         if (!$workspaceId) return $this->json(['berhasil' => false, 'pesan' => 'Workspace OFFICE tidak aktif.'], 403);
 
         $id = (int) $this->request->getPost('id');
+        $izin = new LayananHakAkses();
+        $kodeIzin = $id > 0 ? 'tugas.ubah' : 'tugas.tambah';
+        if (!$izin->boleh((int) session()->get('pengguna_id'), $workspaceId, $kodeIzin)) {
+            return $this->json(['berhasil' => false, 'pesan' => 'Anda tidak memiliki izin untuk aksi ini.'], 403);
+        }
         $data = [
             'judul_tugas' => trim((string) $this->request->getPost('judul_tugas')),
             'deskripsi_publik' => trim((string) $this->request->getPost('deskripsi_publik')),
