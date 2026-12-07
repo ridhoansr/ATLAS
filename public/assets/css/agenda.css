@@ -84,3 +84,24 @@
         padding-right:1rem!important;
     }
 }
+
+
+/* Penanda hari libur dari API OPICA pada kalender Agenda OFFICE. */
+#kalender-agenda .fc-event.event-libur-nasional{
+    background-color:#dc3545!important;
+    border-color:#dc3545!important;
+    color:#fff!important;
+}
+#kalender-agenda .fc-event.event-cuti-bersama{
+    background-color:#e69a27!important;
+    border-color:#e69a27!important;
+    color:#30200a!important;
+}
+#kalender-agenda .fc-event.event-libur-nasional .fc-event-title,
+#kalender-agenda .fc-event.event-cuti-bersama .fc-event-title{
+    font-weight:650;
+}
+#kalender-agenda .fc-daygrid-day.fc-day-sat,
+#kalender-agenda .fc-daygrid-day.fc-day-sun{
+    background-color:rgba(220,53,69,.035);
+}
