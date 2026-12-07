@@ -93,6 +93,8 @@ class AgendaController extends BaseController
                     'jenis_agenda_id' => $this->request->getGet('jenis_agenda_id'),
                     'status' => $this->request->getGet('status'),
                     'aturan_pengulangan' => $this->request->getGet('aturan_pengulangan'),
+                    'penanggung_jawab_id' => $this->request->getGet('penanggung_jawab_id'),
+                    'peserta_id' => $this->request->getGet('peserta_id'),
                     'kata_kunci' => trim((string) $this->request->getGet('q')),
                     'tanggal_dari' => $this->request->getGet('dari'),
                     'tanggal_sampai' => $this->request->getGet('sampai'),
