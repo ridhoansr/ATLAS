@@ -35,12 +35,12 @@ $routes->group('', ['filter' => 'autentikasi'], static function (RouteCollection
     $routes->group('office', ['filter' => 'workspace:OFFICE'], static function (RouteCollection $routes): void {
         $routes->get('petugas', 'PetugasController::index', ['filter' => 'izin:petugas.lihat']);
         $routes->get('petugas/data', 'PetugasController::daftar', ['filter' => 'izin:petugas.lihat']);
-        $routes->post('petugas/simpan', 'PetugasController::simpan', ['filter' => 'izin:petugas.tambah']);
+        $routes->post('petugas/simpan', 'PetugasController::simpan');
         $routes->post('petugas/(:num)/status', 'PetugasController::ubahStatus/$1', ['filter' => 'izin:petugas.nonaktifkan']);
 
         $routes->get('tugas', 'TugasController::index', ['filter' => 'izin:tugas.lihat']);
         $routes->get('tugas/data', 'TugasController::daftar', ['filter' => 'izin:tugas.lihat']);
-        $routes->post('tugas/simpan', 'TugasController::simpan', ['filter' => 'izin:tugas.tambah']);
+        $routes->post('tugas/simpan', 'TugasController::simpan');
         $routes->post('tugas/(:num)/hapus', 'TugasController::hapus/$1', ['filter' => 'izin:tugas.hapus']);
         $routes->get('tugas/(:num)/rincian', 'TugasController::rincian/$1', ['filter' => 'izin:tugas.lihat']);
         $routes->post('tugas/rincian/tambah', 'TugasController::tambahRincian', ['filter' => 'izin:tugas.tambah']);
