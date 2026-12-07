@@ -4,6 +4,7 @@ namespace Config;
 
 use App\Filters\AutentikasiFilter;
 use App\Filters\WorkspaceFilter;
+use App\Filters\IzinFilter;
 use CodeIgniter\Config\Filters as BaseFilters;
 use CodeIgniter\Filters\Cors;
 use CodeIgniter\Filters\CSRF;
@@ -29,6 +30,7 @@ class Filters extends BaseFilters
         'performance'   => PerformanceMetrics::class,
         'autentikasi'   => AutentikasiFilter::class,
         'workspace'     => WorkspaceFilter::class,
+        'izin'          => IzinFilter::class,
     ];
 
     public array $required = [
