@@ -22,6 +22,7 @@ $routes->group('', ['filter' => 'autentikasi'], static function (RouteCollection
     $routes->get('pengguna/(:num)/edit', 'PenggunaController::edit/$1');
     $routes->post('pengguna/(:num)/perbarui', 'PenggunaController::perbarui/$1');
     $routes->post('pengguna/(:num)/status', 'PenggunaController::ubahStatus/$1');
+    $routes->post('pengguna/(:num)/hapus', 'PenggunaController::hapus/$1');
 
     // Setiap area memerlukan sesi workspace yang sesuai dan validasi keanggotaan.
     $routes->get('home', 'WorkspaceAreaController::home', ['filter' => 'workspace:HOME']);
