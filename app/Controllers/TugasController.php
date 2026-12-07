@@ -183,4 +183,89 @@ class TugasController extends BaseController
             return $this->json(['berhasil' => false, 'pesan' => 'Perubahan progres gagal disimpan.'], 500);
         }
     }
+
+    // Mengambil pohon item bertingkat untuk satu tugas.
+    public function pohon(int $id): ResponseInterface
+    {
+        $workspaceId = $this->workspaceId();
+        try {
+            $layanan = new \\App\\Libraries\\LayananHierarkiTugas();
+            $tugas = (new TugasModel())->where('id', $id)->where('workspace_id', $workspaceId)
+                ->where('dihapus_pada', null)->first();
+            if (!$tugas) return $this->json(['berhasil' => false, 'pesan' => 'Tugas tidak ditemukan.'], 404);
+            $petugas = (new PetugasModel())->where('workspace_id', $workspaceId)
+                ->where('status_aktif', 1)->orderBy('nama_petugas')->findAll();
+            return $this->json(['berhasil' => true, 'tugas' => $tugas, 'pohon' => $layanan->pohon($id, $workspaceId),
+                'petugas' => $petugas, 'ringkasan' => $layanan->ringkasan($id, $workspaceId)]);
+        } catch (Throwable $e) {
+            return $this->json(['berhasil' => false, 'pesan' => $e->getMessage()], 422);
+        }
+    }
+
+    public function tambahItem(): ResponseInterface
+    {
+        $workspaceId = $this->workspaceId();
+        $izin = new LayananHakAkses();
+        if (!$izin->boleh((int) session()->get('pengguna_id'), $workspaceId, 'tugas.tambah')) {
+            return $this->json(['berhasil' => false, 'pesan' => 'Anda tidak memiliki izin menambah item tugas.'], 403);
+        }
+        try {
+            $id = (new \\App\\Libraries\\LayananHierarkiTugas())->tambah([
+                'tugas_id' => (int) $this->request->getPost('tugas_id'),
+                'parent_id' => (int) $this->request->getPost('parent_id'),
+                'petugas_id' => (int) $this->request->getPost('petugas_id'),
+                'nama_item' => $this->request->getPost('nama_item'),
+                'tanggal_mulai' => $this->request->getPost('tanggal_mulai'),
+                'tenggat_waktu' => $this->request->getPost('tenggat_waktu'),
+                'catatan_internal' => $this->request->getPost('catatan_internal'),
+            ], $workspaceId, (int) session()->get('pengguna_id'));
+            return $this->json(['berhasil' => true, 'id' => $id, 'pesan' => 'Item tugas berhasil ditambahkan.']);
+        } catch (RuntimeException $e) {
+            return $this->json(['berhasil' => false, 'pesan' => $e->getMessage()], 422);
+        } catch (Throwable $e) {
+            log_message('error', 'Tambah item hierarki gagal: {pesan}', ['pesan' => $e->getMessage()]);
+            return $this->json(['berhasil' => false, 'pesan' => 'Item tugas gagal disimpan.'], 500);
+        }
+    }
+
+    public function progresItem(int $id): ResponseInterface
+    {
+        $workspaceId = $this->workspaceId();
+        if (!(new LayananHakAkses())->boleh((int) session()->get('pengguna_id'), $workspaceId, 'tugas.ubah')) {
+            return $this->json(['berhasil' => false, 'pesan' => 'Anda tidak memiliki izin mengubah progres.'], 403);
+        }
+        try {
+            (new \\App\\Libraries\\LayananHierarkiTugas())->ubahProgres(
+                $id, (string) $this->request->getPost('status'),
+                $this->request->getPost('persentase_progres') !== null ? (float) $this->request->getPost('persentase_progres') : null,
+                trim((string) $this->request->getPost('catatan_perubahan')),
+                $workspaceId, (int) session()->get('pengguna_id')
+            );
+            return $this->json(['berhasil' => true, 'pesan' => 'Progres item diperbarui.']);
+        } catch (RuntimeException $e) {
+            return $this->json(['berhasil' => false, 'pesan' => $e->getMessage()], 422);
+        } catch (Throwable $e) {
+            log_message('error', 'Ubah progres item gagal: {pesan}', ['pesan' => $e->getMessage()]);
+            return $this->json(['berhasil' => false, 'pesan' => 'Perubahan progres gagal disimpan.'], 500);
+        }
+    }
+
+    public function urutkanItem(): ResponseInterface
+    {
+        $workspaceId = $this->workspaceId();
+        if (!(new LayananHakAkses())->boleh((int) session()->get('pengguna_id'), $workspaceId, 'tugas.ubah')) {
+            return $this->json(['berhasil' => false, 'pesan' => 'Anda tidak memiliki izin mengurutkan item.'], 403);
+        }
+        $payload = $this->request->getJSON(true) ?? [];
+        try {
+            (new \\App\\Libraries\\LayananHierarkiTugas())->urutkan(
+                (int) ($payload['tugas_id'] ?? 0), (int) ($payload['parent_id'] ?? 0),
+                (array) ($payload['ids'] ?? []), $workspaceId
+            );
+            return $this->json(['berhasil' => true, 'pesan' => 'Urutan tugas berhasil disimpan.']);
+        } catch (RuntimeException $e) {
+            return $this->json(['berhasil' => false, 'pesan' => $e->getMessage()], 422);
+        }
+    }
+
 }
