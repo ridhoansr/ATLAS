@@ -28,6 +28,13 @@
         return tahun + '-' + bulan + '-' + hari;
     }
 
+    function tambahHari(tanggal, jumlah) {
+        const bagian = tanggal.split('-').map(Number);
+        const objek = new Date(bagian[0], bagian[1] - 1, bagian[2]);
+        objek.setDate(objek.getDate() + jumlah);
+        return tanggalLokal(objek);
+    }
+
     function formatTanggal(tanggal) {
         return new Intl.DateTimeFormat('id-ID', {
             weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
@@ -137,7 +144,7 @@
                         id: item.agenda_id + '-' + item.tanggal_mulai_asli,
                         title: item.judul_agenda,
                         start: item.sepanjang_hari ? item.tanggal_mulai : item.tanggal_mulai + (item.waktu_mulai ? 'T' + item.waktu_mulai : ''),
-                        end: item.sepanjang_hari ? new Date(new Date(item.tanggal_selesai + 'T00:00:00').getTime() + 86400000).toISOString().slice(0,10) : undefined,
+                        end: item.sepanjang_hari ? tambahHari(item.tanggal_selesai, 1) : (item.waktu_selesai ? item.tanggal_selesai + 'T' + item.waktu_selesai : undefined),
                         allDay: !!item.sepanjang_hari,
                         backgroundColor: item.warna || '#2878C7',
                         borderColor: item.warna || '#2878C7',
@@ -171,7 +178,7 @@
             petunjukRentang.classList.add('d-none');
             tombolRentang.classList.remove('active');
             kalender.removeAllEvents();
-            kalender.addEvent({start:awal, end:new Date(new Date(akhir + 'T00:00:00').getTime() + 86400000).toISOString().slice(0,10), display:'background', color:'rgba(50,184,207,.18)'});
+            kalender.addEvent({start:awal, end:tambahHari(akhir, 1), display:'background', color:'rgba(50,184,207,.18)'});
             muatRentang(awal, akhir, 'Agenda dari ' + formatTanggal(awal) + ' sampai ' + formatTanggal(akhir));
         },
         eventClick: function (info) {
