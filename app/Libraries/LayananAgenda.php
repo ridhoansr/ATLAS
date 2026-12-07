@@ -497,8 +497,10 @@ class LayananAgenda
         $data['penanggung_jawab_id'] = !empty($data['penanggung_jawab_id']) ? (int) $data['penanggung_jawab_id'] : null;
         $data['tanggal_mulai'] = (string) ($data['tanggal_mulai'] ?? '');
         $data['tanggal_selesai'] = (string) ($data['tanggal_selesai'] ?? '');
-        $data['waktu_mulai'] = !empty($data['sepanjang_hari']) ? null : ($data['waktu_mulai'] ?? null);
-        $data['waktu_selesai'] = !empty($data['sepanjang_hari']) ? null : ($data['waktu_selesai'] ?? null);
+        $data['waktu_mulai'] = !empty($data['sepanjang_hari']) || empty($data['waktu_mulai']) ? null : $data['waktu_mulai'];
+        $data['waktu_selesai'] = !empty($data['sepanjang_hari']) || empty($data['waktu_selesai']) ? null : $data['waktu_selesai'];
+        $data['tanggal_akhir_pengulangan'] = !empty($data['tanggal_akhir_pengulangan']) ? $data['tanggal_akhir_pengulangan'] : null;
+        $data['jumlah_pengulangan'] = !empty($data['jumlah_pengulangan']) ? (int) $data['jumlah_pengulangan'] : null;
         $data['sepanjang_hari'] = (int) !empty($data['sepanjang_hari']);
         $data['aturan_pengulangan'] = strtoupper((string) ($data['aturan_pengulangan'] ?? 'TIDAK'));
         $data['interval_pengulangan'] = max(1, (int) ($data['interval_pengulangan'] ?? 1));
