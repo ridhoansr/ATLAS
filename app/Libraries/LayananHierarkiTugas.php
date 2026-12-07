@@ -30,6 +30,27 @@ class LayananHierarkiTugas
                 $akar[] = &$indeks[$id];
             }
         }
+        $hitung = function (array &$node) use (&$hitung): array {
+            $daun = [];
+            if (!empty($node['anak'])) {
+                foreach ($node['anak'] as &$child) {
+                    $hasil = $hitung($child);
+                    $daun = array_merge($daun, $hasil);
+                }
+                unset($child);
+                $aktif = array_values(array_filter($daun, static fn($x) => $x['status'] !== 'DIBATALKAN'));
+                $node['persentase_progres'] = $aktif
+                    ? number_format(array_sum(array_column($aktif, 'persentase_progres')) / count($aktif), 2, '.', '')
+                    : '0.00';
+                $node['status'] = !$aktif ? 'DIBATALKAN'
+                    : (count(array_filter($aktif, static fn($x) => $x['status'] === 'SELESAI')) === count($aktif)
+                        ? 'SELESAI' : ((float) $node['persentase_progres'] > 0 ? 'DALAM_PROSES' : 'BELUM_DIKERJAKAN'));
+                return $daun;
+            }
+            return [['status' => $node['status'], 'persentase_progres' => (float) $node['persentase_progres']]];
+        };
+        foreach ($akar as &$node) $hitung($node);
+        unset($node);
         return $akar;
     }
 
