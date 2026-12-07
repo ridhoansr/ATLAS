@@ -1,4 +1,4 @@
-(function () {
+document.addEventListener('DOMContentLoaded', function () {
     'use strict';
 
     const konfigurasi = window.ATLAS_AGENDA || {};
@@ -183,8 +183,8 @@
             modeRentang = false;
             petunjukRentang.classList.add('d-none');
             tombolRentang.classList.remove('active');
-            kalender.removeAllEvents();
-            kalender.addEvent({start:awal, end:tambahHari(akhir, 1), display:'background', color:'rgba(50,184,207,.18)'});
+            kalender.getEventById('agenda-rentang-terpilih')?.remove();
+            kalender.addEvent({id:'agenda-rentang-terpilih', start:awal, end:tambahHari(akhir, 1), display:'background', color:'rgba(50,184,207,.18)'});
             muatRentang(awal, akhir, 'Agenda dari ' + formatTanggal(awal) + ' sampai ' + formatTanggal(akhir));
         },
         eventClick: function (info) {
@@ -334,7 +334,7 @@
         filterStatus.value = '';
         petunjukRentang.classList.add('d-none');
         tombolRentang.classList.remove('active');
-        kalender.removeAllEvents();
+        kalender.getEventById('agenda-rentang-terpilih')?.remove();
         kalender.refetchEvents();
         perbaruiDaftar();
     });
@@ -359,4 +359,4 @@
             perbaruiDaftar();
         }
     });
-})();
+});
