@@ -47,6 +47,7 @@ class JenisAgendaController extends BaseController
         $workspaceId = $this->workspaceId();
         $q = trim((string) $this->request->getGet('q'));
         $builder = db_connect()->table('jenis_agenda')
+            ->select("jenis_agenda.*, (SELECT COUNT(*) FROM agenda a WHERE a.jenis_agenda_id = jenis_agenda.id AND a.workspace_id = jenis_agenda.workspace_id) AS jumlah_agenda", false)
             ->where('workspace_id', $workspaceId);
 
         if ($q !== '') {
@@ -127,6 +128,52 @@ class JenisAgendaController extends BaseController
         } catch (Throwable $e) {
             log_message('error', 'Menyimpan jenis agenda gagal: {pesan}', ['pesan' => $e->getMessage()]);
             return $this->json(['berhasil' => false, 'pesan' => 'Jenis agenda gagal disimpan.'], 500);
+        }
+    }
+
+    /**
+     * Menghapus jenis agenda hanya jika belum pernah dipakai oleh agenda mana pun.
+     * Pemeriksaan mencakup agenda aktif maupun yang sudah diarsipkan.
+     */
+    public function hapus(int $id): ResponseInterface
+    {
+        if (!$this->boleh('hapus')) {
+            return $this->json(['berhasil' => false, 'pesan' => 'Anda tidak memiliki izin menghapus jenis agenda.'], 403);
+        }
+
+        $db = db_connect();
+        $workspaceId = $this->workspaceId();
+        $jenis = $db->table('jenis_agenda')
+            ->where('workspace_id', $workspaceId)
+            ->where('id', $id)
+            ->get()->getRowArray();
+
+        if (!$jenis) {
+            return $this->json(['berhasil' => false, 'pesan' => 'Jenis agenda tidak ditemukan.'], 404);
+        }
+
+        $jumlahAgenda = $db->table('agenda')
+            ->where('workspace_id', $workspaceId)
+            ->where('jenis_agenda_id', $id)
+            ->countAllResults();
+
+        if ($jumlahAgenda > 0) {
+            return $this->json([
+                'berhasil' => false,
+                'pesan' => 'Jenis agenda tidak dapat dihapus karena sudah digunakan oleh ' . $jumlahAgenda . ' agenda. Nonaktifkan jenis ini jika tidak ingin digunakan lagi.',
+            ], 422);
+        }
+
+        try {
+            $db->table('jenis_agenda')
+                ->where('workspace_id', $workspaceId)
+                ->where('id', $id)
+                ->delete();
+
+            return $this->json(['berhasil' => true, 'pesan' => 'Jenis agenda berhasil dihapus.']);
+        } catch (Throwable $e) {
+            log_message('error', 'Menghapus jenis agenda gagal: {pesan}', ['pesan' => $e->getMessage()]);
+            return $this->json(['berhasil' => false, 'pesan' => 'Jenis agenda gagal dihapus.'], 500);
         }
     }
 
