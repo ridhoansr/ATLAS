@@ -1,0 +1,182 @@
+<?php
+
+namespace App\Controllers;
+
+use App\Libraries\LayananAgenda;
+use App\Libraries\LayananHakAkses;
+use CodeIgniter\HTTP\ResponseInterface;
+use RuntimeException;
+use Throwable;
+
+class AgendaController extends BaseController
+{
+    private function workspaceId(): int
+    {
+        return strtoupper((string) session()->get('workspace_kode')) === 'OFFICE'
+            ? (int) session()->get('workspace_id') : 0;
+    }
+
+    private function json(array $data, int $status = 200): ResponseInterface
+    {
+        return $this->response->setStatusCode($status)->setJSON($data);
+    }
+
+    private function boleh(string $aksi): bool
+    {
+        return (new LayananHakAkses())->boleh(
+            (int) session()->get('pengguna_id'),
+            $this->workspaceId(),
+            'agenda.' . $aksi
+        );
+    }
+
+    private function payload(): array
+    {
+        return $this->request->getJSON(true) ?? $this->request->getPost() ?? [];
+    }
+
+    public function index()
+    {
+        return view('atlas/agenda/index', ['judul' => 'Agenda OFFICE']);
+    }
+
+    public function dataKalender(): ResponseInterface
+    {
+        if (!$this->boleh('lihat')) return $this->json(['berhasil' => false, 'pesan' => 'Anda tidak memiliki izin melihat agenda.'], 403);
+
+        $dari = (string) $this->request->getGet('dari');
+        $sampai = (string) $this->request->getGet('sampai');
+        try {
+            $data = (new LayananAgenda())->kejadianKalender(
+                $this->workspaceId(),
+                $dari,
+                $sampai,
+                [
+                    'jenis_agenda_id' => $this->request->getGet('jenis_agenda_id'),
+                    'status' => $this->request->getGet('status'),
+                    'penanggung_jawab_id' => $this->request->getGet('penanggung_jawab_id'),
+                    'peserta_id' => $this->request->getGet('peserta_id'),
+                    'aturan_pengulangan' => $this->request->getGet('aturan_pengulangan'),
+                    'kata_kunci' => trim((string) $this->request->getGet('q')),
+                ]
+            );
+            return $this->json(['berhasil' => true, 'data' => $data]);
+        } catch (RuntimeException $e) {
+            return $this->json(['berhasil' => false, 'pesan' => $e->getMessage()], 422);
+        } catch (Throwable $e) {
+            log_message('error', 'Memuat kalender agenda gagal: {pesan}', ['pesan' => $e->getMessage()]);
+            return $this->json(['berhasil' => false, 'pesan' => 'Data kalender gagal dimuat.'], 500);
+        }
+    }
+
+    public function daftar(): ResponseInterface
+    {
+        if (!$this->boleh('lihat')) return $this->json(['berhasil' => false, 'pesan' => 'Anda tidak memiliki izin melihat agenda.'], 403);
+        try {
+            $data = (new LayananAgenda())->daftar(
+                $this->workspaceId(),
+                [
+                    'jenis_agenda_id' => $this->request->getGet('jenis_agenda_id'),
+                    'status' => $this->request->getGet('status'),
+                    'aturan_pengulangan' => $this->request->getGet('aturan_pengulangan'),
+                    'kata_kunci' => trim((string) $this->request->getGet('q')),
+                    'tanggal_dari' => $this->request->getGet('dari'),
+                    'tanggal_sampai' => $this->request->getGet('sampai'),
+                ],
+                (int) $this->request->getGet('halaman'),
+                (int) ($this->request->getGet('per_halaman') ?: 20)
+            );
+            return $this->json(['berhasil' => true] + $data);
+        } catch (Throwable $e) {
+            log_message('error', 'Memuat daftar agenda gagal: {pesan}', ['pesan' => $e->getMessage()]);
+            return $this->json(['berhasil' => false, 'pesan' => 'Daftar agenda gagal dimuat.'], 500);
+        }
+    }
+
+    public function simpan(): ResponseInterface
+    {
+        if (!$this->boleh('tambah')) return $this->json(['berhasil' => false, 'pesan' => 'Anda tidak memiliki izin menambah agenda.'], 403);
+        try {
+            $id = (new LayananAgenda())->simpan(
+                $this->payload(),
+                $this->workspaceId(),
+                (int) session()->get('pengguna_id')
+            );
+            return $this->json(['berhasil' => true, 'pesan' => 'Agenda berhasil disimpan.', 'id' => $id], 201);
+        } catch (RuntimeException $e) {
+            return $this->json(['berhasil' => false, 'pesan' => $e->getMessage()], 422);
+        } catch (Throwable $e) {
+            log_message('error', 'Menyimpan agenda gagal: {pesan}', ['pesan' => $e->getMessage()]);
+            return $this->json(['berhasil' => false, 'pesan' => 'Agenda gagal disimpan.'], 500);
+        }
+    }
+
+    public function ubahKejadian(int $id): ResponseInterface
+    {
+        if (!$this->boleh('ubah')) return $this->json(['berhasil' => false, 'pesan' => 'Anda tidak memiliki izin mengubah agenda.'], 403);
+        $payload = $this->payload();
+        try {
+            (new LayananAgenda())->ubahSatuKejadian(
+                $id,
+                (string) ($payload['tanggal_mulai_asli'] ?? ''),
+                $payload,
+                $this->workspaceId(),
+                (int) session()->get('pengguna_id')
+            );
+            return $this->json(['berhasil' => true, 'pesan' => 'Kejadian agenda berhasil diperbarui.']);
+        } catch (RuntimeException $e) {
+            return $this->json(['berhasil' => false, 'pesan' => $e->getMessage()], 422);
+        } catch (Throwable $e) {
+            log_message('error', 'Mengubah kejadian agenda gagal: {pesan}', ['pesan' => $e->getMessage()]);
+            return $this->json(['berhasil' => false, 'pesan' => 'Perubahan kejadian gagal disimpan.'], 500);
+        }
+    }
+
+    public function ubahBerikutnya(int $id): ResponseInterface
+    {
+        if (!$this->boleh('ubah')) return $this->json(['berhasil' => false, 'pesan' => 'Anda tidak memiliki izin mengubah agenda.'], 403);
+        $payload = $this->payload();
+        $tanggalEfektif = (string) ($payload['tanggal_mulai_asli'] ?? '');
+        unset($payload['tanggal_mulai_asli']);
+        try {
+            $idBaru = (new LayananAgenda())->ubahKejadianDanBerikutnya(
+                $id,
+                $tanggalEfektif,
+                $payload,
+                $this->workspaceId(),
+                (int) session()->get('pengguna_id')
+            );
+            return $this->json([
+                'berhasil' => true,
+                'pesan' => 'Rangkaian agenda mulai tanggal efektif berhasil diperbarui.',
+                'agenda_baru_id' => $idBaru,
+            ]);
+        } catch (RuntimeException $e) {
+            return $this->json(['berhasil' => false, 'pesan' => $e->getMessage()], 422);
+        } catch (Throwable $e) {
+            log_message('error', 'Memisahkan rangkaian agenda gagal: {pesan}', ['pesan' => $e->getMessage()]);
+            return $this->json(['berhasil' => false, 'pesan' => 'Rangkaian agenda gagal diperbarui.'], 500);
+        }
+    }
+
+    public function ubahStatus(int $id): ResponseInterface
+    {
+        if (!$this->boleh('ubah')) return $this->json(['berhasil' => false, 'pesan' => 'Anda tidak memiliki izin mengubah status agenda.'], 403);
+        $payload = $this->payload();
+        try {
+            (new LayananAgenda())->ubahStatus(
+                $id,
+                (string) ($payload['tanggal_mulai_asli'] ?? ''),
+                strtoupper((string) ($payload['status'] ?? '')),
+                $this->workspaceId(),
+                (int) session()->get('pengguna_id')
+            );
+            return $this->json(['berhasil' => true, 'pesan' => 'Status kejadian agenda berhasil diperbarui.']);
+        } catch (RuntimeException $e) {
+            return $this->json(['berhasil' => false, 'pesan' => $e->getMessage()], 422);
+        } catch (Throwable $e) {
+            log_message('error', 'Mengubah status agenda gagal: {pesan}', ['pesan' => $e->getMessage()]);
+            return $this->json(['berhasil' => false, 'pesan' => 'Status agenda gagal diperbarui.'], 500);
+        }
+    }
+}
