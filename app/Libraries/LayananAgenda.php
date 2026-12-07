@@ -30,7 +30,8 @@ class LayananAgenda
     {
         $this->validasiRentang($dari, $sampai);
         $builder = $this->db->table('agenda a')
-            ->select('a.*')
+            ->select('a.*, j.nama_jenis, j.warna')
+            ->join('jenis_agenda j', 'j.id = a.jenis_agenda_id', 'left')
             ->where('a.workspace_id', $workspaceId)
             ->where('a.dihapus_pada', null)
             ->where('a.tanggal_mulai <=', $sampai)
@@ -60,8 +61,8 @@ class LayananAgenda
 
             foreach ($this->pengulangan->terapkanPengecualian($kejadian, $pengecualian) as $item) {
                 $item['jenis_agenda_id'] = $induk['jenis_agenda_id'];
-                $item['nama_jenis'] = null;
-                $item['warna'] = null;
+                $item['nama_jenis'] = $induk['nama_jenis'] ?? null;
+                $item['warna'] = $induk['warna'] ?? null;
                 $item['lokasi'] = $induk['lokasi'];
                 $item['penanggung_jawab_id'] = $induk['penanggung_jawab_id'];
                 $item['agenda_induk_id'] = $induk['agenda_induk_id'];
