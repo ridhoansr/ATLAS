@@ -35,6 +35,7 @@ $routes->group('', ['filter' => 'autentikasi'], static function (RouteCollection
     $routes->group('office', ['filter' => 'workspace:OFFICE'], static function (RouteCollection $routes): void {
         // Modul Agenda OFFICE.
         $routes->get('agenda', 'AgendaController::index', ['filter' => 'izin:agenda.lihat']);
+        $routes->get('agenda/hari-libur', 'HariLiburController::data', ['filter' => 'izin:agenda.lihat']);
         $routes->get('agenda/data', 'AgendaController::dataKalender', ['filter' => 'izin:agenda.lihat']);
         $routes->get('agenda/daftar', 'AgendaController::daftar', ['filter' => 'izin:agenda.lihat']);
         $routes->get('agenda/formulir', 'AgendaController::dataFormulir', ['filter' => 'izin:agenda.lihat']);
