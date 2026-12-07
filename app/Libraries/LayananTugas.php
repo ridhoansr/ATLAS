@@ -50,7 +50,7 @@ class LayananTugas
         $petugasId = (int) ($data['petugas_id'] ?? 0);
         $nama = trim((string) ($data['nama_pekerjaan'] ?? ''));
 
-        if ($nama === '' || mb_strlen($nama) > 200) {
+        if ($nama === '' || preg_match_all('/./us', $nama) > 200) {
             throw new RuntimeException('Nama pekerjaan wajib diisi maksimal 200 karakter.');
         }
 
@@ -233,7 +233,7 @@ class LayananTugas
             $status = 'SELESAI';
         } elseif ($jumlahDitunda === count($aktif)) {
             $status = 'DITUNDA';
-        } elseif ($progres > 0) {
+        } elseif ($progres > 0 || $jumlahSelesai > 0 || $jumlahDitunda > 0) {
             $status = 'DALAM_PROSES';
         } else {
             $status = 'BELUM_DIKERJAKAN';
