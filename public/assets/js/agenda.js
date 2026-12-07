@@ -84,6 +84,17 @@ document.addEventListener('DOMContentLoaded', function () {
         return hasil.data || [];
     }
 
+    async function ambilHariLibur(dari, sampai) {
+        const parameter = new URLSearchParams({start:dari, end:sampai});
+        const respons = await fetch(konfigurasi.urlHariLibur + '?' + parameter.toString(), {
+            headers: {'Accept':'application/json'},
+            credentials: 'same-origin'
+        });
+        const hasil = await bacaResponsJSON(respons, 'Memuat hari libur gagal');
+        if (!respons.ok || !hasil.berhasil) throw new Error(hasil.pesan || 'Hari libur gagal dimuat.');
+        return hasil.data || [];
+    }
+
     function muatDaftar(data, deskripsi) {
         dataKejadian = data;
         jumlah.textContent = data.length + ' agenda';
@@ -155,8 +166,11 @@ document.addEventListener('DOMContentLoaded', function () {
             try {
                 const dari = tanggalLokal(info.start);
                 const sampai = tanggalLokal(new Date(info.end.getTime() - 86400000));
-                const data = await ambilKejadian(dari, sampai);
-                success(data.map(function (item) {
+                const [data, hariLibur] = await Promise.all([
+                    ambilKejadian(dari, sampai),
+                    ambilHariLibur(dari, tambahHari(sampai, -1))
+                ]);
+                const eventAgenda = data.map(function (item) {
                     return {
                         id: item.agenda_id + '-' + item.tanggal_mulai_asli,
                         title: item.judul_agenda,
@@ -167,7 +181,21 @@ document.addEventListener('DOMContentLoaded', function () {
                         borderColor: item.warna || '#2878C7',
                         extendedProps: item
                     };
-                }));
+                });
+                const eventLibur = hariLibur.map(function (item, indeks) {
+                    const nasional = item.jenis_libur === 'LIBUR_NASIONAL';
+                    return {
+                        id: 'hari-libur-' + item.tanggal_libur + '-' + indeks,
+                        title: item.keterangan,
+                        start: item.tanggal_libur,
+                        allDay: true,
+                        backgroundColor: nasional ? '#dc3545' : '#e69a27',
+                        borderColor: nasional ? '#dc3545' : '#e69a27',
+                        classNames: [nasional ? 'event-libur-nasional' : 'event-cuti-bersama'],
+                        extendedProps: {tipe_event:'HARI_LIBUR', jenis_libur:item.jenis_libur, keterangan:item.keterangan}
+                    };
+                });
+                success(eventAgenda.concat(eventLibur));
             } catch (kesalahan) {
                 failure(kesalahan);
             }
@@ -200,6 +228,16 @@ document.addEventListener('DOMContentLoaded', function () {
         },
         eventClick: function (info) {
             const item = info.event.extendedProps;
+            if (item.tipe_event === 'HARI_LIBUR') {
+                const label = item.jenis_libur === 'CUTI_BERSAMA' ? 'Cuti Bersama' : 'Libur Nasional';
+                Swal.fire({
+                    title: label,
+                    text: item.keterangan,
+                    icon: 'info',
+                    confirmButtonText: 'Tutup'
+                });
+                return;
+            }
             bukaDetailAgenda(Number(item.agenda_id));
         }
     });
