@@ -7,6 +7,10 @@ document.addEventListener('DOMContentLoaded', function () {
 
     const daftar = document.getElementById('agenda-daftar');
     const jumlah = document.getElementById('agenda-jumlah');
+    const pagination = document.getElementById('agenda-pagination');
+    const paginationInfo = document.getElementById('agenda-pagination-info');
+    const tombolSebelumnya = document.getElementById('agenda-halaman-sebelumnya');
+    const tombolBerikutnya = document.getElementById('agenda-halaman-berikutnya');
     const keterangan = document.getElementById('agenda-keterangan-daftar');
     const kataKunci = document.getElementById('agenda-kata-kunci');
     const filterStatus = document.getElementById('agenda-filter-status');
@@ -29,6 +33,8 @@ document.addEventListener('DOMContentLoaded', function () {
     let tanggalAwalRentang = null;
     let tanggalTerpilih = null;
     let dataKejadian = [];
+    let halamanDaftar = 1;
+    let totalHalamanDaftar = 1;
     let penundaPencarian = null;
 
     function tanggalLokal(tanggal) {
@@ -105,6 +111,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     function muatDaftar(data, deskripsi) {
         dataKejadian = data;
+        pagination.classList.add('d-none');
         jumlah.textContent = data.length + ' agenda';
         keterangan.textContent = deskripsi;
         if (!data.length) {
@@ -114,6 +121,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
         daftar.innerHTML = data.map(function (item) {
             const tanggal = item.tanggal_mulai || item.tanggal_mulai_asli;
+            const idAgenda = item.agenda_id || item.id;
             const objekTanggal = new Date(tanggal + 'T00:00:00');
             const hari = new Intl.DateTimeFormat('id-ID', {day:'2-digit'}).format(objekTanggal);
             const bulan = new Intl.DateTimeFormat('id-ID', {month:'short'}).format(objekTanggal);
@@ -128,7 +136,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     '</div>' +
                     '<div class="agenda-list-meta"><span><i class="bi bi-clock me-1"></i>' + aman(waktu) + '</span>' +
                     '<span><i class="bi bi-calendar3 me-1"></i>' + aman(formatTanggal(tanggal)) + '</span>' + lokasi + '</div>' +
-                '</div><div class="agenda-item-actions"><button type="button" class="btn btn-sm btn-outline-primary" data-detail-agenda="' + aman(item.agenda_id) + '" data-tanggal-asli="' + aman(item.tanggal_mulai_asli || item.tanggal_mulai) + '" title="Detail agenda"><i class="bi bi-eye"></i></button></div></div>';
+                '</div><div class="agenda-item-actions"><button type="button" class="btn btn-sm btn-outline-primary" data-detail-agenda="' + aman(idAgenda) + '" data-tanggal-asli="' + aman(item.tanggal_mulai_asli || item.tanggal_mulai) + '" title="Detail agenda"><i class="bi bi-eye"></i></button></div></div>';
         }).join('');
     }
 
@@ -143,8 +151,38 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     }
 
+    async function muatSemuaAgenda(halaman = 1) {
+        halamanDaftar = Math.max(1, halaman);
+        daftar.innerHTML = '<div class="text-center text-secondary py-5"><span class="spinner-border spinner-border-sm me-2"></span>Memuat seluruh agenda...</div>';
+        try {
+            const parameter = parameterFilter();
+            parameter.set('halaman', String(halamanDaftar));
+            parameter.set('per_halaman', '20');
+            const respons = await fetch(konfigurasi.urlDaftar + '?' + parameter.toString(), {
+                credentials:'same-origin', headers:{'Accept':'application/json'}
+            });
+            const hasil = await bacaResponsJSON(respons, 'Memuat daftar agenda gagal');
+            if (!respons.ok || !hasil.berhasil) throw new Error(hasil.pesan || 'Daftar agenda gagal dimuat.');
+            const data = (hasil.data || []).map(item => ({...item, agenda_id:item.id, tanggal_mulai_asli:item.tanggal_mulai}));
+            muatDaftar(data, 'Seluruh agenda, diurutkan berdasarkan tanggal dan waktu');
+            const info = hasil.pagination || {};
+            totalHalamanDaftar = Math.max(1, Number(info.total_halaman || 1));
+            const total = Number(info.total_data || 0);
+            paginationInfo.textContent = total ? 'Halaman ' + halamanDaftar + ' dari ' + totalHalamanDaftar + ' · ' + total + ' agenda' : 'Tidak ada agenda';
+            tombolSebelumnya.disabled = halamanDaftar <= 1;
+            tombolBerikutnya.disabled = halamanDaftar >= totalHalamanDaftar;
+            pagination.classList.toggle('d-none', total <= 20);
+            jumlah.textContent = total + ' agenda';
+        } catch (kesalahan) {
+            pagination.classList.add('d-none');
+            daftar.innerHTML = '<div class="alert alert-danger mb-0">' + aman(kesalahan.message) + '</div>';
+            jumlah.textContent = 'Gagal';
+        }
+    }
+
     function perbaruiDaftar() {
         if (tanggalTerpilih) {
+            pagination.classList.add('d-none');
             muatRentang(tanggalTerpilih, tanggalTerpilih, 'Agenda tanggal ' + formatTanggal(tanggalTerpilih));
             return;
         }
@@ -152,9 +190,7 @@ document.addEventListener('DOMContentLoaded', function () {
             labelRentang.textContent = 'Tanggal awal: ' + formatTanggal(tanggalAwalRentang);
             return;
         }
-        const awal = tanggalLokal(kalender.view.activeStart);
-        const akhir = tanggalLokal(new Date(kalender.view.activeEnd.getTime() - 86400000));
-        muatRentang(awal, akhir, 'Agenda pada periode kalender yang sedang ditampilkan');
+        muatSemuaAgenda(halamanDaftar);
     }
 
     const kalender = new FullCalendar.Calendar(elemenKalender, {
@@ -236,6 +272,7 @@ document.addEventListener('DOMContentLoaded', function () {
             tombolRentang.classList.remove('active');
             kalender.getEventById('agenda-rentang-terpilih')?.remove();
             kalender.addEvent({id:'agenda-rentang-terpilih', start:awal, end:tambahHari(akhir, 1), display:'background', color:'rgba(50,184,207,.18)'});
+            pagination.classList.add('d-none');
             muatRentang(awal, akhir, 'Agenda dari ' + formatTanggal(awal) + ' sampai ' + formatTanggal(akhir));
         },
         eventClick: function (info) {
@@ -430,6 +467,13 @@ document.addEventListener('DOMContentLoaded', function () {
         console.warn('Pilihan filter agenda belum dapat dimuat:', kesalahan.message);
     });
 
+    tombolSebelumnya.addEventListener('click', function () {
+        if (halamanDaftar > 1) muatSemuaAgenda(halamanDaftar - 1);
+    });
+    tombolBerikutnya.addEventListener('click', function () {
+        if (halamanDaftar < totalHalamanDaftar) muatSemuaAgenda(halamanDaftar + 1);
+    });
+
     tombolRentang.addEventListener('click', function () {
         modeRentang = !modeRentang;
         tanggalAwalRentang = null;
@@ -446,6 +490,7 @@ document.addEventListener('DOMContentLoaded', function () {
         modeRentang = false;
         kataKunci.value = '';
         filterStatus.value = '';
+        halamanDaftar = 1;
         filterJenis.value = '';
         filterPJ.value = '';
         filterPeserta.value = '';
@@ -459,6 +504,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     function filterBerubah() {
         window.clearTimeout(penundaPencarian);
+        halamanDaftar = 1;
         penundaPencarian = window.setTimeout(function () {
             kalender.refetchEvents();
             perbaruiDaftar();
