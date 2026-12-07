@@ -166,10 +166,14 @@ document.addEventListener('DOMContentLoaded', function () {
             try {
                 const dari = tanggalLokal(info.start);
                 const sampai = tanggalLokal(new Date(info.end.getTime() - 86400000));
-                const [data, hariLibur] = await Promise.all([
-                    ambilKejadian(dari, sampai),
-                    ambilHariLibur(dari, sampai)
-                ]);
+                const data = await ambilKejadian(dari, sampai);
+                let hariLibur = [];
+                try {
+                    hariLibur = await ambilHariLibur(dari, sampai);
+                } catch (kesalahanLibur) {
+                    // Kegagalan layanan hari libur tidak boleh menyembunyikan agenda pengguna.
+                    console.warn('Data hari libur belum tersedia:', kesalahanLibur.message);
+                }
                 const eventAgenda = data.map(function (item) {
                     return {
                         id: item.agenda_id + '-' + item.tanggal_mulai_asli,
