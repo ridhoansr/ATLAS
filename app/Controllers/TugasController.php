@@ -102,6 +102,30 @@ class TugasController extends BaseController
         try {
             $ok = $id ? $model->update($id, $data) : $model->insert($data);
             if (!$ok) return $this->json(['berhasil' => false, 'pesan' => 'Tugas gagal disimpan.'], 500);
+
+            // Beritahu pembuat dan Admin OFFICE setelah data tugas berhasil tersimpan.
+            $tugasId = $id ?: (int) $model->getInsertID();
+            $penerima = (new \App\Libraries\LayananNotifikasi())->penerimaTugas(
+                $workspaceId,
+                (int) ($lama['dibuat_oleh'] ?? $data['dibuat_oleh'])
+            );
+            $jenisNotifikasi = $id ? 'TUGAS_DIUBAH' : 'TUGAS_DIBUAT';
+            $judulNotifikasi = $id ? 'Tugas diperbarui' : 'Tugas baru dibuat';
+            $pesanNotifikasi = $id
+                ? 'Tugas "' . $data['judul_tugas'] . '" telah diperbarui.'
+                : 'Tugas "' . $data['judul_tugas'] . '" telah dibuat.';
+            (new \App\Libraries\LayananNotifikasi())->buatUntukPenerima(
+                $penerima,
+                $workspaceId,
+                $judulNotifikasi,
+                $pesanNotifikasi,
+                $jenisNotifikasi,
+                'TUGAS',
+                $tugasId,
+                site_url('office/tugas'),
+                'TUGAS:' . $tugasId . ':' . $jenisNotifikasi . ':' . $sekarang
+            );
+
             return $this->json(['berhasil' => true, 'pesan' => $id ? 'Tugas diperbarui.' : 'Tugas berhasil dibuat.']);
         } catch (Throwable $e) {
             log_message('error', 'Simpan tugas gagal: {pesan}', ['pesan' => $e->getMessage()]);
