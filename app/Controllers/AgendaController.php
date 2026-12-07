@@ -32,7 +32,10 @@ class AgendaController extends BaseController
 
     private function payload(): array
     {
-        return $this->request->getJSON(true) ?? $this->request->getPost() ?? [];
+        $data = $this->request->getJSON(true) ?? $this->request->getPost() ?? [];
+        // Token CSRF dan penanda formulir bukan kolom tabel agenda.
+        unset($data[csrf_token()], $data['agenda_id']);
+        return $data;
     }
 
     public function index()
