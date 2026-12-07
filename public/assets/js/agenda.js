@@ -14,6 +14,12 @@
     const petunjukRentang = document.getElementById('agenda-petunjuk-rentang');
     const labelRentang = document.getElementById('agenda-label-rentang');
     const tombolReset = document.getElementById('agenda-reset-filter');
+    const tombolBuat = document.getElementById('agenda-buat');
+    const formAgenda = document.getElementById('form-agenda');
+    const modalAgenda = new bootstrap.Modal(document.getElementById('modal-agenda'));
+    const tombolSimpan = document.getElementById('agenda-simpan');
+    const modalJudul = document.getElementById('agenda-modal-judul');
+    let pilihanFormulir = null;
 
     let modeRentang = false;
     let tanggalAwalRentang = null;
@@ -92,7 +98,7 @@
                     '</div>' +
                     '<div class="agenda-list-meta"><span><i class="bi bi-clock me-1"></i>' + aman(waktu) + '</span>' +
                     '<span><i class="bi bi-calendar3 me-1"></i>' + aman(formatTanggal(tanggal)) + '</span>' + lokasi + '</div>' +
-                '</div></div>';
+                '</div><div class="agenda-item-actions"><button type="button" class="btn btn-sm btn-outline-primary" data-detail-agenda="' + aman(item.agenda_id) + '" title="Detail agenda"><i class="bi bi-eye"></i></button></div></div>';
         }).join('');
     }
 
@@ -183,9 +189,128 @@
         },
         eventClick: function (info) {
             const item = info.event.extendedProps;
-            tanggalTerpilih = item.tanggal_mulai;
-            perbaruiDaftar();
+            bukaDetailAgenda(Number(item.agenda_id));
         }
+    });
+
+    async function muatPilihanFormulir() {
+        const respons = await fetch(konfigurasi.urlFormulir, {credentials:'same-origin', headers:{'Accept':'application/json'}});
+        const hasil = await respons.json();
+        if (!respons.ok || !hasil.berhasil) throw new Error(hasil.pesan || 'Pilihan formulir gagal dimuat.');
+        pilihanFormulir = hasil.data;
+        const isiOpsi = (data, label, nilai) => data.map(x => '<option value="' + aman(x[nilai]) + '">' + aman(x[label]) + '</option>').join('');
+        document.getElementById('agenda-jenis').innerHTML = '<option value="">Tanpa jenis</option>' + isiOpsi(pilihanFormulir.jenis, 'nama_jenis', 'id');
+        document.getElementById('agenda-pj').innerHTML = '<option value="">Belum ditentukan</option>' + isiOpsi(pilihanFormulir.pengguna, 'nama_lengkap', 'id');
+        document.getElementById('agenda-peserta').innerHTML = isiOpsi(pilihanFormulir.pengguna, 'nama_lengkap', 'id');
+        document.getElementById('agenda-tugas').innerHTML = isiOpsi(pilihanFormulir.tugas, 'judul_tugas', 'id');
+    }
+
+    function resetFormAgenda() {
+        formAgenda.reset();
+        document.getElementById('agenda-id').value = '';
+        formAgenda.querySelector('[name=interval_pengulangan]').value = 1;
+        formAgenda.querySelector('[name=tanggal_mulai]').value = tanggalLokal(new Date());
+        formAgenda.querySelector('[name=tanggal_selesai]').value = tanggalLokal(new Date());
+    }
+
+    function isiPilihan(selector, values) {
+        const el = document.querySelector(selector);
+        const set = new Set((values || []).map(x => String(x)));
+        Array.from(el.options).forEach(o => { o.selected = set.has(o.value); });
+    }
+
+    async function bukaDetailAgenda(id) {
+        try {
+            const respons = await fetch(konfigurasi.urlDetail + '/' + id, {credentials:'same-origin', headers:{'Accept':'application/json'}});
+            const hasil = await respons.json();
+            if (!respons.ok || !hasil.berhasil) throw new Error(hasil.pesan || 'Detail agenda gagal dimuat.');
+            const a = hasil.data;
+            const html = '<div class="text-start">' +
+                '<div class="mb-2"><span class="badge text-bg-light">' + aman(a.nama_jenis || 'Tanpa jenis') + '</span> <span class="badge text-bg-secondary">' + aman(a.status_agenda) + '</span></div>' +
+                '<h5>' + aman(a.judul_agenda) + '</h5><p class="text-secondary">' + aman(a.deskripsi || 'Tidak ada deskripsi.') + '</p>' +
+                '<div class="small mb-2"><i class="bi bi-calendar3 me-2"></i>' + aman(a.tanggal_mulai) + ' – ' + aman(a.tanggal_selesai) + '</div>' +
+                '<div class="small mb-2"><i class="bi bi-clock me-2"></i>' + aman(a.sepanjang_hari ? 'Sepanjang hari' : (a.waktu_mulai || '-') + ' – ' + (a.waktu_selesai || '-')) + '</div>' +
+                '<div class="small mb-2"><i class="bi bi-geo-alt me-2"></i>' + aman(a.lokasi || 'Lokasi belum ditentukan') + '</div>' +
+                '<div class="small mb-2"><strong>Penanggung jawab:</strong> ' + aman((pilihanFormulir.pengguna.find(p => Number(p.id) === Number(a.penanggung_jawab_id)) || {}).nama_lengkap || 'Belum ditentukan') + '</div>' +
+                '<div class="small mb-2"><strong>Peserta:</strong> ' + aman((a.peserta || []).map(p => p.nama_lengkap).join(', ') || 'Belum ada peserta') + '</div>' +
+                '<hr><strong class="small">Riwayat terbaru</strong>' +
+                ((a.riwayat || []).slice(0,5).map(r => '<div class="small border-bottom py-2">' + aman(r.jenis_aktivitas) + ' · ' + aman(r.nama_lengkap || 'Pengguna') + ' · ' + aman(r.dibuat_pada) + '</div>').join('') || '<div class="small text-secondary py-2">Belum ada riwayat.</div>') +
+                '</div>';
+            const hasilDialog = await Swal.fire({
+                title:'Detail Agenda', html, width:700, showCancelButton:true,
+                confirmButtonText:'Ubah Agenda', cancelButtonText:'Tutup',
+                showDenyButton:true, denyButtonText:'Arsipkan',
+                customClass:{popup:'rounded-4',confirmButton:'rounded-3',cancelButton:'rounded-3',denyButton:'rounded-3'}
+            });
+            if (hasilDialog.isConfirmed) bukaEditAgenda(a);
+            if (hasilDialog.isDenied) {
+                const konfirmasi = await Swal.fire({title:'Arsipkan agenda?',text:'Agenda akan disembunyikan dari daftar aktif. Riwayat tetap disimpan.',icon:'warning',showCancelButton:true,confirmButtonText:'Ya, arsipkan',cancelButtonText:'Batal'});
+                if (konfirmasi.isConfirmed) {
+                    const fd = new FormData();
+                    fd.append(formAgenda.querySelector('input[type=hidden]').name, formAgenda.querySelector('input[type=hidden]').value);
+                    const hapus = await fetch(konfigurasi.urlDetail + '/' + id + '/hapus', {method:'POST',body:fd,credentials:'same-origin'});
+                    const j = await hapus.json();
+                    if (!hapus.ok || !j.berhasil) throw new Error(j.pesan || 'Agenda gagal diarsipkan.');
+                    kalender.refetchEvents(); perbaruiDaftar();
+                    Swal.fire({toast:true,position:'top-end',icon:'success',title:j.pesan,showConfirmButton:false,timer:1800});
+                }
+            }
+        } catch (e) { Swal.fire('Gagal', e.message, 'error'); }
+    }
+
+    function bukaEditAgenda(a) {
+        resetFormAgenda();
+        modalJudul.textContent = 'Ubah Seluruh Rangkaian';
+        document.getElementById('agenda-id').value = a.id;
+        ['judul_agenda','deskripsi','tanggal_mulai','tanggal_selesai','waktu_mulai','waktu_selesai','lokasi','penanggung_jawab_id','sepanjang_hari','aturan_pengulangan','interval_pengulangan','tanggal_akhir_pengulangan','jumlah_pengulangan','catatan_internal'].forEach(n => {
+            const el = formAgenda.elements[n];
+            if (!el) return;
+            if (n === 'sepanjang_hari') el.checked = Number(a[n]) === 1;
+            else if (a[n] !== undefined && a[n] !== null) el.value = a[n];
+        });
+        formAgenda.elements.jenis_agenda_id.value = a.jenis_agenda_id || '';
+        isiPilihan('#agenda-peserta', (a.peserta || []).map(p => p.pengguna_id));
+        isiPilihan('#agenda-tugas', (a.tugas || []).map(t => t.id));
+        isiPilihan('#agenda-pengingat', (a.pengingat || []).map(p => p.menit_sebelum));
+        tombolSimpan.textContent = 'Simpan Perubahan';
+        modalAgenda.show();
+    }
+
+    tombolBuat.addEventListener('click', async function () {
+        try {
+            if (!pilihanFormulir) await muatPilihanFormulir();
+            resetFormAgenda();
+            modalJudul.textContent = 'Tambah Agenda';
+            tombolSimpan.textContent = 'Simpan Agenda';
+            modalAgenda.show();
+        } catch (e) { Swal.fire('Gagal memuat formulir', e.message, 'error'); }
+    });
+
+    formAgenda.addEventListener('submit', async function (event) {
+        event.preventDefault();
+        tombolSimpan.disabled = true;
+        tombolSimpan.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Menyimpan...';
+        try {
+            if (!pilihanFormulir) await muatPilihanFormulir();
+            const id = document.getElementById('agenda-id').value;
+            const url = id ? konfigurasi.urlDetail + '/' + id + '/ubah' : konfigurasi.urlSimpan;
+            const respons = await fetch(url, {method:'POST', body:new FormData(formAgenda), credentials:'same-origin', headers:{'X-Requested-With':'XMLHttpRequest','Accept':'application/json'}});
+            const hasil = await respons.json();
+            if (!respons.ok || !hasil.berhasil) throw new Error(hasil.pesan || 'Agenda gagal disimpan.');
+            modalAgenda.hide();
+            kalender.refetchEvents();
+            perbaruiDaftar();
+            Swal.fire({toast:true,position:'top-end',icon:'success',title:hasil.pesan,showConfirmButton:false,timer:1800});
+        } catch (e) { Swal.fire('Gagal menyimpan agenda', e.message, 'error'); }
+        finally {
+            tombolSimpan.disabled = false;
+            tombolSimpan.textContent = document.getElementById('agenda-id').value ? 'Simpan Perubahan' : 'Simpan Agenda';
+        }
+    });
+
+    daftar.addEventListener('click', function (event) {
+        const tombol = event.target.closest('[data-detail-agenda]');
+        if (tombol) bukaDetailAgenda(Number(tombol.dataset.detailAgenda));
     });
 
     kalender.render();
