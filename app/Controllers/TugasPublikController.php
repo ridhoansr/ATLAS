@@ -3,7 +3,7 @@
 namespace App\Controllers;
 
 use App\Models\TugasModel;
-use App\Libraries\LayananTugas;
+use App\Libraries\LayananHierarkiTugas;
 
 class TugasPublikController extends BaseController
 {
