@@ -291,6 +291,30 @@ class TugasController extends BaseController
         }
     }
 
+
+    public function tandaiSelesaiItem(int $id): ResponseInterface
+    {
+        $workspaceId = $this->workspaceId();
+        if (!(new LayananHakAkses())->boleh((int) session()->get('pengguna_id'), $workspaceId, 'tugas.ubah')) {
+            return $this->json(['berhasil' => false, 'pesan' => 'Anda tidak memiliki izin mengubah status item.'], 403);
+        }
+        try {
+            $layanan = new \App\Libraries\LayananHierarkiTugas();
+            $aksi = (string) $this->request->getPost('aksi');
+            if ($aksi === 'buka_kembali') {
+                $layanan->bukaKembali($id, $workspaceId, (int) session()->get('pengguna_id'));
+                return $this->json(['berhasil' => true, 'pesan' => 'Item dibuka kembali.']);
+            }
+            $layanan->tandaiSelesai($id, $workspaceId, (int) session()->get('pengguna_id'));
+            return $this->json(['berhasil' => true, 'pesan' => 'Item selesai 100%.']);
+        } catch (RuntimeException $e) {
+            return $this->json(['berhasil' => false, 'pesan' => $e->getMessage()], 422);
+        } catch (Throwable $e) {
+            log_message('error', 'Tandai selesai item gagal: {pesan}', ['pesan' => $e->getMessage()]);
+            return $this->json(['berhasil' => false, 'pesan' => 'Status item gagal diperbarui.'], 500);
+        }
+    }
+
     public function urutkanItem(): ResponseInterface
     {
         $workspaceId = $this->workspaceId();
