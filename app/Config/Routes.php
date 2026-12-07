@@ -14,4 +14,8 @@ $routes->group('', ['filter' => 'autentikasi'], static function (RouteCollection
     $routes->get('/', 'Home::index', ['as' => 'beranda']);
     $routes->get('workspace', 'WorkspaceController::index', ['as' => 'workspace']);
     $routes->post('workspace/pilih', 'WorkspaceController::pilih');
+
+    // Setiap area memerlukan sesi workspace yang sesuai dan validasi keanggotaan.
+    $routes->get('home', 'WorkspaceAreaController::home', ['filter' => 'workspace:HOME']);
+    $routes->get('office', 'WorkspaceAreaController::office', ['filter' => 'workspace:OFFICE']);
 });

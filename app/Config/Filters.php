@@ -3,6 +3,7 @@
 namespace Config;
 
 use App\Filters\AutentikasiFilter;
+use App\Filters\WorkspaceFilter;
 use CodeIgniter\Config\Filters as BaseFilters;
 use CodeIgniter\Filters\Cors;
 use CodeIgniter\Filters\CSRF;
@@ -27,6 +28,7 @@ class Filters extends BaseFilters
         'pagecache'     => PageCache::class,
         'performance'   => PerformanceMetrics::class,
         'autentikasi'   => AutentikasiFilter::class,
+        'workspace'     => WorkspaceFilter::class,
     ];
 
     public array $required = [
@@ -42,9 +44,7 @@ class Filters extends BaseFilters
     ];
 
     public array $globals = [
-        'before' => [
-            'csrf',
-        ],
+        'before' => ['csrf'],
         'after' => [],
     ];
 

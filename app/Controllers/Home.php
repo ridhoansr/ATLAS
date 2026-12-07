@@ -5,14 +5,20 @@ namespace App\Controllers;
 class Home extends BaseController
 {
     /**
-     * Menampilkan halaman awal ATLAS.
+     * Mengarahkan pengguna ke workspace yang telah dipilih.
      */
-    public function index(): string
+    public function index()
     {
-        return view('atlas/beranda', [
-            'judul' => 'Beranda',
-            'namaAplikasi' => 'ATLAS',
-            'kepanjangan' => 'Adaptive Task, Life & Activity System',
-        ]);
+        $kode = strtoupper((string) session()->get('workspace_kode'));
+
+        if ($kode === 'HOME') {
+            return redirect()->to(site_url('home'));
+        }
+
+        if ($kode === 'OFFICE') {
+            return redirect()->to(site_url('office'));
+        }
+
+        return redirect()->to(site_url('workspace'));
     }
 }

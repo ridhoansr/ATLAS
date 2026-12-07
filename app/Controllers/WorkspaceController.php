@@ -15,10 +15,7 @@ class WorkspaceController extends BaseController
             ->orderBy('workspace.id', 'ASC')
             ->get()->getResultArray();
 
-        return view('atlas/workspace/pilih', [
-            'judul' => 'Pilih Workspace',
-            'workspace' => $workspace,
-        ]);
+        return view('atlas/workspace/pilih', ['judul' => 'Pilih Workspace', 'workspace' => $workspace]);
     }
 
     public function pilih()
@@ -34,17 +31,17 @@ class WorkspaceController extends BaseController
             ->get()->getRowArray();
 
         if (! $akses) {
-            return redirect()->to(site_url('workspace'))
-                ->with('pesan_gagal', 'Anda tidak memiliki akses ke workspace tersebut.');
+            return redirect()->to(site_url('workspace'))->with('pesan_gagal', 'Anda tidak memiliki akses ke workspace tersebut.');
         }
 
+        session()->regenerate(true);
         session()->set([
             'workspace_id' => (int) $akses['id'],
             'workspace_kode' => $akses['kode_workspace'],
             'workspace_nama' => $akses['nama_workspace'],
         ]);
 
-        return redirect()->to(site_url('/'))
+        return redirect()->to(site_url($akses['kode_workspace'] === 'HOME' ? 'home' : 'office'))
             ->with('pesan_sukses', 'Workspace berhasil dipilih.');
     }
 }
