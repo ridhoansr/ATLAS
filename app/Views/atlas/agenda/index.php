@@ -75,6 +75,13 @@
         <div id="agenda-daftar" class="agenda-list">
             <div class="text-center text-secondary py-5"><span class="spinner-border spinner-border-sm me-2"></span>Memuat agenda...</div>
         </div>
+        <div id="agenda-pagination" class="d-flex flex-wrap align-items-center justify-content-between gap-2 pt-3 d-none">
+            <small class="text-secondary" id="agenda-pagination-info"></small>
+            <div class="btn-group btn-group-sm" role="group" aria-label="Navigasi halaman agenda">
+                <button type="button" class="btn btn-outline-secondary" id="agenda-halaman-sebelumnya" disabled>Sebelumnya</button>
+                <button type="button" class="btn btn-outline-secondary" id="agenda-halaman-berikutnya" disabled>Berikutnya</button>
+            </div>
+        </div>
     </div>
 </div>
 
@@ -122,6 +129,7 @@
 <script>
 window.ATLAS_AGENDA = {
     urlData: <?= json_encode(site_url('office/agenda/data')) ?>,
+    urlDaftar: <?= json_encode(site_url('office/agenda/daftar')) ?>,
     urlHariLibur: <?= json_encode(site_url('office/agenda/hari-libur')) ?>,
     urlDaftar: <?= json_encode(site_url('office/agenda/daftar')) ?>,
     urlFormulir: <?= json_encode(site_url('office/agenda/formulir')) ?>,
