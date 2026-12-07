@@ -37,6 +37,7 @@ $routes->group('', ['filter' => 'autentikasi'], static function (RouteCollection
         $routes->get('agenda/jenis', 'JenisAgendaController::index', ['filter' => 'izin:agenda.lihat']);
         $routes->get('agenda/jenis/data', 'JenisAgendaController::daftar', ['filter' => 'izin:agenda.lihat']);
         $routes->post('agenda/jenis/simpan', 'JenisAgendaController::simpan');
+        $routes->post('agenda/jenis/(:num)/hapus', 'JenisAgendaController::hapus/$1');
         $routes->post('agenda/jenis/(:num)/status', 'JenisAgendaController::ubahStatus/$1');
 
         // Modul Agenda OFFICE.
