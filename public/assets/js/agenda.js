@@ -168,7 +168,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 const sampai = tanggalLokal(new Date(info.end.getTime() - 86400000));
                 const [data, hariLibur] = await Promise.all([
                     ambilKejadian(dari, sampai),
-                    ambilHariLibur(dari, tambahHari(sampai, -1))
+                    ambilHariLibur(dari, sampai)
                 ]);
                 const eventAgenda = data.map(function (item) {
                     return {
