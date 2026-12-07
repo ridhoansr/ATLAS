@@ -80,6 +80,7 @@ class NotifikasiController extends BaseController
             'pesan' => 'Notifikasi ditandai sudah dibaca.',
             'url_tujuan' => $notifikasi['url_tujuan'],
             'jumlah_belum_dibaca' => (new LayananNotifikasi())->jumlahBelumDibaca($penggunaId, $workspaceId),
+            'csrf_hash' => csrf_hash(),
         ]);
     }
 
@@ -96,6 +97,7 @@ class NotifikasiController extends BaseController
             'berhasil' => true,
             'pesan' => 'Semua notifikasi telah ditandai dibaca.',
             'jumlah_belum_dibaca' => 0,
+            'csrf_hash' => csrf_hash(),
         ]);
     }
 }
