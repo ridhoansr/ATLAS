@@ -1,8 +1,7 @@
 <?= $this->extend('atlas/layout') ?>
 <?= $this->section('konten') ?>
-<?php if ($pesan=session()->getFlashdata('pesan_gagal')): ?><div class="alert alert-danger"><?= esc($pesan) ?></div><?php endif ?>
 <?php $ubah=!empty($pengguna); ?>
-<div class="card atlas-card"><div class="card-body p-4">
+<div class="card atlas-card atlas-form-card"><div class="card-body p-4">
 <form method="post" action="<?= $ubah?site_url('pengguna/'.$pengguna['id'].'/perbarui'):site_url('pengguna/simpan') ?>">
  <?= csrf_field() ?>
  <div class="row g-3">
