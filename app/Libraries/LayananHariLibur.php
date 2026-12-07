@@ -33,6 +33,7 @@ class LayananHariLibur
             'jumlah_baru' => 0, 'jumlah_diperbarui' => 0,
             'jumlah_dinonaktifkan' => 0,
         ];
+        $transaksiDimulai = false;
 
         try {
             $respons = service('curlrequest', [
@@ -93,6 +94,7 @@ class LayananHariLibur
             $hasil['jumlah_data_api'] = count($json['data']);
             $sekarang = date('Y-m-d H:i:s');
             $this->db->transBegin();
+            $transaksiDimulai = true;
 
             $lama = $this->db->table('hari_libur_nasional')
                 ->where('tahun', $tahun)->where('status_aktif', 1)->get()->getResultArray();
@@ -108,7 +110,17 @@ class LayananHariLibur
                 $baris['diubah_pada'] = $sekarang;
 
                 if (isset($lamaIndex[$sidik])) {
-                    $this->db->table('hari_libur_nasional')->where('id', $lamaIndex[$sidik]['id'])->update($baris);
+                    $dataLama = $lamaIndex[$sidik];
+                    $berubah = $dataLama['tanggal_libur'] !== $baris['tanggal_libur']
+                        || $dataLama['keterangan'] !== $baris['keterangan']
+                        || $dataLama['jenis_libur'] !== $baris['jenis_libur']
+                        || (int) $dataLama['status_aktif'] !== 1;
+                    $pembaruan = ['status_aktif' => 1, 'sumber_data' => 'API OPICA', 'disinkronkan_pada' => $sekarang];
+                    if ($berubah) {
+                        $pembaruan = array_merge($baris, $pembaruan, ['diubah_pada' => $sekarang]);
+                        $hasil['jumlah_diperbarui']++;
+                    }
+                    $this->db->table('hari_libur_nasional')->where('id', $dataLama['id'])->update($pembaruan);
                 } else {
                     $baris['dibuat_pada'] = $sekarang;
                     $this->db->table('hari_libur_nasional')->insert($baris);
@@ -117,7 +129,8 @@ class LayananHariLibur
             }
 
             $sidikAktif = array_keys($barisUnik);
-            $jumlahSebelum = count($lama);
+            $sidikYangDinonaktifkan = array_diff(array_keys($lamaIndex), $sidikAktif);
+            $hasil['jumlah_dinonaktifkan'] = count($sidikYangDinonaktifkan);
             if ($sidikAktif) {
                 $this->db->table('hari_libur_nasional')
                     ->where('tahun', $tahun)->where('status_aktif', 1)
@@ -128,19 +141,15 @@ class LayananHariLibur
                 throw new RuntimeException('API mengembalikan daftar kosong; data lama dipertahankan untuk keamanan.');
             }
 
-            $aktifSetelah = $this->db->table('hari_libur_nasional')
-                ->where('tahun', $tahun)->where('status_aktif', 1)->countAllResults();
-            $hasil['jumlah_dinonaktifkan'] = max(0, $jumlahSebelum - $aktifSetelah);
-            $hasil['jumlah_diperbarui'] = max(0, count($barisUnik) - $hasil['jumlah_baru']);
-
             if ($this->db->transStatus() === false) {
                 throw new RuntimeException('Transaksi sinkronisasi database gagal.');
             }
             $this->db->transCommit();
+            $transaksiDimulai = false;
             $this->catatRiwayat($tahun, $mulai, $hasil, 'BERHASIL', 'Sinkronisasi berhasil.');
             return $hasil;
         } catch (Throwable $e) {
-            if ($this->db->transStatus() !== false) {
+            if ($transaksiDimulai) {
                 $this->db->transRollback();
             }
             $this->catatRiwayat($tahun, $mulai, $hasil, 'GAGAL', $e->getMessage());
