@@ -254,6 +254,26 @@ class LayananAgenda
         if (!$kejadian) throw new RuntimeException('Tanggal efektif bukan tanggal kejadian pada rangkaian ini.');
 
         $baru = array_merge($lama, $perubahan);
+        // Relasi seri diteruskan kecuali pengguna secara eksplisit menggantinya.
+        if (!array_key_exists('peserta', $perubahan)) {
+            $baru['peserta'] = array_column(
+                $this->db->table('peserta_agenda')->select('pengguna_id')->where('agenda_id', $agendaId)->get()->getResultArray(),
+                'pengguna_id'
+            );
+        }
+        if (!array_key_exists('pengingat', $perubahan)) {
+            $baru['pengingat'] = array_column(
+                $this->db->table('pengingat_agenda')->select('menit_sebelum')
+                    ->where('agenda_id', $agendaId)->where('status_aktif', 1)->get()->getResultArray(),
+                'menit_sebelum'
+            );
+        }
+        if (!array_key_exists('tugas', $perubahan)) {
+            $baru['tugas'] = array_column(
+                $this->db->table('relasi_agenda_tugas')->select('tugas_id')->where('agenda_id', $agendaId)->get()->getResultArray(),
+                'tugas_id'
+            );
+        }
         unset($baru['id'], $baru['agenda_induk_id'], $baru['workspace_id'], $baru['dihapus_pada']);
         $durasiHari = (int) (new DateTimeImmutable($kejadian[0]['tanggal_mulai']))
             ->diff(new DateTimeImmutable($kejadian[0]['tanggal_selesai']))->format('%a');
