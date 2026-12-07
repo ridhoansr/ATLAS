@@ -425,7 +425,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     (a.aturan_pengulangan !== 'TIDAK' && tanggalAsli > a.tanggal_mulai ? '<button type="button" class="btn btn-sm btn-primary" id="agenda-ubah-berikutnya"><i class="bi bi-calendar2-week me-1"></i>Ubah kejadian ini dan berikutnya</button>' : '') +
                     '<button type="button" class="btn btn-sm btn-outline-danger" id="agenda-batalkan-kejadian"><i class="bi bi-calendar-x me-1"></i>Batalkan kejadian ini</button></div>' : '') +
                 '<hr><strong class="small">Riwayat terbaru</strong>' +
-                ((a.riwayat || []).slice(0,5).map(r => '<div class="small border-bottom py-2">' + aman(r.jenis_aktivitas) + ' · ' + aman(r.nama_lengkap || 'Pengguna') + ' · ' + aman(r.dibuat_pada) + '</div>').join('') || '<div class="small text-secondary py-2">Belum ada riwayat.</div>') +
+                ((a.riwayat || []).slice(0,10).map(r => '<div class="small border-bottom py-2"><div class="fw-semibold">' + aman(r.jenis_aktivitas) + '</div>' + (r.tanggal_mulai_asli ? '<div class="text-primary">Kejadian: ' + aman(formatTanggal(r.tanggal_mulai_asli)) + '</div>' : '') + '<div class="text-secondary">' + aman(r.nama_lengkap || 'Pengguna') + ' · ' + aman(r.dibuat_pada) + '</div></div>').join('') || '<div class="small text-secondary py-2">Belum ada riwayat.</div>') +
                 '</div>';
             const hasilDialog = await Swal.fire({
                 title:'Detail Agenda', html, width:700, showCancelButton:true,
