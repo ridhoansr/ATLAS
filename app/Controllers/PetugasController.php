@@ -3,6 +3,7 @@
 namespace App\Controllers;
 
 use App\Models\PetugasModel;
+use App\Libraries\LayananHakAkses;
 use CodeIgniter\HTTP\ResponseInterface;
 use Throwable;
 
@@ -47,6 +48,11 @@ class PetugasController extends BaseController
         if (!$workspaceId) return $this->json(['berhasil' => false, 'pesan' => 'Workspace OFFICE tidak aktif.'], 403);
 
         $id = (int) $this->request->getPost('id');
+        $izin = new LayananHakAkses();
+        $kodeIzin = $id > 0 ? 'petugas.ubah' : 'petugas.tambah';
+        if (!$izin->boleh((int) session()->get('pengguna_id'), $workspaceId, $kodeIzin)) {
+            return $this->json(['berhasil' => false, 'pesan' => 'Anda tidak memiliki izin untuk aksi ini.'], 403);
+        }
         $nama = trim((string) $this->request->getPost('nama_petugas'));
         $jabatan = trim((string) $this->request->getPost('jabatan'));
         $unit = trim((string) $this->request->getPost('unit_kerja'));
