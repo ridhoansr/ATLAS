@@ -38,9 +38,7 @@ class LayananPenjadwalanNotifikasi
     {
         $awal = $sekarang->format('Y-m-d');
         $akhir = $sekarang->modify('+90 days')->format('Y-m-d');
-        $layananAgenda = new LayananAgenda();
-        $kejadian = $layananAgenda->kejadianKalender(1, $awal, $akhir);
-        // Ambil seluruh agenda aktif lintas workspace; kejadianKalender dibatasi workspace.
+        // Ambil seluruh agenda aktif lintas workspace, lalu bentuk kejadian tiap seri.
         $agendaInduk = $this->db->table('agenda')
             ->where('dihapus_pada', null)
             ->where('tanggal_mulai <=', $akhir)
