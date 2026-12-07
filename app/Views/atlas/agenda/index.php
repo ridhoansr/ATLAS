@@ -105,6 +105,7 @@
 <script>
 window.ATLAS_AGENDA = {
     urlData: <?= json_encode(site_url('office/agenda/data')) ?>,
+    urlHariLibur: <?= json_encode(site_url('office/agenda/hari-libur')) ?>,
     urlDaftar: <?= json_encode(site_url('office/agenda/daftar')) ?>,
     urlFormulir: <?= json_encode(site_url('office/agenda/formulir')) ?>,
     urlSimpan: <?= json_encode(site_url('office/agenda/simpan')) ?>,
