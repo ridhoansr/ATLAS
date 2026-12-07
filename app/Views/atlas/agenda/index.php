@@ -22,6 +22,9 @@
             <option value="DITUNDA">Ditunda</option>
             <option value="DIBATALKAN">Dibatalkan</option>
         </select>
+        <button type="button" class="btn btn-sm btn-primary" id="agenda-buat">
+            <i class="bi bi-plus-lg me-1"></i>Tambah Agenda
+        </button>
         <button type="button" class="btn btn-sm btn-outline-primary" id="agenda-mode-rentang">
             <i class="bi bi-calendar-range me-1"></i>Pilih Rentang
         </button>
@@ -58,11 +61,54 @@
     </div>
 </div>
 
+<div class="modal fade" id="modal-agenda" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content border-0 rounded-4">
+            <form id="form-agenda">
+                <div class="modal-header border-0 px-4 pt-4">
+                    <div><h5 class="modal-title fw-semibold" id="agenda-modal-judul">Tambah Agenda</h5><div class="small text-secondary">Lengkapi informasi kegiatan OFFICE</div></div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                </div>
+                <div class="modal-body px-4">
+                    <input type="hidden" name="<?= csrf_token() ?>" value="<?= csrf_hash() ?>">
+                    <input type="hidden" name="agenda_id" id="agenda-id">
+                    <div class="row g-3">
+                        <div class="col-md-8"><label class="form-label">Judul Agenda *</label><input class="form-control" name="judul_agenda" maxlength="200" required></div>
+                        <div class="col-md-4"><label class="form-label">Jenis Agenda</label><select class="form-select" name="jenis_agenda_id" id="agenda-jenis"><option value="">Tanpa jenis</option></select></div>
+                        <div class="col-12"><label class="form-label">Deskripsi</label><textarea class="form-control" name="deskripsi" rows="2"></textarea></div>
+                        <div class="col-md-6"><label class="form-label">Tanggal Mulai *</label><input type="date" class="form-control" name="tanggal_mulai" required></div>
+                        <div class="col-md-6"><label class="form-label">Tanggal Selesai *</label><input type="date" class="form-control" name="tanggal_selesai" required></div>
+                        <div class="col-md-6"><label class="form-label">Waktu Mulai</label><input type="time" class="form-control" name="waktu_mulai"></div>
+                        <div class="col-md-6"><label class="form-label">Waktu Selesai</label><input type="time" class="form-control" name="waktu_selesai"></div>
+                        <div class="col-12"><div class="form-check"><input class="form-check-input" type="checkbox" name="sepanjang_hari" value="1" id="agenda-sepanjang-hari"><label class="form-check-label" for="agenda-sepanjang-hari">Sepanjang hari</label></div></div>
+                        <div class="col-md-6"><label class="form-label">Lokasi</label><input class="form-control" name="lokasi" maxlength="255"></div>
+                        <div class="col-md-6"><label class="form-label">Penanggung Jawab</label><select class="form-select" name="penanggung_jawab_id" id="agenda-pj"><option value="">Belum ditentukan</option></select></div>
+                        <div class="col-md-6"><label class="form-label">Peserta</label><select class="form-select" name="peserta[]" id="agenda-peserta" multiple size="4"></select><div class="form-text">Pilih pengguna ATLAS yang menjadi peserta.</div></div>
+                        <div class="col-md-6"><label class="form-label">Tautan Tugas OFFICE</label><select class="form-select" name="tugas[]" id="agenda-tugas" multiple size="4"></select></div>
+                        <div class="col-md-6"><label class="form-label">Pengingat</label><select class="form-select" name="pengingat[]" id="agenda-pengingat" multiple size="4">
+                            <option value="0">Saat dimulai</option><option value="5">5 menit sebelumnya</option><option value="15">15 menit sebelumnya</option><option value="30">30 menit sebelumnya</option><option value="60">1 jam sebelumnya</option><option value="1440">1 hari sebelumnya</option>
+                        </select><div class="form-text">Pengaturan tersimpan; pengiriman otomatis menunggu integrasi notifikasi.</div></div>
+                        <div class="col-md-6"><label class="form-label">Pengulangan</label><select class="form-select" name="aturan_pengulangan"><option value="TIDAK">Tidak berulang</option><option value="HARIAN">Harian</option><option value="MINGGUAN">Mingguan</option><option value="BULANAN">Bulanan</option><option value="TAHUNAN">Tahunan</option></select></div>
+                        <div class="col-md-6"><label class="form-label">Interval Pengulangan</label><input type="number" class="form-control" name="interval_pengulangan" min="1" value="1"></div>
+                        <div class="col-md-6"><label class="form-label">Akhir Pengulangan</label><input type="date" class="form-control" name="tanggal_akhir_pengulangan"></div>
+                        <div class="col-md-6"><label class="form-label">Jumlah Kejadian (opsional)</label><input type="number" class="form-control" name="jumlah_pengulangan" min="1"></div>
+                        <div class="col-12"><label class="form-label">Catatan Internal</label><textarea class="form-control" name="catatan_internal" rows="2"></textarea></div>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 px-4 pb-4"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button><button type="submit" class="btn btn-primary" id="agenda-simpan">Simpan Agenda</button></div>
+            </form>
+        </div>
+    </div>
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.js"></script>
 <script>
 window.ATLAS_AGENDA = {
     urlData: <?= json_encode(site_url('office/agenda/data')) ?>,
     urlDaftar: <?= json_encode(site_url('office/agenda/daftar')) ?>,
+    urlFormulir: <?= json_encode(site_url('office/agenda/formulir')) ?>,
+    urlSimpan: <?= json_encode(site_url('office/agenda/simpan')) ?>,
+    urlDetail: <?= json_encode(site_url('office/agenda')) ?>,
     csrfName: <?= json_encode(csrf_token()) ?>,
     csrfHash: <?= json_encode(csrf_hash()) ?>
 };
