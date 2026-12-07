@@ -40,9 +40,9 @@ class TugasController extends BaseController
             'visibilitas' => trim((string) $this->request->getGet('visibilitas')),
         ];
         $tugas = (new TugasModel())->daftarWorkspace($workspaceId, $filter);
-        $layanan = new LayananTugas();
+        $layanan = new \\App\\Libraries\\LayananHierarkiTugas();
         foreach ($tugas as &$item) {
-            $item['ringkasan'] = $layanan->hitungRingkasan((int) $item['id'], $workspaceId);
+            $item['ringkasan'] = $layanan->ringkasan((int) $item['id'], $workspaceId);
         }
         unset($item);
         return $this->json(['berhasil' => true, 'data' => $tugas]);
