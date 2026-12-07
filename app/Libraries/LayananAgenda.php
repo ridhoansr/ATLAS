@@ -327,11 +327,16 @@ class LayananAgenda
             $baris = [
                 'agenda_id' => $agendaId,
                 'tanggal_mulai_asli' => $tanggalAsli,
-                'tanggal_mulai' => $data['tanggal_mulai'] ?? ($lama['tanggal_mulai'] ?? $tanggalAsli),
-                'tanggal_selesai' => $data['tanggal_selesai'] ?? ($lama['tanggal_selesai'] ?? $kejadian[0]['tanggal_selesai']),
-                'waktu_mulai' => $data['waktu_mulai'] ?? ($lama['waktu_mulai'] ?? $agenda['waktu_mulai']),
-                'waktu_selesai' => $data['waktu_selesai'] ?? ($lama['waktu_selesai'] ?? $agenda['waktu_selesai']),
-                'status_kejadian' => $data['status_kejadian'] ?? ($lama['status_kejadian'] ?? null),
+                'tanggal_mulai' => array_key_exists('tanggal_mulai', $data)
+                    ? $data['tanggal_mulai'] : ($lama['tanggal_mulai'] ?? $tanggalAsli),
+                'tanggal_selesai' => array_key_exists('tanggal_selesai', $data)
+                    ? $data['tanggal_selesai'] : ($lama['tanggal_selesai'] ?? $kejadian[0]['tanggal_selesai']),
+                'waktu_mulai' => array_key_exists('waktu_mulai', $data)
+                    ? $data['waktu_mulai'] : ($lama['waktu_mulai'] ?? $agenda['waktu_mulai']),
+                'waktu_selesai' => array_key_exists('waktu_selesai', $data)
+                    ? $data['waktu_selesai'] : ($lama['waktu_selesai'] ?? $agenda['waktu_selesai']),
+                'status_kejadian' => array_key_exists('status_kejadian', $data)
+                    ? $data['status_kejadian'] : ($lama['status_kejadian'] ?? null),
                 'dibatalkan' => (int) ($perubahan['dibatalkan'] ?? ($lama['dibatalkan'] ?? 0)),
                 'alasan_perubahan' => trim((string) ($perubahan['alasan_perubahan'] ?? '')) ?: null,
                 'diubah_oleh' => $penggunaId,
