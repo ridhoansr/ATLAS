@@ -93,6 +93,62 @@ class AgendaController extends BaseController
         }
     }
 
+    public function dataFormulir(): ResponseInterface
+    {
+        if (!$this->boleh('lihat')) return $this->json(['berhasil' => false, 'pesan' => 'Anda tidak memiliki izin melihat data formulir.'], 403);
+        try {
+            return $this->json(['berhasil' => true, 'data' => (new LayananAgenda())->dataFormulir($this->workspaceId())]);
+        } catch (Throwable $e) {
+            log_message('error', 'Memuat pilihan formulir agenda gagal: {pesan}', ['pesan' => $e->getMessage()]);
+            return $this->json(['berhasil' => false, 'pesan' => 'Pilihan formulir gagal dimuat.'], 500);
+        }
+    }
+
+    public function detail(int $id): ResponseInterface
+    {
+        if (!$this->boleh('lihat')) return $this->json(['berhasil' => false, 'pesan' => 'Anda tidak memiliki izin melihat agenda.'], 403);
+        try {
+            return $this->json(['berhasil' => true, 'data' => (new LayananAgenda())->detail($id, $this->workspaceId())]);
+        } catch (RuntimeException $e) {
+            return $this->json(['berhasil' => false, 'pesan' => $e->getMessage()], 404);
+        } catch (Throwable $e) {
+            log_message('error', 'Memuat detail agenda gagal: {pesan}', ['pesan' => $e->getMessage()]);
+            return $this->json(['berhasil' => false, 'pesan' => 'Detail agenda gagal dimuat.'], 500);
+        }
+    }
+
+    public function ubahSeluruh(int $id): ResponseInterface
+    {
+        if (!$this->boleh('ubah')) return $this->json(['berhasil' => false, 'pesan' => 'Anda tidak memiliki izin mengubah agenda.'], 403);
+        try {
+            (new LayananAgenda())->ubahSeluruhRangkaian(
+                $id, $this->payload(), $this->workspaceId(), (int) session()->get('pengguna_id')
+            );
+            return $this->json(['berhasil' => true, 'pesan' => 'Seluruh rangkaian agenda berhasil diperbarui.']);
+        } catch (RuntimeException $e) {
+            return $this->json(['berhasil' => false, 'pesan' => $e->getMessage()], 422);
+        } catch (Throwable $e) {
+            log_message('error', 'Mengubah seluruh rangkaian agenda gagal: {pesan}', ['pesan' => $e->getMessage()]);
+            return $this->json(['berhasil' => false, 'pesan' => 'Agenda gagal diperbarui.'], 500);
+        }
+    }
+
+    public function hapus(int $id): ResponseInterface
+    {
+        if (!$this->boleh('hapus')) return $this->json(['berhasil' => false, 'pesan' => 'Anda tidak memiliki izin mengarsipkan agenda.'], 403);
+        try {
+            (new LayananAgenda())->hapusSeluruhRangkaian(
+                $id, $this->workspaceId(), (int) session()->get('pengguna_id')
+            );
+            return $this->json(['berhasil' => true, 'pesan' => 'Agenda berhasil diarsipkan.']);
+        } catch (RuntimeException $e) {
+            return $this->json(['berhasil' => false, 'pesan' => $e->getMessage()], 404);
+        } catch (Throwable $e) {
+            log_message('error', 'Mengarsipkan agenda gagal: {pesan}', ['pesan' => $e->getMessage()]);
+            return $this->json(['berhasil' => false, 'pesan' => 'Agenda gagal diarsipkan.'], 500);
+        }
+    }
+
     public function simpan(): ResponseInterface
     {
         if (!$this->boleh('tambah')) return $this->json(['berhasil' => false, 'pesan' => 'Anda tidak memiliki izin menambah agenda.'], 403);
