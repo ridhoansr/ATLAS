@@ -61,7 +61,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const aman = nilai => String(nilai ?? '').replace(/[&<>"']/g, karakter => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[karakter]));
 
     async function muat() {
-        tbody.innerHTML = '<tr><td colspan="4" class="text-center text-secondary py-4"><span class="spinner-border spinner-border-sm me-2"></span>Memuat data...</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="5" class="text-center text-secondary py-4"><span class="spinner-border spinner-border-sm me-2"></span>Memuat data...</td></tr>';
         try {
             const q = document.getElementById('cariJenis').value;
             const respons = await fetch(endpoint + '/data?q=' + encodeURIComponent(q), {
@@ -78,9 +78,9 @@ document.addEventListener('DOMContentLoaded', function () {
                 '<td class="text-end text-nowrap"><button class="btn btn-sm btn-outline-primary me-1" data-ubah="' + j.id + '"><i class="bi bi-pencil me-1"></i>Ubah</button>' +
                 '<button class="btn btn-sm btn-outline-secondary me-1" data-status="' + j.id + '">' + (Number(j.status_aktif) === 1 ? 'Nonaktifkan' : 'Aktifkan') + '</button>' +
                 '<button class="btn btn-sm btn-outline-danger" data-hapus="' + j.id + '" ' + (Number(j.jumlah_agenda || 0) > 0 ? 'disabled title="Tidak dapat dihapus karena sudah digunakan oleh agenda"' : '') + '><i class="bi bi-trash me-1"></i>Hapus</button></td></tr>').join('') :
-                '<tr><td colspan="4" class="text-center text-secondary py-4">Belum ada jenis agenda. Silakan tambahkan jenis pertama.</td></tr>';
+                '<tr><td colspan="5" class="text-center text-secondary py-4">Belum ada jenis agenda. Silakan tambahkan jenis pertama.</td></tr>';
         } catch (kesalahan) {
-            tbody.innerHTML = '<tr><td colspan="4" class="text-center text-danger py-4">' + aman(kesalahan.message) + '</td></tr>';
+            tbody.innerHTML = '<tr><td colspan="5" class="text-center text-danger py-4">' + aman(kesalahan.message) + '</td></tr>';
         }
     }
 
