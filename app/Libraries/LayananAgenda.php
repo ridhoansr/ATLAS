@@ -249,8 +249,9 @@ class LayananAgenda
             ->where('rt.agenda_id', $agendaId)->where('t.workspace_id', $workspaceId)
             ->where('t.dihapus_pada', null)->get()->getResultArray();
         $agenda['riwayat'] = $this->db->table('riwayat_agenda r')
-            ->select('r.*, p.nama_lengkap')
+            ->select('r.*, p.nama_lengkap, ka.tanggal_mulai_asli')
             ->join('pengguna p', 'p.id = r.dilakukan_oleh', 'left')
+            ->join('kejadian_agenda ka', 'ka.id = r.kejadian_agenda_id', 'left')
             ->where('r.agenda_id', $agendaId)
             ->orderBy('r.dibuat_pada', 'DESC')->limit(50)->get()->getResultArray();
 
@@ -400,11 +401,16 @@ class LayananAgenda
             ];
             if ($lama) {
                 $this->db->table('kejadian_agenda')->where('id', $lama['id'])->update($baris);
+                $idKejadian = (int) $lama['id'];
             } else {
                 $baris['dibuat_pada'] = date('Y-m-d H:i:s');
                 $this->db->table('kejadian_agenda')->insert($baris);
+                $idKejadian = (int) $this->db->insertID();
             }
-            $this->catatRiwayat($agendaId, 'KEJADIAN_DIUBAH', $lama, $baris, $penggunaId);
+            $this->catatRiwayat(
+                $agendaId, 'KEJADIAN_DIUBAH', $lama, $baris, $penggunaId,
+                date('Y-m-d H:i:s'), $idKejadian
+            );
             if ($this->db->transStatus() === false) throw new RuntimeException('Perubahan kejadian gagal disimpan.');
             $this->db->transCommit();
         } catch (Throwable $e) {
@@ -679,10 +685,18 @@ class LayananAgenda
         }
     }
 
-    private function catatRiwayat(int $agendaId, string $aksi, ?array $lama, ?array $baru, int $penggunaId, ?string $waktu = null): void
-    {
+    private function catatRiwayat(
+        int $agendaId,
+        string $aksi,
+        ?array $lama,
+        ?array $baru,
+        int $penggunaId,
+        ?string $waktu = null,
+        ?int $kejadianAgendaId = null
+    ): void {
         $this->db->table('riwayat_agenda')->insert([
             'agenda_id' => $agendaId,
+            'kejadian_agenda_id' => $kejadianAgendaId,
             'jenis_aktivitas' => $aksi,
             'data_sebelumnya' => $lama ? json_encode($lama, JSON_UNESCAPED_UNICODE) : null,
             'data_baru' => $baru ? json_encode($baru, JSON_UNESCAPED_UNICODE) : null,
