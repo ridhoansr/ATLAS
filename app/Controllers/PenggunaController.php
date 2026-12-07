@@ -181,11 +181,11 @@ class PenggunaController extends BaseController
             // Relasi workspace dihapus otomatis oleh foreign key CASCADE.
             $model->delete($id);
             if ($db->transStatus() === false) {
-                throw new \\RuntimeException('Transaksi penghapusan gagal.');
+                throw new \RuntimeException('Transaksi penghapusan gagal.');
             }
             $db->transCommit();
             return redirect()->to(site_url('pengguna'))->with('pesan_sukses', 'Pengguna berhasil dihapus.');
-        } catch (\\Throwable $e) {
+        } catch (\Throwable $e) {
             $db->transRollback();
             log_message('error', 'Gagal menghapus pengguna ATLAS: {pesan}', ['pesan' => $e->getMessage()]);
             return redirect()->to(site_url('pengguna'))->with('pesan_gagal', 'Pengguna gagal dihapus. Periksa relasi data dan coba kembali.');
