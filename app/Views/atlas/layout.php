@@ -58,6 +58,8 @@
                     <li class="nav-item">
                         <a href="<?= site_url('/') ?>" class="nav-link active"><i class="nav-icon bi bi-grid-1x2"></i><p>Beranda</p></a>
                     </li>
+                    <li class="nav-header">PENGELOLAAN</li>
+                    <li class="nav-item"><a href="<?= site_url('pengguna') ?>" class="nav-link"><i class="nav-icon bi bi-people"></i><p>Manajemen Pengguna</p></a></li>
                     <li class="nav-header">WORKSPACE</li>
                     <li class="nav-item">
                         <a href="<?= site_url('home') ?>" class="nav-link"><i class="nav-icon bi bi-house-door"></i><p>HOME</p></a>
