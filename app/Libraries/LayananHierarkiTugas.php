@@ -90,6 +90,91 @@ class LayananHierarkiTugas
         return (int) $id;
     }
 
+
+    /**
+     * Menandai item daun selesai. Item induk hanya selesai secara otomatis
+     * setelah seluruh item daun turunannya selesai.
+     */
+    public function tandaiSelesai(int $id, int $workspaceId, int $penggunaId): void
+    {
+        $item = $this->ambilItem($id, $workspaceId);
+        $anakAktif = (new ItemTugasModel())->where('parent_id', $id)
+            ->where('dihapus_pada', null)->findAll();
+
+        if ($anakAktif) {
+            $pohon = $this->pohon((int) $item['tugas_id'], $workspaceId);
+            $cari = function (array $nodes) use (&$cari, $id) {
+                foreach ($nodes as $node) {
+                    if ((int) $node['id'] === $id) return $node;
+                    $hasil = $cari($node['anak'] ?? []);
+                    if ($hasil !== null) return $hasil;
+                }
+                return null;
+            };
+            $node = $cari($pohon);
+            $belum = [];
+            $kumpulkan = function (array $nodes) use (&$kumpulkan, &$belum): void {
+                foreach ($nodes as $child) {
+                    if (!empty($child['anak'])) $kumpulkan($child['anak']);
+                    elseif ($child['status'] !== 'SELESAI') $belum[] = $child['nama_item'];
+                }
+            };
+            $kumpulkan($node['anak'] ?? []);
+            if ($belum) {
+                throw new RuntimeException('Belum dapat diselesaikan. Selesaikan seluruh rincian terlebih dahulu: ' . implode(', ', array_slice($belum, 0, 5)) . '.');
+            }
+            return;
+        }
+
+        if ($item['status'] === 'SELESAI' && (float) $item['persentase_progres'] === 100.0) return;
+
+        $this->simpanPerubahanStatus($item, 'SELESAI', 100.0, 'Item ditandai selesai.', $penggunaId);
+    }
+
+    /**
+     * Membuka kembali item daun. Item induk dihitung dari turunannya.
+     */
+    public function bukaKembali(int $id, int $workspaceId, int $penggunaId): void
+    {
+        $item = $this->ambilItem($id, $workspaceId);
+        $adaAnak = (new ItemTugasModel())->where('parent_id', $id)
+            ->where('dihapus_pada', null)->countAllResults() > 0;
+        if ($adaAnak) {
+            throw new RuntimeException('Item induk mengikuti progres turunannya. Buka kembali salah satu rincian yang sudah selesai.');
+        }
+        if ($item['status'] !== 'SELESAI') return;
+        $this->simpanPerubahanStatus($item, 'BELUM_DIKERJAKAN', 0.0, 'Item dibuka kembali.', $penggunaId);
+    }
+
+    private function simpanPerubahanStatus(array $item, string $status, float $progres, string $catatan, int $penggunaId): void
+    {
+        $db = db_connect();
+        $db->transBegin();
+        try {
+            (new ItemTugasModel())->update((int) $item['id'], [
+                'status' => $status,
+                'persentase_progres' => number_format($progres, 2, '.', ''),
+                'diubah_oleh' => $penggunaId,
+                'diubah_pada' => date('Y-m-d H:i:s'),
+            ]);
+            $db->table('riwayat_item_tugas')->insert([
+                'item_tugas_id' => (int) $item['id'],
+                'status_sebelumnya' => $item['status'],
+                'status_baru' => $status,
+                'progres_sebelumnya' => number_format((float) $item['persentase_progres'], 2, '.', ''),
+                'progres_baru' => number_format($progres, 2, '.', ''),
+                'catatan_perubahan' => $catatan,
+                'diubah_oleh' => $penggunaId,
+                'dibuat_pada' => date('Y-m-d H:i:s'),
+            ]);
+            if ($db->transStatus() === false) throw new RuntimeException('Perubahan status gagal disimpan.');
+            $db->transCommit();
+        } catch (Throwable $e) {
+            $db->transRollback();
+            throw $e;
+        }
+    }
+
     public function ubahProgres(int $id, string $status, ?float $persen, ?string $catatan, int $workspaceId, int $penggunaId): void
     {
         $status = strtoupper(trim($status));
