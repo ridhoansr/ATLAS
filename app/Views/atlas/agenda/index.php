@@ -22,6 +22,23 @@
             <option value="DITUNDA">Ditunda</option>
             <option value="DIBATALKAN">Dibatalkan</option>
         </select>
+        <select class="form-select form-select-sm agenda-filter" id="agenda-filter-jenis">
+            <option value="">Semua jenis</option>
+        </select>
+        <select class="form-select form-select-sm agenda-filter" id="agenda-filter-pj">
+            <option value="">Semua penanggung jawab</option>
+        </select>
+        <select class="form-select form-select-sm agenda-filter" id="agenda-filter-peserta">
+            <option value="">Semua peserta</option>
+        </select>
+        <select class="form-select form-select-sm agenda-filter" id="agenda-filter-pengulangan">
+            <option value="">Semua pola</option>
+            <option value="TIDAK">Tidak berulang</option>
+            <option value="HARIAN">Harian</option>
+            <option value="MINGGUAN">Mingguan</option>
+            <option value="BULANAN">Bulanan</option>
+            <option value="TAHUNAN">Tahunan</option>
+        </select>
         <button type="button" class="btn btn-sm btn-primary" id="agenda-buat">
             <i class="bi bi-plus-lg me-1"></i>Tambah Agenda
         </button>
