@@ -48,6 +48,7 @@ $routes->group('', ['filter' => 'autentikasi'], static function (RouteCollection
         $routes->get('tugas/(:num)/pohon', 'TugasController::pohon/$1', ['filter' => 'izin:tugas.lihat']);
         $routes->post('tugas/item/tambah', 'TugasController::tambahItem', ['filter' => 'izin:tugas.tambah']);
         $routes->post('tugas/item/(:num)/progres', 'TugasController::progresItem/$1', ['filter' => 'izin:tugas.ubah']);
+        $routes->post('tugas/item/(:num)/selesai', 'TugasController::tandaiSelesaiItem/$1', ['filter' => 'izin:tugas.ubah']);
         $routes->post('tugas/item/(:num)/ubah', 'TugasController::ubahItem/$1', ['filter' => 'izin:tugas.ubah']);
         $routes->post('tugas/item/(:num)/hapus', 'TugasController::hapusItem/$1', ['filter' => 'izin:tugas.hapus']);
         $routes->post('tugas/item/urutkan', 'TugasController::urutkanItem', ['filter' => 'izin:tugas.ubah']);
