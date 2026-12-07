@@ -178,6 +178,7 @@ class LayananAgenda
         $agenda = $this->ambilAgenda($agendaId, $workspaceId);
         $agenda['jenis'] = $this->db->table('jenis_agenda')
             ->where('id', $agenda['jenis_agenda_id'])->get()->getRowArray();
+        $agenda['nama_jenis'] = $agenda['jenis']['nama_jenis'] ?? null;
         $agenda['peserta'] = $this->db->table('peserta_agenda pa')
             ->select('pa.pengguna_id, p.nama_lengkap, pa.peran_peserta')
             ->join('pengguna p', 'p.id = pa.pengguna_id')
