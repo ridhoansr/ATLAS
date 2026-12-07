@@ -30,7 +30,7 @@ class WorkspaceAreaController extends BaseController
         ];
 
         // Ringkasan tugas hanya ditampilkan kepada pengguna yang memiliki hak akses modul Tugas.
-        if ($workspaceId > 0 && (new \\App\\Libraries\\LayananHakAkses())->boleh(
+        if ($workspaceId > 0 && (new \App\Libraries\LayananHakAkses())->boleh(
             (int) session()->get('pengguna_id'), $workspaceId, 'tugas.lihat'
         )) {
             $db = db_connect();
@@ -103,4 +103,5 @@ class WorkspaceAreaController extends BaseController
         }
 
         return view('atlas/workspace/office', $data);
-    }}
+    }
+}
