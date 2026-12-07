@@ -6,6 +6,12 @@
 #kalender-agenda .fc-toolbar-title{font-size:1.2rem;font-weight:700;color:#172b4d}
 #kalender-agenda .fc-button{border-radius:.55rem!important;text-transform:capitalize;box-shadow:none!important}
 #kalender-agenda .fc-daygrid-day-number{color:#50627a;text-decoration:none;padding:.45rem}
+#kalender-agenda .fc-day-sat .fc-daygrid-day-number,
+#kalender-agenda .fc-day-sun .fc-daygrid-day-number,
+#kalender-agenda .fc-col-header-cell.fc-day-sat .fc-col-header-cell-cushion,
+#kalender-agenda .fc-col-header-cell.fc-day-sun .fc-col-header-cell-cushion{color:#dc3545!important;font-weight:700}
+#kalender-agenda .fc-day-sat,
+#kalender-agenda .fc-day-sun{background-color:rgba(220,53,69,.035)}
 #kalender-agenda .fc-event{border:0;border-radius:6px;padding:2px 4px;font-size:.76rem;cursor:pointer}
 #kalender-agenda .fc-daygrid-event-dot{display:none}
 #kalender-agenda .fc-highlight{background:rgba(50,184,207,.2)}
