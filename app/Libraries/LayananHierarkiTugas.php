@@ -104,6 +104,63 @@ class LayananHierarkiTugas
         }
     }
 
+
+    public function ubahItem(int $id, array $data, int $workspaceId, int $penggunaId): void
+    {
+        $item = $this->ambilItem($id, $workspaceId);
+        $nama = trim((string) ($data['nama_item'] ?? ''));
+        if ($nama === '' || preg_match_all('/./us', $nama) > 200) {
+            throw new RuntimeException('Nama item wajib diisi maksimal 200 karakter.');
+        }
+        $petugasId = (int) ($data['petugas_id'] ?? 0);
+        if ($petugasId > 0 && !(new PetugasModel())->where('id', $petugasId)
+            ->where('workspace_id', $workspaceId)->where('status_aktif', 1)->first()) {
+            throw new RuntimeException('Petugas tidak aktif atau bukan bagian workspace ini.');
+        }
+        $mulai = $data['tanggal_mulai'] ?: null;
+        $tenggat = $data['tenggat_waktu'] ?: null;
+        if ($mulai && $tenggat && $tenggat < $mulai) {
+            throw new RuntimeException('Tenggat waktu tidak boleh sebelum tanggal mulai.');
+        }
+        if (!(new ItemTugasModel())->update($id, [
+            'nama_item' => $nama, 'petugas_id' => $petugasId ?: null,
+            'tanggal_mulai' => $mulai, 'tenggat_waktu' => $tenggat,
+            'catatan_internal' => trim((string) ($data['catatan_internal'] ?? '')) ?: null,
+            'diubah_oleh' => $penggunaId, 'diubah_pada' => date('Y-m-d H:i:s'),
+        ])) throw new RuntimeException('Perubahan item gagal disimpan.');
+    }
+
+    public function hapusItem(int $id, int $workspaceId, int $penggunaId): void
+    {
+        $this->ambilItem($id, $workspaceId);
+        $model = new ItemTugasModel();
+        $semua = $model->where('dihapus_pada', null)->findAll();
+        $anak = [];
+        foreach ($semua as $baris) $anak[(int) ($baris['parent_id'] ?? 0)][] = (int) $baris['id'];
+        $daftar = [];
+        $kunjungi = function (int $itemId) use (&$kunjungi, &$daftar, $anak): void {
+            if (isset($daftar[$itemId])) return;
+            $daftar[$itemId] = true;
+            foreach ($anak[$itemId] ?? [] as $child) $kunjungi($child);
+        };
+        $kunjungi($id);
+        $db = db_connect();
+        $db->transBegin();
+        try {
+            foreach (array_keys($daftar) as $itemId) {
+                $model->update($itemId, [
+                    'dihapus_pada' => date('Y-m-d H:i:s'),
+                    'diubah_oleh' => $penggunaId, 'diubah_pada' => date('Y-m-d H:i:s'),
+                ]);
+            }
+            if ($db->transStatus() === false) throw new RuntimeException('Penghapusan item gagal.');
+            $db->transCommit();
+        } catch (Throwable $e) {
+            $db->transRollback();
+            throw $e;
+        }
+    }
+
     public function urutkan(int $tugasId, int $parentId, array $ids, int $workspaceId): void
     {
         $this->pastikanTugas($tugasId, $workspaceId);
