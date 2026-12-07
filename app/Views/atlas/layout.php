@@ -77,6 +77,11 @@
                     <li class="nav-item">
                         <a href="<?= site_url('office') ?>" class="nav-link"><i class="nav-icon bi bi-briefcase"></i><p>OFFICE</p></a>
                     </li>
+                    <?php if (session()->get('workspace_kode') === 'OFFICE'): ?>
+                    <li class="nav-header">OFFICE</li>
+                    <li class="nav-item"><a href="<?= site_url('office/tugas') ?>" class="nav-link"><i class="nav-icon bi bi-list-check"></i><p>Tugas</p></a></li>
+                    <li class="nav-item"><a href="<?= site_url('office/petugas') ?>" class="nav-link"><i class="nav-icon bi bi-person-badge"></i><p>Master Petugas</p></a></li>
+                    <?php endif ?>
                     <li class="nav-item">
                         <a href="<?= site_url('workspace') ?>" class="nav-link"><i class="nav-icon bi bi-arrow-left-right"></i><p>Ganti Workspace</p></a>
                     </li>
