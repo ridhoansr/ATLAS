@@ -32,7 +32,18 @@ class AgendaController extends BaseController
 
     private function payload(): array
     {
-        $data = $this->request->getJSON(true) ?? $this->request->getPost() ?? [];
+        // FormData dari Fetch API harus dibaca sebagai POST, bukan dipaksa menjadi JSON.
+        $jenisKonten = strtolower((string) $this->request->getHeaderLine('Content-Type'));
+
+        if (str_contains($jenisKonten, 'application/json')) {
+            $data = $this->request->getJSON(true);
+            if (!is_array($data)) {
+                throw new RuntimeException('Format data JSON agenda tidak valid.');
+            }
+        } else {
+            $data = $this->request->getPost() ?? [];
+        }
+
         // Token CSRF dan penanda formulir bukan kolom tabel agenda.
         unset($data[csrf_token()], $data['agenda_id']);
         return $data;
