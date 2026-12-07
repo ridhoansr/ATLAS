@@ -287,7 +287,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 });
                 return;
             }
-            bukaDetailAgenda(Number(item.agenda_id), item.tanggal_mulai_asli);
+            bukaDetailAgenda(Number(item.agenda_id), item.tanggal_mulai_asli, item);
         }
     });
 
@@ -322,7 +322,89 @@ document.addEventListener('DOMContentLoaded', function () {
         Array.from(el.options).forEach(o => { o.selected = set.has(o.value); });
     }
 
-    async function bukaDetailAgenda(id, tanggalAsli = '') {
+
+    /**
+     * Mengubah satu kejadian atau memisahkan rangkaian mulai kejadian terpilih.
+     * Tanggal asli tetap dikirim sebagai kunci kejadian, meskipun tanggal baru digeser.
+     */
+    async function dialogUbahKejadian(id, tanggalAsli, agenda, kejadian, termasukBerikutnya) {
+        const tanggalMulai = (kejadian && kejadian.tanggal_mulai) || tanggalAsli;
+        const tanggalSelesai = (kejadian && kejadian.tanggal_selesai) || tanggalMulai;
+        const waktuMulai = (kejadian && kejadian.waktu_mulai) || agenda.waktu_mulai || '';
+        const waktuSelesai = (kejadian && kejadian.waktu_selesai) || agenda.waktu_selesai || '';
+        const status = (kejadian && (kejadian.status_kejadian || kejadian.status_agenda)) || agenda.status_agenda || 'TERJADWAL';
+
+        const html = '<div class="text-start">' +
+            '<div class="alert alert-info small">Tanggal efektif: <strong>' + aman(formatTanggal(tanggalAsli)) + '</strong>. ' +
+            (termasukBerikutnya ? 'Perubahan berlaku untuk kejadian ini dan seluruh jadwal setelahnya. Jadwal sebelumnya tetap dipertahankan.' : 'Perubahan hanya berlaku pada kejadian yang dipilih.') + '</div>' +
+            '<div class="row g-3">' +
+            '<div class="col-6"><label class="form-label">Tanggal Mulai</label><input type="date" class="form-control" id="ubah-kejadian-mulai" value="' + aman(tanggalMulai) + '"></div>' +
+            '<div class="col-6"><label class="form-label">Tanggal Selesai</label><input type="date" class="form-control" id="ubah-kejadian-selesai" value="' + aman(tanggalSelesai) + '"></div>' +
+            '<div class="col-6"><label class="form-label">Waktu Mulai</label><input type="time" class="form-control" id="ubah-kejadian-waktu-mulai" value="' + aman(waktuMulai) + '"></div>' +
+            '<div class="col-6"><label class="form-label">Waktu Selesai</label><input type="time" class="form-control" id="ubah-kejadian-waktu-selesai" value="' + aman(waktuSelesai) + '"></div>' +
+            (!termasukBerikutnya ? '<div class="col-12"><label class="form-label">Status Kejadian</label><select class="form-select" id="ubah-kejadian-status">' +
+                ['TERJADWAL','BERLANGSUNG','SELESAI','DITUNDA','DIBATALKAN'].map(x => '<option value="' + x + '"' + (x === status ? ' selected' : '') + '>' + x.replaceAll('_',' ') + '</option>').join('') +
+                '</select></div>' : '') +
+            '</div></div>';
+
+        const konfirmasi = await Swal.fire({
+            title: termasukBerikutnya ? 'Ubah kejadian dan berikutnya' : 'Ubah satu kejadian',
+            html: html,
+            width: 620,
+            showCancelButton: true,
+            confirmButtonText: 'Simpan Perubahan',
+            cancelButtonText: 'Batal',
+            reverseButtons: true,
+            focusConfirm: false,
+            preConfirm: function () {
+                const mulai = document.getElementById('ubah-kejadian-mulai').value;
+                const selesai = document.getElementById('ubah-kejadian-selesai').value;
+                if (!mulai || !selesai) {
+                    Swal.showValidationMessage('Tanggal mulai dan selesai wajib diisi.');
+                    return false;
+                }
+                if (selesai < mulai) {
+                    Swal.showValidationMessage('Tanggal selesai tidak boleh sebelum tanggal mulai.');
+                    return false;
+                }
+                return {
+                    tanggal_mulai: mulai,
+                    tanggal_selesai: selesai,
+                    waktu_mulai: document.getElementById('ubah-kejadian-waktu-mulai').value,
+                    waktu_selesai: document.getElementById('ubah-kejadian-waktu-selesai').value,
+                    status_kejadian: !termasukBerikutnya ? document.getElementById('ubah-kejadian-status').value : null
+                };
+            }
+        });
+        if (!konfirmasi.isConfirmed) return;
+
+        const fd = new FormData();
+        const token = formAgenda.querySelector('input[type=hidden]');
+        fd.append(token.name, token.value);
+        fd.append('tanggal_mulai_asli', tanggalAsli);
+        fd.append('tanggal_mulai', konfirmasi.value.tanggal_mulai);
+        fd.append('tanggal_selesai', konfirmasi.value.tanggal_selesai);
+        fd.append('waktu_mulai', konfirmasi.value.waktu_mulai);
+        fd.append('waktu_selesai', konfirmasi.value.waktu_selesai);
+        if (!termasukBerikutnya) fd.append('status_kejadian', konfirmasi.value.status_kejadian);
+
+        try {
+            const url = konfigurasi.urlDetail + '/' + id + (termasukBerikutnya ? '/berikutnya' : '/kejadian');
+            const respons = await fetch(url, {
+                method:'POST', body:fd, credentials:'same-origin',
+                headers:{'X-Requested-With':'XMLHttpRequest','Accept':'application/json'}
+            });
+            const hasil = await bacaResponsJSON(respons, 'Menyimpan perubahan kejadian gagal');
+            if (!respons.ok || !hasil.berhasil) throw new Error(hasil.pesan || 'Perubahan kejadian gagal disimpan.');
+            kalender.refetchEvents();
+            perbaruiDaftar();
+            Swal.fire({toast:true,position:'top-end',icon:'success',title:hasil.pesan,showConfirmButton:false,timer:2000});
+        } catch (kesalahan) {
+            Swal.fire('Gagal menyimpan perubahan', kesalahan.message, 'error');
+        }
+    }
+
+    async function bukaDetailAgenda(id, tanggalAsli = '', kejadian = null) {
         try {
             if (!pilihanFormulir) await muatPilihanFormulir();
             const respons = await fetch(konfigurasi.urlDetail + '/' + id, {credentials:'same-origin', headers:{'Accept':'application/json'}});
@@ -338,7 +420,10 @@ document.addEventListener('DOMContentLoaded', function () {
                 '<div class="small mb-2"><strong>Penanggung jawab:</strong> ' + aman((pilihanFormulir.pengguna.find(p => Number(p.id) === Number(a.penanggung_jawab_id)) || {}).nama_lengkap || 'Belum ditentukan') + '</div>' +
                 '<div class="small mb-2"><strong>Peserta:</strong> ' + aman((a.peserta || []).map(p => p.nama_lengkap).join(', ') || 'Belum ada peserta') + '</div>' +
                 (tanggalAsli ? '<div class="alert alert-light border small mt-3 mb-2">Kejadian yang dipilih: <strong>' + aman(formatTanggal(tanggalAsli)) + '</strong></div>' +
-                    '<button type="button" class="btn btn-sm btn-outline-danger" id="agenda-batalkan-kejadian"><i class="bi bi-calendar-x me-1"></i>Batalkan kejadian ini</button>' : '') +
+                    '<div class="d-flex flex-wrap gap-2">' +
+                    '<button type="button" class="btn btn-sm btn-outline-primary" id="agenda-ubah-kejadian"><i class="bi bi-pencil me-1"></i>Ubah kejadian ini</button>' +
+                    (a.aturan_pengulangan !== 'TIDAK' && tanggalAsli > a.tanggal_mulai ? '<button type="button" class="btn btn-sm btn-primary" id="agenda-ubah-berikutnya"><i class="bi bi-calendar2-week me-1"></i>Ubah kejadian ini dan berikutnya</button>' : '') +
+                    '<button type="button" class="btn btn-sm btn-outline-danger" id="agenda-batalkan-kejadian"><i class="bi bi-calendar-x me-1"></i>Batalkan kejadian ini</button></div>' : '') +
                 '<hr><strong class="small">Riwayat terbaru</strong>' +
                 ((a.riwayat || []).slice(0,5).map(r => '<div class="small border-bottom py-2">' + aman(r.jenis_aktivitas) + ' · ' + aman(r.nama_lengkap || 'Pengguna') + ' · ' + aman(r.dibuat_pada) + '</div>').join('') || '<div class="small text-secondary py-2">Belum ada riwayat.</div>') +
                 '</div>';
@@ -352,6 +437,16 @@ document.addEventListener('DOMContentLoaded', function () {
                     if (tombolBatal) tombolBatal.addEventListener('click', function () {
                         Swal.close();
                         batalkanKejadian(id, tanggalAsli);
+                    });
+                    const tombolUbahKejadian = document.getElementById('agenda-ubah-kejadian');
+                    if (tombolUbahKejadian) tombolUbahKejadian.addEventListener('click', function () {
+                        Swal.close();
+                        dialogUbahKejadian(id, tanggalAsli, a, kejadian, false);
+                    });
+                    const tombolUbahBerikutnya = document.getElementById('agenda-ubah-berikutnya');
+                    if (tombolUbahBerikutnya) tombolUbahBerikutnya.addEventListener('click', function () {
+                        Swal.close();
+                        dialogUbahKejadian(id, tanggalAsli, a, kejadian, true);
                     });
                 }
             });
@@ -459,7 +554,13 @@ document.addEventListener('DOMContentLoaded', function () {
 
     daftar.addEventListener('click', function (event) {
         const tombol = event.target.closest('[data-detail-agenda]');
-        if (tombol) bukaDetailAgenda(Number(tombol.dataset.detailAgenda), tombol.dataset.tanggalAsli || '');
+        if (tombol) {
+            const kejadian = dataKejadian.find(item =>
+                Number(item.agenda_id || item.id) === Number(tombol.dataset.detailAgenda) &&
+                String(item.tanggal_mulai_asli || item.tanggal_mulai) === String(tombol.dataset.tanggalAsli || '')
+            ) || null;
+            bukaDetailAgenda(Number(tombol.dataset.detailAgenda), tombol.dataset.tanggalAsli || '', kejadian);
+        }
     });
 
     kalender.render();
