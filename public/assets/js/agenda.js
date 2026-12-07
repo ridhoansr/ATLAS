@@ -128,7 +128,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     '</div>' +
                     '<div class="agenda-list-meta"><span><i class="bi bi-clock me-1"></i>' + aman(waktu) + '</span>' +
                     '<span><i class="bi bi-calendar3 me-1"></i>' + aman(formatTanggal(tanggal)) + '</span>' + lokasi + '</div>' +
-                '</div><div class="agenda-item-actions"><button type="button" class="btn btn-sm btn-outline-primary" data-detail-agenda="' + aman(item.agenda_id) + '" title="Detail agenda"><i class="bi bi-eye"></i></button></div></div>';
+                '</div><div class="agenda-item-actions"><button type="button" class="btn btn-sm btn-outline-primary" data-detail-agenda="' + aman(item.agenda_id) + '" data-tanggal-asli="' + aman(item.tanggal_mulai_asli || item.tanggal_mulai) + '" title="Detail agenda"><i class="bi bi-eye"></i></button></div></div>';
         }).join('');
     }
 
@@ -250,7 +250,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 });
                 return;
             }
-            bukaDetailAgenda(Number(item.agenda_id));
+            bukaDetailAgenda(Number(item.agenda_id), item.tanggal_mulai_asli);
         }
     });
 
@@ -285,7 +285,7 @@ document.addEventListener('DOMContentLoaded', function () {
         Array.from(el.options).forEach(o => { o.selected = set.has(o.value); });
     }
 
-    async function bukaDetailAgenda(id) {
+    async function bukaDetailAgenda(id, tanggalAsli = '') {
         try {
             if (!pilihanFormulir) await muatPilihanFormulir();
             const respons = await fetch(konfigurasi.urlDetail + '/' + id, {credentials:'same-origin', headers:{'Accept':'application/json'}});
@@ -300,6 +300,8 @@ document.addEventListener('DOMContentLoaded', function () {
                 '<div class="small mb-2"><i class="bi bi-geo-alt me-2"></i>' + aman(a.lokasi || 'Lokasi belum ditentukan') + '</div>' +
                 '<div class="small mb-2"><strong>Penanggung jawab:</strong> ' + aman((pilihanFormulir.pengguna.find(p => Number(p.id) === Number(a.penanggung_jawab_id)) || {}).nama_lengkap || 'Belum ditentukan') + '</div>' +
                 '<div class="small mb-2"><strong>Peserta:</strong> ' + aman((a.peserta || []).map(p => p.nama_lengkap).join(', ') || 'Belum ada peserta') + '</div>' +
+                (tanggalAsli ? '<div class="alert alert-light border small mt-3 mb-2">Kejadian yang dipilih: <strong>' + aman(formatTanggal(tanggalAsli)) + '</strong></div>' +
+                    '<button type="button" class="btn btn-sm btn-outline-danger" id="agenda-batalkan-kejadian"><i class="bi bi-calendar-x me-1"></i>Batalkan kejadian ini</button>' : '') +
                 '<hr><strong class="small">Riwayat terbaru</strong>' +
                 ((a.riwayat || []).slice(0,5).map(r => '<div class="small border-bottom py-2">' + aman(r.jenis_aktivitas) + ' · ' + aman(r.nama_lengkap || 'Pengguna') + ' · ' + aman(r.dibuat_pada) + '</div>').join('') || '<div class="small text-secondary py-2">Belum ada riwayat.</div>') +
                 '</div>';
@@ -307,7 +309,14 @@ document.addEventListener('DOMContentLoaded', function () {
                 title:'Detail Agenda', html, width:700, showCancelButton:true,
                 confirmButtonText:'Ubah Agenda', cancelButtonText:'Tutup',
                 showDenyButton:true, denyButtonText:'Arsipkan',
-                customClass:{popup:'rounded-4',confirmButton:'rounded-3',cancelButton:'rounded-3',denyButton:'rounded-3'}
+                customClass:{popup:'rounded-4',confirmButton:'rounded-3',cancelButton:'rounded-3',denyButton:'rounded-3'},
+                didOpen: function () {
+                    const tombolBatal = document.getElementById('agenda-batalkan-kejadian');
+                    if (tombolBatal) tombolBatal.addEventListener('click', function () {
+                        Swal.close();
+                        batalkanKejadian(id, tanggalAsli);
+                    });
+                }
             });
             if (hasilDialog.isConfirmed) bukaEditAgenda(a);
             if (hasilDialog.isDenied) {
@@ -323,6 +332,42 @@ document.addEventListener('DOMContentLoaded', function () {
                 }
             }
         } catch (e) { Swal.fire('Gagal', e.message, 'error'); }
+    }
+
+    async function batalkanKejadian(id, tanggalAsli) {
+        try {
+            const konfirmasi = await Swal.fire({
+                title:'Batalkan kejadian ini?',
+                text:'Hanya kejadian pada tanggal yang dipilih yang dibatalkan. Jadwal lain dalam rangkaian tetap berlaku.',
+                input:'textarea',
+                inputLabel:'Alasan pembatalan',
+                inputPlaceholder:'Tuliskan alasan pembatalan...',
+                inputAttributes:{'aria-label':'Alasan pembatalan'},
+                showCancelButton:true,
+                confirmButtonText:'Ya, batalkan kejadian',
+                cancelButtonText:'Kembali',
+                confirmButtonColor:'#dc3545',
+                inputValidator:(nilai) => !nilai.trim() ? 'Alasan pembatalan wajib diisi.' : undefined
+            });
+            if (!konfirmasi.isConfirmed) return;
+            const fd = new FormData();
+            const token = formAgenda.querySelector('input[type=hidden]');
+            fd.append(token.name, token.value);
+            fd.append('tanggal_mulai_asli', tanggalAsli);
+            fd.append('dibatalkan', '1');
+            fd.append('alasan_perubahan', konfirmasi.value);
+            const respons = await fetch(konfigurasi.urlDetail + '/' + id + '/kejadian', {
+                method:'POST', body:fd, credentials:'same-origin',
+                headers:{'X-Requested-With':'XMLHttpRequest','Accept':'application/json'}
+            });
+            const hasil = await bacaResponsJSON(respons, 'Membatalkan kejadian agenda gagal');
+            if (!respons.ok || !hasil.berhasil) throw new Error(hasil.pesan || 'Kejadian gagal dibatalkan.');
+            kalender.refetchEvents();
+            perbaruiDaftar();
+            Swal.fire({toast:true,position:'top-end',icon:'success',title:hasil.pesan,showConfirmButton:false,timer:1800});
+        } catch (kesalahan) {
+            Swal.fire('Gagal membatalkan kejadian', kesalahan.message, 'error');
+        }
     }
 
     function bukaEditAgenda(a) {
@@ -377,7 +422,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     daftar.addEventListener('click', function (event) {
         const tombol = event.target.closest('[data-detail-agenda]');
-        if (tombol) bukaDetailAgenda(Number(tombol.dataset.detailAgenda));
+        if (tombol) bukaDetailAgenda(Number(tombol.dataset.detailAgenda), tombol.dataset.tanggalAsli || '');
     });
 
     kalender.render();
