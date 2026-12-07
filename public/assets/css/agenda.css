@@ -37,26 +37,50 @@
     .agenda-list-item{gap:10px}
 }
 
-/* Form agenda tetap berada dalam batas tinggi layar; bagian isi yang panjang digulir. */
+/* Form agenda: area isi dapat digulir, header dan tombol selalu terlihat. */
 #modal-agenda .modal-dialog{
-    margin:.5rem auto;
+    display:flex;
+    height:calc(100% - 1rem);
     max-width:min(900px, calc(100% - 1rem));
+    margin:.5rem auto;
 }
 #modal-agenda .modal-content{
-    max-height:calc(100dvh - 1rem);
     display:flex;
+    flex:1 1 auto;
     flex-direction:column;
+    min-height:0;
+    max-height:100%;
+    overflow:hidden;
+}
+#modal-agenda #form-agenda{
+    display:flex;
+    flex:1 1 auto;
+    flex-direction:column;
+    min-height:0;
     overflow:hidden;
 }
 #modal-agenda .modal-header,
-#modal-agenda .modal-footer{flex-shrink:0}
+#modal-agenda .modal-footer{
+    flex:0 0 auto;
+}
 #modal-agenda .modal-body{
+    flex:1 1 auto;
     min-height:0;
-    overflow-y:auto;
+    overflow-x:hidden;
+    overflow-y:auto!important;
     overscroll-behavior:contain;
+    -webkit-overflow-scrolling:touch;
 }
 @media(max-width:575.98px){
-    #modal-agenda .modal-dialog{margin:.25rem auto;max-width:calc(100% - .5rem)}
-    #modal-agenda .modal-content{max-height:calc(100dvh - .5rem)}
-    #modal-agenda .modal-header,#modal-agenda .modal-body,#modal-agenda .modal-footer{padding-left:1rem!important;padding-right:1rem!important}
+    #modal-agenda .modal-dialog{
+        height:calc(100% - .5rem);
+        max-width:calc(100% - .5rem);
+        margin:.25rem auto;
+    }
+    #modal-agenda .modal-header,
+    #modal-agenda .modal-body,
+    #modal-agenda .modal-footer{
+        padding-left:1rem!important;
+        padding-right:1rem!important;
+    }
 }
