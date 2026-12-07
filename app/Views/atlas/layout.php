@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="ATLAS - Adaptive Task, Life & Activity System">
     <meta name="theme-color" content="#172b4d">
+    <meta name="csrf-name" content="<?= esc(csrf_token()) ?>">
+    <meta name="csrf-hash" content="<?= esc(csrf_hash()) ?>">
     <title><?= esc($judul ?? 'ATLAS') ?> | ATLAS</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
@@ -45,6 +47,24 @@
                 <li class="nav-item d-none d-md-block">
                     <span class="nav-link text-white small"><i class="bi bi-circle-fill text-success me-1"></i><?= esc(session()->get('workspace_nama') ?? 'ATLAS') ?></span>
                 </li>
+                <?php if (session()->get('workspace_kode') === 'OFFICE'): ?>
+                <li class="nav-item dropdown">
+                    <button class="btn nav-link text-white position-relative" id="tombolNotifikasi" data-bs-toggle="dropdown" aria-expanded="false" title="Notifikasi">
+                        <i class="bi bi-bell fs-5"></i>
+                        <span id="jumlahNotifikasi" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger d-none">0</span>
+                    </button>
+                    <div class="dropdown-menu dropdown-menu-end p-0 shadow border-0 mt-2" style="width:min(360px, calc(100vw - 2rem));" aria-labelledby="tombolNotifikasi">
+                        <div class="d-flex justify-content-between align-items-center px-3 py-2 border-bottom">
+                            <strong>Notifikasi</strong>
+                            <button type="button" class="btn btn-link btn-sm text-decoration-none p-0" id="tandaiSemuaNotifikasi">Tandai semua dibaca</button>
+                        </div>
+                        <div id="daftarNotifikasiNavbar" class="list-group list-group-flush" style="max-height:360px;overflow:auto">
+                            <div class="text-center text-secondary small py-4">Memuat notifikasi...</div>
+                        </div>
+                        <div class="border-top px-3 py-2 text-center small text-secondary">Notifikasi terbaru</div>
+                    </div>
+                </li>
+                <?php endif ?>
                 <li class="nav-item">
                     <a class="nav-link text-white" href="<?= site_url('workspace') ?>" title="Ganti workspace"><i class="bi bi-arrow-left-right"></i></a>
                 </li>
@@ -119,6 +139,112 @@ document.addEventListener('DOMContentLoaded', function () {
     document.querySelectorAll('.toast').forEach(function (elemen) {
         bootstrap.Toast.getOrCreateInstance(elemen).show();
     });
+
+    const tombolNotifikasi = document.getElementById('tombolNotifikasi');
+    if (tombolNotifikasi) {
+        const daftar = document.getElementById('daftarNotifikasiNavbar');
+        const badge = document.getElementById('jumlahNotifikasi');
+        const urlData = '<?= site_url('office/notifikasi/data') ?>';
+        const urlJumlah = '<?= site_url('office/notifikasi/jumlah') ?>';
+        const urlBaca = '<?= site_url('office/notifikasi') ?>';
+        const urlBacaSemua = '<?= site_url('office/notifikasi/baca-semua') ?>';
+
+        function perbaruiToken(data) {
+            if (data.csrf_hash) document.querySelector('meta[name="csrf-hash"]').content = data.csrf_hash;
+        }
+        function perbaruiBadge(jumlah) {
+            badge.textContent = jumlah;
+            badge.classList.toggle('d-none', Number(jumlah) < 1);
+        }
+        function ambilToken() {
+            const nama = document.querySelector('meta[name="csrf-name"]').content;
+            const hash = document.querySelector('meta[name="csrf-hash"]').content;
+            return [nama, hash];
+        }
+        async function muatNotifikasi() {
+            try {
+                const respons = await fetch(urlData, {headers: {'X-Requested-With': 'XMLHttpRequest'}});
+                const hasil = await respons.json();
+                if (!respons.ok || !hasil.berhasil) throw new Error(hasil.pesan || 'Gagal memuat notifikasi.');
+                perbaruiBadge(hasil.jumlah_belum_dibaca || 0);
+                daftar.replaceChildren();
+                if (!hasil.data.length) {
+                    const kosong = document.createElement('div');
+                    kosong.className = 'text-center text-secondary small py-4';
+                    kosong.textContent = 'Belum ada notifikasi.';
+                    daftar.appendChild(kosong);
+                    return;
+                }
+                hasil.data.forEach(function (item) {
+                    const tombol = document.createElement('button');
+                    tombol.type = 'button';
+                    tombol.className = 'list-group-item list-group-item-action text-start px-3 py-3' + (Number(item.status_baca) === 0 ? ' bg-light' : '');
+                    const judul = document.createElement('div');
+                    judul.className = 'fw-semibold small';
+                    judul.textContent = item.judul;
+                    const pesan = document.createElement('div');
+                    pesan.className = 'small text-secondary text-truncate';
+                    pesan.textContent = item.pesan;
+                    const waktu = document.createElement('div');
+                    waktu.className = 'small text-secondary mt-1';
+                    waktu.textContent = item.dibuat_pada;
+                    tombol.append(judul, pesan, waktu);
+                    tombol.addEventListener('click', function () { tandaiDibaca(item.id, item.url_tujuan); });
+                    daftar.appendChild(tombol);
+                });
+            } catch (error) {
+                daftar.textContent = 'Notifikasi tidak dapat dimuat. Periksa koneksi Anda.';
+            }
+        }
+        async function tandaiDibaca(id, tujuan) {
+            try {
+                const [nama, hash] = ambilToken();
+                const data = new URLSearchParams();
+                data.append(nama, hash);
+                const respons = await fetch(urlBaca + '/' + encodeURIComponent(id) + '/baca', {
+                    method: 'POST', headers: {'X-Requested-With': 'XMLHttpRequest', 'Content-Type': 'application/x-www-form-urlencoded'}, body: data
+                });
+                const hasil = await respons.json();
+                perbaruiToken(hasil);
+                if (!respons.ok || !hasil.berhasil) throw new Error(hasil.pesan || 'Gagal memperbarui notifikasi.');
+                perbaruiBadge(hasil.jumlah_belum_dibaca || 0);
+                if (tujuan) {
+                    const alamat = new URL(tujuan, window.location.origin);
+                    if (alamat.origin === window.location.origin) window.location.assign(alamat.href);
+                }
+                muatNotifikasi();
+            } catch (error) {
+                daftar.textContent = error.message || 'Notifikasi gagal diperbarui.';
+            }
+        }
+        document.getElementById('tandaiSemuaNotifikasi').addEventListener('click', async function () {
+            try {
+                const [nama, hash] = ambilToken();
+                const data = new URLSearchParams();
+                data.append(nama, hash);
+                const respons = await fetch(urlBacaSemua, {
+                    method: 'POST', headers: {'X-Requested-With': 'XMLHttpRequest', 'Content-Type': 'application/x-www-form-urlencoded'}, body: data
+                });
+                const hasil = await respons.json();
+                perbaruiToken(hasil);
+                if (!respons.ok || !hasil.berhasil) throw new Error(hasil.pesan || 'Gagal memperbarui notifikasi.');
+                perbaruiBadge(0);
+                muatNotifikasi();
+            } catch (error) {
+                daftar.textContent = error.message || 'Notifikasi gagal diperbarui.';
+            }
+        });
+        tombolNotifikasi.addEventListener('show.bs.dropdown', muatNotifikasi);
+        async function muatJumlah() {
+            try {
+                const respons = await fetch(urlJumlah, {headers: {'X-Requested-With': 'XMLHttpRequest'}});
+                const hasil = await respons.json();
+                if (respons.ok && hasil.berhasil) perbaruiBadge(hasil.jumlah || 0);
+            } catch (error) { /* Polling berikutnya akan mencoba kembali. */ }
+        }
+        muatJumlah();
+        window.setInterval(muatJumlah, 30000);
+    }
 
     document.querySelectorAll('[data-konfirmasi]').forEach(function (form) {
         form.addEventListener('submit', function (event) {
