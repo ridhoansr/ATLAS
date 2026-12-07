@@ -19,7 +19,13 @@
         .atlas-accent{color:var(--atlas-cyan)}
         .atlas-card{border:0;border-radius:1rem;box-shadow:0 8px 28px rgba(23,43,77,.07)}
         .atlas-icon{width:58px;height:58px;display:grid;place-items:center;border-radius:16px;font-size:1.6rem}
-        @media(max-width:575.98px){.content-header h1{font-size:1.35rem}}
+        .atlas-heading-icon{width:38px;height:38px;display:grid;place-items:center;border-radius:12px;background:#e8f8fb;color:#168ca4}
+        .atlas-table thead th{background:#f6f8fb;color:#607086;font-size:.75rem;text-transform:uppercase;letter-spacing:.045em;font-weight:700;border:0;padding:1rem .75rem}
+        .atlas-table tbody td{padding:.9rem .75rem;border-color:#edf1f5}
+        .avatar-inisial{width:40px;height:40px;display:grid;place-items:center;border-radius:13px;background:linear-gradient(145deg,#e2f6fa,#dce7f5);color:#24466d;font-weight:700}
+        .atlas-toast{border:0;border-radius:14px;box-shadow:0 12px 35px rgba(23,43,77,.18);min-width:min(360px,calc(100vw - 2rem))}
+        .atlas-form-card .form-control,.atlas-form-card .form-select{border-radius:10px;padding:.65rem .85rem}
+        @media(max-width:575.98px){.content-header h1{font-size:1.35rem}.atlas-table{min-width:850px}}
     </style>
 </head>
 <body class="layout-fixed sidebar-expand-lg bg-body-tertiary">
@@ -78,9 +84,57 @@
         <div class="app-content-header"><div class="container-fluid"><h3 class="mb-0"><?= esc($judul ?? 'Beranda') ?></h3></div></div>
         <div class="app-content"><div class="container-fluid"><?= $this->renderSection('konten') ?></div></div>
     </main>
+    <div class="toast-container position-fixed top-0 end-0 p-3" style="z-index:1090">
+        <?php foreach (['pesan_sukses' => 'success', 'pesan_gagal' => 'danger', 'pesan_info' => 'info'] as $kunci => $jenis): ?>
+            <?php if ($isiPesan = session()->getFlashdata($kunci)): ?>
+                <div class="toast atlas-toast align-items-center mb-2" role="alert" aria-live="assertive" aria-atomic="true" data-bs-delay="4500">
+                    <div class="d-flex">
+                        <div class="toast-body d-flex align-items-center gap-2">
+                            <i class="bi bi-<?= $jenis === 'success' ? 'check-circle-fill text-success' : ($jenis === 'danger' ? 'x-circle-fill text-danger' : 'info-circle-fill text-primary') ?> fs-5"></i>
+                            <span><?= esc($isiPesan) ?></span>
+                        </div>
+                        <button type="button" class="btn-close me-3 m-auto" data-bs-dismiss="toast" aria-label="Tutup"></button>
+                    </div>
+                </div>
+            <?php endif ?>
+        <?php endforeach ?>
+    </div>
     <footer class="app-footer small text-secondary"><strong>ATLAS</strong> &copy; <?= date('Y') ?>. Adaptive Task, Life & Activity System.</footer>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/admin-lte@4.0.0/dist/js/adminlte.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('.toast').forEach(function (elemen) {
+        bootstrap.Toast.getOrCreateInstance(elemen).show();
+    });
+
+    document.querySelectorAll('[data-konfirmasi]').forEach(function (form) {
+        form.addEventListener('submit', function (event) {
+            if (form.dataset.konfirmasiDisetujui === 'ya') return;
+            event.preventDefault();
+            Swal.fire({
+                title: form.dataset.konfirmasi || 'Konfirmasi tindakan',
+                text: form.dataset.konfirmasiTeks || 'Apakah Anda yakin ingin melanjutkan?',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: form.dataset.konfirmasiAksi || 'Ya, lanjutkan',
+                cancelButtonText: 'Batal',
+                confirmButtonColor: form.dataset.konfirmasiWarna || '#24466d',
+                cancelButtonColor: '#6c757d',
+                reverseButtons: true,
+                focusCancel: true,
+                customClass: { popup: 'rounded-4', confirmButton: 'rounded-3 px-3', cancelButton: 'rounded-3 px-3' }
+            }).then(function (hasil) {
+                if (hasil.isConfirmed) {
+                    form.dataset.konfirmasiDisetujui = 'ya';
+                    form.requestSubmit();
+                }
+            });
+        });
+    });
+});
+</script>
 </body>
 </html>
