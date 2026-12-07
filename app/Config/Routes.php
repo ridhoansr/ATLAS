@@ -4,6 +4,9 @@ use CodeIgniter\Router\RouteCollection;
 
 /** @var RouteCollection $routes */
 
+// Halaman publik tanpa autentikasi.
+$routes->get('tugas', 'TugasPublikController::index', ['as' => 'tugas-publik']);
+
 // Halaman autentikasi.
 $routes->get('masuk', 'AuthController::masuk', ['as' => 'masuk']);
 $routes->post('masuk', 'AuthController::prosesMasuk');
@@ -27,6 +30,22 @@ $routes->group('', ['filter' => 'autentikasi'], static function (RouteCollection
     $routes->post('pengguna/(:num)/perbarui', 'PenggunaController::perbarui/$1');
     $routes->post('pengguna/(:num)/status', 'PenggunaController::ubahStatus/$1');
     $routes->post('pengguna/(:num)/hapus', 'PenggunaController::hapus/$1');
+
+    // Modul OFFICE: seluruh endpoint admin wajib melewati autentikasi, workspace, dan hak akses.
+    $routes->group('office', ['filter' => 'workspace:OFFICE'], static function (RouteCollection $routes): void {
+        $routes->get('petugas', 'PetugasController::index', ['filter' => 'izin:petugas.lihat']);
+        $routes->get('petugas/data', 'PetugasController::daftar', ['filter' => 'izin:petugas.lihat']);
+        $routes->post('petugas/simpan', 'PetugasController::simpan', ['filter' => 'izin:petugas.tambah']);
+        $routes->post('petugas/(:num)/status', 'PetugasController::ubahStatus/$1', ['filter' => 'izin:petugas.nonaktifkan']);
+
+        $routes->get('tugas', 'TugasController::index', ['filter' => 'izin:tugas.lihat']);
+        $routes->get('tugas/data', 'TugasController::daftar', ['filter' => 'izin:tugas.lihat']);
+        $routes->post('tugas/simpan', 'TugasController::simpan', ['filter' => 'izin:tugas.tambah']);
+        $routes->post('tugas/(:num)/hapus', 'TugasController::hapus/$1', ['filter' => 'izin:tugas.hapus']);
+        $routes->get('tugas/(:num)/rincian', 'TugasController::rincian/$1', ['filter' => 'izin:tugas.lihat']);
+        $routes->post('tugas/rincian/tambah', 'TugasController::tambahRincian', ['filter' => 'izin:tugas.tambah']);
+        $routes->post('tugas/rincian/(:num)/progres', 'TugasController::ubahProgres/$1', ['filter' => 'izin:tugas.ubah']);
+    });
 
     // Setiap area memerlukan sesi workspace yang sesuai dan validasi keanggotaan.
     $routes->get('home', 'WorkspaceAreaController::home', ['filter' => ['workspace:HOME', 'izin:beranda.lihat']]);
