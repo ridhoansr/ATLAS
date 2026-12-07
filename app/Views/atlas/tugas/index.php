@@ -92,7 +92,6 @@ document.addEventListener('DOMContentLoaded',()=>{
   const id=Number((statusEl||rangeEl).dataset.statusItem||(rangeEl&&rangeEl.dataset.rangeItem));
   const row=(statusEl||rangeEl).closest('[data-item]');
   const status=statusEl?statusEl.value:(row.querySelector('[data-status-item]')?.value||'DALAM_PROSES');
-  if(statusEl){const existing=row.querySelector('[data-range-item]');if(status==='DALAM_PROSES'&&!existing){await muatPohon(Number(row.closest('[data-task-root]')?.dataset.task||row.closest('[data-tugas]')?.dataset.tugas));return;}}
   const pctEl=row.querySelector('[data-range-item]');
   const fd=new FormData();fd.append(csrf.name,csrf.value);fd.append('status',status);
   if(status==='DALAM_PROSES')fd.append('persentase_progres',pctEl?pctEl.value:'1');
