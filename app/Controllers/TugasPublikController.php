@@ -3,6 +3,7 @@
 namespace App\Controllers;
 
 use App\Models\TugasModel;
+use App\Libraries\LayananTugas;
 
 class TugasPublikController extends BaseController
 {
@@ -19,6 +20,12 @@ class TugasPublikController extends BaseController
         $data = $workspace
             ? (new TugasModel())->daftarPublik((int) $workspace['id'])
             : [];
+
+        $layanan = new LayananTugas();
+        foreach ($data as &$tugas) {
+            $tugas['ringkasan'] = $layanan->hitungRingkasan((int) $tugas['id'], (int) ($workspace['id'] ?? 0));
+        }
+        unset($tugas);
 
         return view('atlas/tugas/publik', [
             'judul' => 'Informasi Progres Tugas',
