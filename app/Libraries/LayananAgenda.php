@@ -171,6 +171,125 @@ class LayananAgenda
     }
 
     /**
+     * Mengambil detail agenda beserta relasi dan riwayatnya.
+     */
+    public function detail(int $agendaId, int $workspaceId): array
+    {
+        $agenda = $this->ambilAgenda($agendaId, $workspaceId);
+        $agenda['jenis'] = $this->db->table('jenis_agenda')
+            ->where('id', $agenda['jenis_agenda_id'])->get()->getRowArray();
+        $agenda['peserta'] = $this->db->table('peserta_agenda pa')
+            ->select('pa.pengguna_id, p.nama_lengkap, pa.peran_peserta')
+            ->join('pengguna p', 'p.id = pa.pengguna_id')
+            ->where('pa.agenda_id', $agendaId)->orderBy('p.nama_lengkap')->get()->getResultArray();
+        $agenda['pengingat'] = $this->db->table('pengingat_agenda')
+            ->select('menit_sebelum, penerima, status_aktif')
+            ->where('agenda_id', $agendaId)->where('status_aktif', 1)
+            ->orderBy('menit_sebelum', 'DESC')->get()->getResultArray();
+        $agenda['tugas'] = $this->db->table('relasi_agenda_tugas rt')
+            ->select('t.id, t.judul_tugas')
+            ->join('tugas t', 't.id = rt.tugas_id')
+            ->where('rt.agenda_id', $agendaId)->where('t.workspace_id', $workspaceId)
+            ->where('t.dihapus_pada', null)->get()->getResultArray();
+        $agenda['riwayat'] = $this->db->table('riwayat_agenda r')
+            ->select('r.*, p.nama_lengkap')
+            ->join('pengguna p', 'p.id = r.dilakukan_oleh', 'left')
+            ->where('r.agenda_id', $agendaId)
+            ->orderBy('r.dibuat_pada', 'DESC')->limit(50)->get()->getResultArray();
+
+        return $agenda;
+    }
+
+    /**
+     * Data pilihan formulir dibatasi pada workspace aktif.
+     */
+    public function dataFormulir(int $workspaceId): array
+    {
+        return [
+            'jenis' => $this->db->table('jenis_agenda')
+                ->where('workspace_id', $workspaceId)->where('status_aktif', 1)
+                ->orderBy('nama_jenis')->get()->getResultArray(),
+            'pengguna' => $this->db->table('pengguna p')
+                ->select('p.id, p.nama_lengkap, p.email')
+                ->join('pengguna_workspace pw', 'pw.pengguna_id = p.id')
+                ->where('pw.workspace_id', $workspaceId)->where('p.status_aktif', 1)
+                ->orderBy('p.nama_lengkap')->get()->getResultArray(),
+            'tugas' => $this->db->table('tugas')
+                ->select('id, judul_tugas')->where('workspace_id', $workspaceId)
+                ->where('dihapus_pada', null)->orderBy('judul_tugas')->get()->getResultArray(),
+        ];
+    }
+
+    /**
+     * Mengubah seluruh rangkaian, termasuk kejadian mendatang.
+     * Riwayat perubahan tetap dicatat sebelum data induk diperbarui.
+     */
+    public function ubahSeluruhRangkaian(
+        int $agendaId,
+        array $perubahan,
+        int $workspaceId,
+        int $penggunaId
+    ): void {
+        $lama = $this->ambilAgenda($agendaId, $workspaceId);
+        $baru = $this->normalisasiData(array_merge($lama, $perubahan));
+        $this->validasiReferensi($baru, $workspaceId);
+        $relasi = $this->ambilDataRelasi($baru);
+        $this->hapusDataRelasi($baru);
+        unset($baru['id'], $baru['workspace_id'], $baru['agenda_induk_id'],
+            $baru['dibuat_oleh'], $baru['dibuat_pada'], $baru['dihapus_pada']);
+        $sekarang = date('Y-m-d H:i:s');
+
+        $this->db->transBegin();
+        try {
+            $baru['diubah_oleh'] = $penggunaId;
+            $baru['diubah_pada'] = $sekarang;
+            $this->db->table('agenda')->where('id', $agendaId)
+                ->where('workspace_id', $workspaceId)->update($baru);
+
+            $this->db->table('peserta_agenda')->where('agenda_id', $agendaId)->delete();
+            $this->db->table('pengingat_agenda')->where('agenda_id', $agendaId)->delete();
+            $this->db->table('relasi_agenda_tugas')->where('agenda_id', $agendaId)->delete();
+            $this->simpanRelasi($agendaId, $relasi, $penggunaId, $sekarang);
+
+            $this->catatRiwayat($agendaId, 'SELURUH_RANGKAIAN_DIUBAH', $lama, [
+                'agenda' => $baru, 'relasi' => $relasi,
+            ], $penggunaId, $sekarang);
+            if ($this->db->transStatus() === false) {
+                throw new RuntimeException('Perubahan seluruh rangkaian gagal disimpan.');
+            }
+            $this->db->transCommit();
+        } catch (Throwable $e) {
+            $this->db->transRollback();
+            throw $e;
+        }
+    }
+
+    /**
+     * Mengarsipkan seluruh seri tanpa menghapus kejadian maupun riwayat.
+     */
+    public function hapusSeluruhRangkaian(int $agendaId, int $workspaceId, int $penggunaId): void
+    {
+        $lama = $this->ambilAgenda($agendaId, $workspaceId);
+        $sekarang = date('Y-m-d H:i:s');
+        $this->db->transBegin();
+        try {
+            $this->db->table('agenda')->where('id', $agendaId)
+                ->where('workspace_id', $workspaceId)
+                ->update(['dihapus_pada' => $sekarang, 'diubah_oleh' => $penggunaId, 'diubah_pada' => $sekarang]);
+            $this->catatRiwayat($agendaId, 'SELURUH_RANGKAIAN_DIARSIPKAN', $lama, [
+                'dihapus_pada' => $sekarang,
+            ], $penggunaId, $sekarang);
+            if ($this->db->transStatus() === false) {
+                throw new RuntimeException('Agenda gagal diarsipkan.');
+            }
+            $this->db->transCommit();
+        } catch (Throwable $e) {
+            $this->db->transRollback();
+            throw $e;
+        }
+    }
+
+    /**
      * Mengubah satu kejadian. Aturan seri induk tidak ikut berubah.
      */
     public function ubahSatuKejadian(
