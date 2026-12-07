@@ -21,9 +21,9 @@ class TugasPublikController extends BaseController
             ? (new TugasModel())->daftarPublik((int) $workspace['id'])
             : [];
 
-        $layanan = new LayananTugas();
+        $layanan = new LayananHierarkiTugas();
         foreach ($data as &$tugas) {
-            $tugas['ringkasan'] = $layanan->hitungRingkasan((int) $tugas['id'], (int) ($workspace['id'] ?? 0));
+            $tugas['ringkasan'] = $layanan->ringkasan((int) $tugas['id'], (int) ($workspace['id'] ?? 0));
         }
         unset($tugas);
 
