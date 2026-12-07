@@ -85,6 +85,25 @@ class PenggunaController extends BaseController
         if (!is_array($akses) || !$akses) return redirect()->back()->withInput()->with('pesan_gagal','Pilih minimal satu workspace dan peran.');
 
         $db=db_connect();
+
+        // Pemilik tidak boleh menghapus peran PEMILIK dari akunnya sendiri.
+        if ($id && $id === (int) session()->get('pengguna_id')) {
+            $kodePeranDipilih = $db->table('peran')
+                ->select('kode_peran')
+                ->whereIn('id', array_map('intval', array_values($akses)))
+                ->get()->getResultArray();
+            $tetapPemilik = false;
+            foreach ($kodePeranDipilih as $barisPeran) {
+                if ($barisPeran['kode_peran'] === 'PEMILIK') {
+                    $tetapPemilik = true;
+                    break;
+                }
+            }
+            if (!$tetapPemilik) {
+                return redirect()->back()->withInput()->with('pesan_gagal', 'Akun Anda harus tetap memiliki peran PEMILIK pada minimal satu workspace.');
+            }
+        }
+
         $db->transBegin();
         try {
             $data=[
