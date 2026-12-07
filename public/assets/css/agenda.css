@@ -36,3 +36,27 @@
     #kalender-agenda .fc-header-toolbar{margin-bottom:.8rem!important}
     .agenda-list-item{gap:10px}
 }
+
+/* Form agenda tetap berada dalam batas tinggi layar; bagian isi yang panjang digulir. */
+#modal-agenda .modal-dialog{
+    margin:.5rem auto;
+    max-width:min(900px, calc(100% - 1rem));
+}
+#modal-agenda .modal-content{
+    max-height:calc(100dvh - 1rem);
+    display:flex;
+    flex-direction:column;
+    overflow:hidden;
+}
+#modal-agenda .modal-header,
+#modal-agenda .modal-footer{flex-shrink:0}
+#modal-agenda .modal-body{
+    min-height:0;
+    overflow-y:auto;
+    overscroll-behavior:contain;
+}
+@media(max-width:575.98px){
+    #modal-agenda .modal-dialog{margin:.25rem auto;max-width:calc(100% - .5rem)}
+    #modal-agenda .modal-content{max-height:calc(100dvh - .5rem)}
+    #modal-agenda .modal-header,#modal-agenda .modal-body,#modal-agenda .modal-footer{padding-left:1rem!important;padding-right:1rem!important}
+}
