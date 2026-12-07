@@ -25,6 +25,9 @@
         .avatar-inisial{width:40px;height:40px;display:grid;place-items:center;border-radius:13px;background:linear-gradient(145deg,#e2f6fa,#dce7f5);color:#24466d;font-weight:700}
         .atlas-toast{border:0;border-radius:14px;box-shadow:0 12px 35px rgba(23,43,77,.18);min-width:min(360px,calc(100vw - 2rem))}
         .atlas-form-card .form-control,.atlas-form-card .form-select{border-radius:10px;padding:.65rem .85rem}
+        .permission-option{cursor:pointer;background:#fff;transition:all .18s ease}
+        .permission-option:hover{border-color:#32b8cf!important;background:#f5fcfd}
+        .permission-option:has(input:checked){border-color:#32b8cf!important;background:#effafd}
         @media(max-width:575.98px){.content-header h1{font-size:1.35rem}.atlas-table{min-width:850px}}
     </style>
 </head>
@@ -65,6 +68,7 @@
                         <a href="<?= site_url('/') ?>" class="nav-link active"><i class="nav-icon bi bi-grid-1x2"></i><p>Beranda</p></a>
                     </li>
                     <li class="nav-header">PENGELOLAAN</li>
+                    <li class="nav-item"><a href="<?= site_url('peran-hak-akses') ?>" class="nav-link"><i class="nav-icon bi bi-shield-lock"></i><p>Peran dan Hak Akses</p></li>
                     <li class="nav-item"><a href="<?= site_url('pengguna') ?>" class="nav-link"><i class="nav-icon bi bi-people"></i><p>Manajemen Pengguna</p></a></li>
                     <li class="nav-header">WORKSPACE</li>
                     <li class="nav-item">
