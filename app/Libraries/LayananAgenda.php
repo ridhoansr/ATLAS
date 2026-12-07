@@ -642,6 +642,17 @@ class LayananAgenda
             ->groupEnd();
         }
         if (!empty($filter['aturan_pengulangan'])) $builder->where('a.aturan_pengulangan', strtoupper($filter['aturan_pengulangan']));
+        if (!empty($filter['penanggung_jawab_id'])) {
+            $builder->where('a.penanggung_jawab_id', (int) $filter['penanggung_jawab_id']);
+        }
+        if (!empty($filter['peserta_id'])) {
+            $builder->where(
+                'a.id IN (SELECT pa.agenda_id FROM peserta_agenda pa WHERE pa.pengguna_id = ' .
+                (int) $filter['peserta_id'] . ')',
+                null,
+                false
+            );
+        }
     }
 
     private function validasiStatus(string $status): void
