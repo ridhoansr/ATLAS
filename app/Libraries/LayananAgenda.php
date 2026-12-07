@@ -170,6 +170,62 @@ class LayananAgenda
         }
     }
 
+
+    /**
+     * Mengambil daftar agenda yang telah diarsipkan pada workspace aktif.
+     */
+    public function daftarArsip(int $workspaceId): array
+    {
+        return $this->db->table('agenda a')
+            ->select('a.id, a.judul_agenda, a.tanggal_mulai, a.tanggal_selesai, a.dihapus_pada, j.nama_jenis, p.nama_lengkap AS nama_penanggung_jawab')
+            ->join('jenis_agenda j', 'j.id = a.jenis_agenda_id', 'left')
+            ->join('pengguna p', 'p.id = a.penanggung_jawab_id', 'left')
+            ->where('a.workspace_id', $workspaceId)
+            ->where('a.dihapus_pada IS NOT NULL', null, false)
+            ->orderBy('a.dihapus_pada', 'DESC')
+            ->get()->getResultArray();
+    }
+
+    /**
+     * Memulihkan agenda yang diarsipkan tanpa mengubah kejadian dan riwayatnya.
+     */
+    public function pulihkan(int $agendaId, int $workspaceId, int $penggunaId): void
+    {
+        $agenda = $this->db->table('agenda')
+            ->where('id', $agendaId)
+            ->where('workspace_id', $workspaceId)
+            ->where('dihapus_pada IS NOT NULL', null, false)
+            ->get()->getRowArray();
+
+        if (!$agenda) {
+            throw new RuntimeException('Agenda arsip tidak ditemukan atau sudah dipulihkan.');
+        }
+
+        $sekarang = date('Y-m-d H:i:s');
+        $this->db->transBegin();
+        try {
+            $this->db->table('agenda')->where('id', $agendaId)
+                ->where('workspace_id', $workspaceId)
+                ->update([
+                    'dihapus_pada' => null,
+                    'diubah_oleh' => $penggunaId,
+                    'diubah_pada' => $sekarang,
+                ]);
+
+            $this->catatRiwayat($agendaId, 'AGENDA_DIPULIHKAN', $agenda, [
+                'dihapus_pada' => null,
+            ], $penggunaId, $sekarang);
+
+            if ($this->db->transStatus() === false) {
+                throw new RuntimeException('Agenda gagal dipulihkan.');
+            }
+            $this->db->transCommit();
+        } catch (Throwable $e) {
+            $this->db->transRollback();
+            throw $e;
+        }
+    }
+
     /**
      * Mengambil detail agenda beserta relasi dan riwayatnya.
      */
