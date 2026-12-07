@@ -14,8 +14,8 @@
         </div>
         <div class="table-responsive">
             <table class="table atlas-table align-middle">
-                <thead><tr><th>Jenis Agenda</th><th>Warna Kalender</th><th>Status</th><th class="text-end">Aksi</th></tr></thead>
-                <tbody id="daftarJenis"><tr><td colspan="4" class="text-center text-secondary py-4">Memuat data...</td></tr></tbody>
+                <thead><tr><th>Jenis Agenda</th><th>Warna Kalender</th><th>Digunakan</th><th>Status</th><th class="text-end">Aksi</th></tr></thead>
+                <tbody id="daftarJenis"><tr><td colspan="5" class="text-center text-secondary py-4">Memuat data...</td></tr></tbody>
             </table>
         </div>
         <div class="small text-secondary mt-2">Jenis yang diarsipkan tidak muncul pada pilihan agenda baru. Agenda lama tetap menyimpan jenis sebelumnya.</div>
@@ -73,9 +73,11 @@ document.addEventListener('DOMContentLoaded', function () {
             tbody.innerHTML = hasil.data.length ? hasil.data.map(j => '<tr>' +
                 '<td><span class="fw-semibold">' + aman(j.nama_jenis) + '</span></td>' +
                 '<td><span class="d-inline-flex align-items-center gap-2"><span class="rounded-circle border" style="width:18px;height:18px;background:' + aman(j.warna) + '"></span><code>' + aman(j.warna) + '</code></span></td>' +
-                '<td><span class="badge ' + (Number(j.status_aktif) === 1 ? 'text-bg-success' : 'text-bg-secondary') + '">' + (Number(j.status_aktif) === 1 ? 'Aktif' : 'Diarsipkan') + '</span></td>' +
+                '<td>' + Number(j.jumlah_agenda || 0) + ' agenda</td>' +
+                '<td><span class="badge ' + (Number(j.status_aktif) === 1 ? 'text-bg-success' : 'text-bg-secondary') + '">' + (Number(j.status_aktif) === 1 ? 'Aktif' : 'Nonaktif') + '</span></td>' +
                 '<td class="text-end text-nowrap"><button class="btn btn-sm btn-outline-primary me-1" data-ubah="' + j.id + '"><i class="bi bi-pencil me-1"></i>Ubah</button>' +
-                '<button class="btn btn-sm btn-outline-secondary" data-status="' + j.id + '">' + (Number(j.status_aktif) === 1 ? 'Arsipkan' : 'Aktifkan') + '</button></td></tr>').join('') :
+                '<button class="btn btn-sm btn-outline-secondary me-1" data-status="' + j.id + '">' + (Number(j.status_aktif) === 1 ? 'Nonaktifkan' : 'Aktifkan') + '</button>' +
+                '<button class="btn btn-sm btn-outline-danger" data-hapus="' + j.id + '" ' + (Number(j.jumlah_agenda || 0) > 0 ? 'disabled title="Tidak dapat dihapus karena sudah digunakan oleh agenda"' : '') + '><i class="bi bi-trash me-1"></i>Hapus</button></td></tr>').join('') :
                 '<tr><td colspan="4" class="text-center text-secondary py-4">Belum ada jenis agenda. Silakan tambahkan jenis pertama.</td></tr>';
         } catch (kesalahan) {
             tbody.innerHTML = '<tr><td colspan="4" class="text-center text-danger py-4">' + aman(kesalahan.message) + '</td></tr>';
@@ -102,6 +104,7 @@ document.addEventListener('DOMContentLoaded', function () {
     tbody.addEventListener('click', async function (event) {
         const tombolUbah = event.target.closest('[data-ubah]');
         const tombolStatus = event.target.closest('[data-status]');
+        const tombolHapus = event.target.closest('[data-hapus]');
 
         if (tombolUbah) {
             try {
@@ -122,13 +125,13 @@ document.addEventListener('DOMContentLoaded', function () {
         }
 
         if (tombolStatus) {
-            const arsip = tombolStatus.textContent.trim() === 'Arsipkan';
+            const arsip = tombolStatus.textContent.trim() === 'Nonaktifkan';
             const konfirmasi = await Swal.fire({
-                title: arsip ? 'Arsipkan jenis agenda?' : 'Aktifkan jenis agenda?',
+                title: arsip ? 'Nonaktifkan jenis agenda?' : 'Aktifkan jenis agenda?',
                 text: arsip ? 'Jenis ini tidak lagi muncul pada pilihan agenda baru. Agenda lama tetap tersimpan.' : 'Jenis ini akan tersedia kembali pada formulir agenda.',
                 icon: 'question',
                 showCancelButton: true,
-                confirmButtonText: arsip ? 'Ya, arsipkan' : 'Ya, aktifkan',
+                confirmButtonText: arsip ? 'Ya, nonaktifkan' : 'Ya, aktifkan',
                 cancelButtonText: 'Batal',
                 reverseButtons: true
             });
@@ -149,6 +152,35 @@ document.addEventListener('DOMContentLoaded', function () {
                 Swal.fire('Tidak dapat mengubah status', kesalahan.message, 'error');
             }
         }
+        if (tombolHapus) {
+            const konfirmasi = await Swal.fire({
+                title: 'Hapus jenis agenda?',
+                text: 'Penghapusan hanya dapat dilakukan jika jenis ini belum pernah digunakan oleh agenda.',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Ya, hapus',
+                cancelButtonText: 'Batal',
+                confirmButtonColor: '#dc3545',
+                reverseButtons: true
+            });
+            if (!konfirmasi.isConfirmed) return;
+            try {
+                const fd = new FormData();
+                const token = form.querySelector('input[type=hidden]');
+                fd.append(token.name, token.value);
+                const respons = await fetch(endpoint + '/' + tombolHapus.dataset.hapus + '/hapus', {
+                    method: 'POST', body: fd, credentials: 'same-origin',
+                    headers: {'X-Requested-With':'XMLHttpRequest','Accept':'application/json'}
+                });
+                const hasil = await respons.json();
+                if (!respons.ok || !hasil.berhasil) throw new Error(hasil.pesan || 'Jenis agenda gagal dihapus.');
+                await muat();
+                Swal.fire({toast:true,position:'top-end',icon:'success',title:hasil.pesan,showConfirmButton:false,timer:1800});
+            } catch (kesalahan) {
+                Swal.fire('Tidak dapat menghapus', kesalahan.message, 'error');
+            }
+        }
+
     });
 
     form.addEventListener('submit', async function (event) {
