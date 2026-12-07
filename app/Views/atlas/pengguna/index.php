@@ -24,7 +24,7 @@
                 <tr>
                     <td class="ps-4">
                         <div class="d-flex align-items-center gap-3">
-                            <span class="avatar-inisial"><?= esc(mb_strtoupper(mb_substr($p['nama_lengkap'], 0, 1))) ?></span>
+                            <span class="avatar-inisial"><?= esc(strtoupper(substr($p['nama_lengkap'], 0, 1))) ?></span>
                             <div><div class="fw-semibold"><?= esc($p['nama_lengkap']) ?></div><small class="text-secondary"><?= esc($p['email']) ?></small></div>
                         </div>
                     </td>
