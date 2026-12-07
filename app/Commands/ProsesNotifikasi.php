@@ -24,7 +24,7 @@ class ProsesNotifikasi extends BaseCommand
             CLI::write('Antrean baru Tugas: ' . $hasil['tugas'], 'green');
 
             $db = db_connect();
-            $sekarang = (new DateTimeImmutable('now', new DateTimeZone('Asia/Jakarta')))
+            $sekarang = (new DateTimeImmutable('now', new DateTimeZone('Asia/Makassar')))
                 ->format('Y-m-d H:i:s');
             $antrean = $db->table('antrean_notifikasi')
                 ->where('status_antrean', 'MENUNGGU')
@@ -86,7 +86,7 @@ class ProsesNotifikasi extends BaseCommand
             }
 
             CLI::write('Antrean diproses dalam aplikasi: ' . $berhasil, 'green');
-            CLI::write('Waktu acuan: ' . $sekarang . ' WIB');
+            CLI::write('Waktu acuan: ' . $sekarang . ' WITA');
             return EXIT_SUCCESS;
         } catch (Throwable $e) {
             CLI::error('Proses notifikasi gagal: ' . $e->getMessage());
