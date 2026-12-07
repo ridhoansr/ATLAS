@@ -1,0 +1,180 @@
+<?php
+
+namespace App\Controllers;
+
+use App\Libraries\LayananTugas;
+use App\Models\PetugasModel;
+use App\Models\RincianTugasModel;
+use App\Models\TugasModel;
+use CodeIgniter\HTTP\ResponseInterface;
+use RuntimeException;
+use Throwable;
+
+class TugasController extends BaseController
+{
+    private function workspaceId(): int
+    {
+        return strtoupper((string) session()->get('workspace_kode')) === 'OFFICE'
+            ? (int) session()->get('workspace_id') : 0;
+    }
+
+    private function json(array $data, int $status = 200): ResponseInterface
+    {
+        return $this->response->setStatusCode($status)->setJSON($data);
+    }
+
+    public function index()
+    {
+        return view('atlas/tugas/index', ['judul' => 'Manajemen Tugas']);
+    }
+
+    public function daftar(): ResponseInterface
+    {
+        $workspaceId = $this->workspaceId();
+        if (!$workspaceId) return $this->json(['berhasil' => false, 'pesan' => 'Workspace OFFICE tidak aktif.'], 403);
+
+        $filter = [
+            'kata_kunci' => trim((string) $this->request->getGet('q')),
+            'prioritas' => trim((string) $this->request->getGet('prioritas')),
+            'visibilitas' => trim((string) $this->request->getGet('visibilitas')),
+        ];
+        $tugas = (new TugasModel())->daftarWorkspace($workspaceId, $filter);
+        $layanan = new LayananTugas();
+        foreach ($tugas as &$item) {
+            $item['ringkasan'] = $layanan->hitungRingkasan((int) $item['id'], $workspaceId);
+        }
+        unset($item);
+        return $this->json(['berhasil' => true, 'data' => $tugas]);
+    }
+
+    public function simpan(): ResponseInterface
+    {
+        $workspaceId = $this->workspaceId();
+        if (!$workspaceId) return $this->json(['berhasil' => false, 'pesan' => 'Workspace OFFICE tidak aktif.'], 403);
+
+        $id = (int) $this->request->getPost('id');
+        $data = [
+            'judul_tugas' => trim((string) $this->request->getPost('judul_tugas')),
+            'deskripsi_publik' => trim((string) $this->request->getPost('deskripsi_publik')),
+            'catatan_internal' => trim((string) $this->request->getPost('catatan_internal')),
+            'tanggal_mulai' => $this->request->getPost('tanggal_mulai') ?: null,
+            'tenggat_waktu' => $this->request->getPost('tenggat_waktu') ?: null,
+            'prioritas' => strtoupper((string) $this->request->getPost('prioritas')),
+            'visibilitas' => strtoupper((string) $this->request->getPost('visibilitas')),
+        ];
+
+        $validasi = service('validation');
+        $validasi->setRules([
+            'judul_tugas' => 'required|max_length[200]',
+            'prioritas' => 'required|in_list[RENDAH,SEDANG,TINGGI,MENDESAK]',
+            'visibilitas' => 'required|in_list[PUBLIK,INTERNAL]',
+            'tanggal_mulai' => 'permit_empty|valid_date[Y-m-d]',
+            'tenggat_waktu' => 'permit_empty|valid_date[Y-m-d]',
+        ]);
+        if (!$validasi->run($data)) {
+            return $this->json(['berhasil' => false, 'pesan' => implode(' ', $validasi->getErrors())], 422);
+        }
+        if ($data['tanggal_mulai'] && $data['tenggat_waktu'] && $data['tenggat_waktu'] < $data['tanggal_mulai']) {
+            return $this->json(['berhasil' => false, 'pesan' => 'Tenggat waktu tidak boleh sebelum tanggal mulai.'], 422);
+        }
+
+        $model = new TugasModel();
+        $lama = $id ? $model->where('workspace_id', $workspaceId)->where('dihapus_pada', null)->find($id) : null;
+        if ($id && !$lama) return $this->json(['berhasil' => false, 'pesan' => 'Tugas tidak ditemukan.'], 404);
+
+        $sekarang = date('Y-m-d H:i:s');
+        $data['diubah_oleh'] = (int) session()->get('pengguna_id');
+        $data['diubah_pada'] = $sekarang;
+        if (!$id) {
+            $data += [
+                'workspace_id' => $workspaceId,
+                'dibuat_oleh' => (int) session()->get('pengguna_id'),
+                'dibuat_pada' => $sekarang,
+            ];
+        }
+
+        try {
+            $ok = $id ? $model->update($id, $data) : $model->insert($data);
+            if (!$ok) return $this->json(['berhasil' => false, 'pesan' => 'Tugas gagal disimpan.'], 500);
+            return $this->json(['berhasil' => true, 'pesan' => $id ? 'Tugas diperbarui.' : 'Tugas berhasil dibuat.']);
+        } catch (Throwable $e) {
+            log_message('error', 'Simpan tugas gagal: {pesan}', ['pesan' => $e->getMessage()]);
+            return $this->json(['berhasil' => false, 'pesan' => 'Terjadi kesalahan saat menyimpan tugas.'], 500);
+        }
+    }
+
+    public function hapus(int $id): ResponseInterface
+    {
+        $workspaceId = $this->workspaceId();
+        $model = new TugasModel();
+        $tugas = $model->where('workspace_id', $workspaceId)->where('dihapus_pada', null)->find($id);
+        if (!$tugas) return $this->json(['berhasil' => false, 'pesan' => 'Tugas tidak ditemukan.'], 404);
+
+        $model->update($id, [
+            'dihapus_pada' => date('Y-m-d H:i:s'),
+            'diubah_oleh' => (int) session()->get('pengguna_id'),
+            'diubah_pada' => date('Y-m-d H:i:s'),
+        ]);
+        return $this->json(['berhasil' => true, 'pesan' => 'Tugas diarsipkan.']);
+    }
+
+    public function rincian(int $id): ResponseInterface
+    {
+        $workspaceId = $this->workspaceId();
+        $tugas = (new TugasModel())->where('workspace_id', $workspaceId)
+            ->where('dihapus_pada', null)->find($id);
+        if (!$tugas) return $this->json(['berhasil' => false, 'pesan' => 'Tugas tidak ditemukan.'], 404);
+
+        $petugas = (new PetugasModel())->where('workspace_id', $workspaceId)
+            ->where('status_aktif', 1)->orderBy('nama_petugas')->findAll();
+        return $this->json([
+            'berhasil' => true,
+            'tugas' => $tugas,
+            'rincian' => (new RincianTugasModel())->daftarAktif($id),
+            'petugas' => $petugas,
+            'ringkasan' => (new LayananTugas())->hitungRingkasan($id, $workspaceId),
+        ]);
+    }
+
+    public function tambahRincian(): ResponseInterface
+    {
+        $workspaceId = $this->workspaceId();
+        try {
+            $id = (new LayananTugas())->buatRincian([
+                'tugas_id' => (int) $this->request->getPost('tugas_id'),
+                'petugas_id' => (int) $this->request->getPost('petugas_id'),
+                'nama_pekerjaan' => $this->request->getPost('nama_pekerjaan'),
+                'tanggal_mulai' => $this->request->getPost('tanggal_mulai') ?: null,
+                'tenggat_waktu' => $this->request->getPost('tenggat_waktu') ?: null,
+                'catatan_internal' => $this->request->getPost('catatan_internal'),
+            ], $workspaceId);
+            return $this->json(['berhasil' => true, 'id' => $id, 'pesan' => 'Rincian pekerjaan ditambahkan.']);
+        } catch (RuntimeException $e) {
+            return $this->json(['berhasil' => false, 'pesan' => $e->getMessage()], 422);
+        } catch (Throwable $e) {
+            log_message('error', 'Tambah rincian tugas gagal: {pesan}', ['pesan' => $e->getMessage()]);
+            return $this->json(['berhasil' => false, 'pesan' => 'Rincian pekerjaan gagal disimpan.'], 500);
+        }
+    }
+
+    public function ubahProgres(int $id): ResponseInterface
+    {
+        try {
+            (new LayananTugas())->ubahProgres(
+                $id,
+                (string) $this->request->getPost('status'),
+                $this->request->getPost('persentase_progres') !== null
+                    ? (float) $this->request->getPost('persentase_progres') : null,
+                trim((string) $this->request->getPost('catatan_perubahan')),
+                (int) session()->get('pengguna_id'),
+                $this->workspaceId()
+            );
+            return $this->json(['berhasil' => true, 'pesan' => 'Progres pekerjaan diperbarui.']);
+        } catch (RuntimeException $e) {
+            return $this->json(['berhasil' => false, 'pesan' => $e->getMessage()], 422);
+        } catch (Throwable $e) {
+            log_message('error', 'Ubah progres tugas gagal: {pesan}', ['pesan' => $e->getMessage()]);
+            return $this->json(['berhasil' => false, 'pesan' => 'Perubahan progres gagal disimpan.'], 500);
+        }
+    }
+}
