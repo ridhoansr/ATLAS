@@ -15,6 +15,10 @@ $routes->group('', ['filter' => 'autentikasi'], static function (RouteCollection
     $routes->get('workspace', 'WorkspaceController::index', ['as' => 'workspace']);
     $routes->post('workspace/pilih', 'WorkspaceController::pilih');
 
+    // Pengaturan peran dan hak akses khusus pemilik ATLAS.
+    $routes->get('peran-hak-akses', 'PeranHakAksesController::index');
+    $routes->post('peran-hak-akses/simpan', 'PeranHakAksesController::simpan');
+
     // Manajemen pengguna khusus pemilik ATLAS.
     $routes->get('pengguna', 'PenggunaController::index');
     $routes->get('pengguna/baru', 'PenggunaController::baru');
@@ -25,6 +29,6 @@ $routes->group('', ['filter' => 'autentikasi'], static function (RouteCollection
     $routes->post('pengguna/(:num)/hapus', 'PenggunaController::hapus/$1');
 
     // Setiap area memerlukan sesi workspace yang sesuai dan validasi keanggotaan.
-    $routes->get('home', 'WorkspaceAreaController::home', ['filter' => 'workspace:HOME']);
-    $routes->get('office', 'WorkspaceAreaController::office', ['filter' => 'workspace:OFFICE']);
+    $routes->get('home', 'WorkspaceAreaController::home', ['filter' => ['workspace:HOME', 'izin:beranda.lihat']]);
+    $routes->get('office', 'WorkspaceAreaController::office', ['filter' => ['workspace:OFFICE', 'izin:beranda.lihat']]);
 });
