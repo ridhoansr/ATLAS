@@ -381,6 +381,9 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
     kalender.render();
+    muatPilihanFormulir().catch(function (kesalahan) {
+        console.warn('Pilihan filter agenda belum dapat dimuat:', kesalahan.message);
+    });
 
     tombolRentang.addEventListener('click', function () {
         modeRentang = !modeRentang;
