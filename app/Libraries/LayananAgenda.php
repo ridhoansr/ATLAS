@@ -151,8 +151,11 @@ class LayananAgenda
             $data['diubah_oleh'] = $penggunaId;
             $data['dibuat_pada'] = $sekarang;
             $data['diubah_pada'] = $sekarang;
-            $id = $this->db->table('agenda')->insert($data, true);
-            if (!$id) throw new RuntimeException('Agenda gagal disimpan.');
+            if (!$this->db->table('agenda')->insert($data)) {
+                throw new RuntimeException('Agenda gagal disimpan.');
+            }
+            $id = (int) $this->db->insertID();
+            if ($id < 1) throw new RuntimeException('ID agenda tidak berhasil dibuat.');
 
             $this->simpanRelasi($id, $relasi, $penggunaId, $sekarang);
             $this->catatRiwayat($id, 'DIBUAT', null, $data, $penggunaId, $sekarang);
@@ -261,6 +264,10 @@ class LayananAgenda
             $baru['tanggal_selesai'] = (new DateTimeImmutable($tanggalEfektif))
                 ->modify('+' . $durasiHari . ' day')->format('Y-m-d');
         }
+        if (!empty($lama['jumlah_pengulangan'])) {
+            $sisa = (int) $lama['jumlah_pengulangan'] - ((int) $kejadian[0]['nomor_kejadian'] - 1);
+            $baru['jumlah_pengulangan'] = max(1, $sisa);
+        }
         $baru = $this->normalisasiData($baru);
         $this->validasiReferensi($baru, $workspaceId);
         $relasiBaru = $this->ambilDataRelasi($baru);
@@ -284,10 +291,13 @@ class LayananAgenda
             $baru['diubah_oleh'] = $penggunaId;
             $baru['dibuat_pada'] = $sekarang;
             $baru['diubah_pada'] = $sekarang;
-            $idBaru = $this->db->table('agenda')->insert($baru, true);
-            if (!$idBaru) throw new RuntimeException('Rangkaian lanjutan gagal dibuat.');
+            if (!$this->db->table('agenda')->insert($baru)) {
+                throw new RuntimeException('Rangkaian lanjutan gagal dibuat.');
+            }
+            $idBaru = (int) $this->db->insertID();
+            if ($idBaru < 1) throw new RuntimeException('ID rangkaian lanjutan tidak berhasil dibuat.');
 
-            $this->simpanRelasi((int) $idBaru, $relasiBaru, $penggunaId, $sekarang);
+            $this->simpanRelasi($idBaru, $relasiBaru, $penggunaId, $sekarang);
 
             // Pengecualian pada tanggal efektif dan setelahnya mengikuti seri baru.
             $pengecualian = $this->db->table('kejadian_agenda')
@@ -307,7 +317,7 @@ class LayananAgenda
                 'tanggal_akhir_lama' => $tanggalPenutup,
                 'agenda_lanjutan_id' => (int) $idBaru,
             ], $penggunaId, $sekarang);
-            $this->catatRiwayat((int) $idBaru, 'RANGKAIAN_DILANJUTKAN', null, [
+            $this->catatRiwayat($idBaru, 'RANGKAIAN_DILANJUTKAN', null, [
                 'agenda_induk_id' => $agendaId,
                 'tanggal_efektif' => $tanggalEfektif,
                 'perubahan' => $perubahan,
@@ -315,7 +325,7 @@ class LayananAgenda
 
             if ($this->db->transStatus() === false) throw new RuntimeException('Pemisahan rangkaian agenda gagal.');
             $this->db->transCommit();
-            return (int) $idBaru;
+            return $idBaru;
         } catch (Throwable $e) {
             $this->db->transRollback();
             throw $e;
