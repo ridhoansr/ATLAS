@@ -47,6 +47,17 @@ document.addEventListener('DOMContentLoaded', function () {
         }).format(new Date(tanggal + 'T00:00:00'));
     }
 
+    async function bacaResponsJSON(respons, konteks) {
+        const teks = await respons.text();
+        try {
+            return JSON.parse(teks);
+        } catch (kesalahan) {
+            const ringkas = teks.replace(/<[^>]*>/g, ' ').replace(/\\s+/g, ' ').trim().slice(0, 280);
+            throw new Error(konteks + ' (HTTP ' + respons.status + '). Server tidak mengirim JSON yang valid.' +
+                (ringkas ? ' Respons server: ' + ringkas : ' Respons server kosong.'));
+        }
+    }
+
     function aman(teks) {
         return String(teks ?? '').replace(/[&<>"']/g, function (karakter) {
             return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[karakter]);
@@ -68,7 +79,7 @@ document.addEventListener('DOMContentLoaded', function () {
             headers: {'Accept': 'application/json'},
             credentials: 'same-origin'
         });
-        const hasil = await respons.json();
+        const hasil = await bacaResponsJSON(respons, 'Memuat data agenda gagal');
         if (!respons.ok || !hasil.berhasil) throw new Error(hasil.pesan || 'Data agenda gagal dimuat.');
         return hasil.data || [];
     }
@@ -195,7 +206,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     async function muatPilihanFormulir() {
         const respons = await fetch(konfigurasi.urlFormulir, {credentials:'same-origin', headers:{'Accept':'application/json'}});
-        const hasil = await respons.json();
+        const hasil = await bacaResponsJSON(respons, 'Memproses permintaan agenda gagal');
         if (!respons.ok || !hasil.berhasil) throw new Error(hasil.pesan || 'Pilihan formulir gagal dimuat.');
         pilihanFormulir = hasil.data;
         const isiOpsi = (data, label, nilai) => data.map(x => '<option value="' + aman(x[nilai]) + '">' + aman(x[label]) + '</option>').join('');
@@ -250,7 +261,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     const fd = new FormData();
                     fd.append(formAgenda.querySelector('input[type=hidden]').name, formAgenda.querySelector('input[type=hidden]').value);
                     const hapus = await fetch(konfigurasi.urlDetail + '/' + id + '/hapus', {method:'POST',body:fd,credentials:'same-origin'});
-                    const j = await hapus.json();
+                    const j = await bacaResponsJSON(hapus, 'Mengarsipkan agenda gagal');
                     if (!hapus.ok || !j.berhasil) throw new Error(j.pesan || 'Agenda gagal diarsipkan.');
                     kalender.refetchEvents(); perbaruiDaftar();
                     Swal.fire({toast:true,position:'top-end',icon:'success',title:j.pesan,showConfirmButton:false,timer:1800});
