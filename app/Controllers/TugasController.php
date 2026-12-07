@@ -228,6 +228,38 @@ class TugasController extends BaseController
         }
     }
 
+
+    /**
+     * Menampilkan riwayat perubahan status dan progres satu item.
+     */
+    public function riwayatItem(int $id): ResponseInterface
+    {
+        $workspaceId = $this->workspaceId();
+        if (!$workspaceId || !(new LayananHakAkses())->boleh((int) session()->get('pengguna_id'), $workspaceId, 'tugas.lihat')) {
+            return $this->json(['berhasil' => false, 'pesan' => 'Anda tidak memiliki izin melihat riwayat item.'], 403);
+        }
+
+        $item = db_connect()->table('item_tugas i')
+            ->select('i.id, i.nama_item, t.id AS tugas_id')
+            ->join('tugas t', 't.id = i.tugas_id')
+            ->where('i.id', $id)
+            ->where('t.workspace_id', $workspaceId)
+            ->where('t.dihapus_pada', null)
+            ->get()->getRowArray();
+
+        if (!$item) return $this->json(['berhasil' => false, 'pesan' => 'Item tugas tidak ditemukan.'], 404);
+
+        $riwayat = db_connect()->table('riwayat_item_tugas r')
+            ->select('r.id, r.status_sebelumnya, r.status_baru, r.progres_sebelumnya, r.progres_baru, r.catatan_perubahan, r.dibuat_pada, p.nama_lengkap AS nama_pengguna')
+            ->join('pengguna p', 'p.id = r.diubah_oleh', 'left')
+            ->where('r.item_tugas_id', $id)
+            ->orderBy('r.dibuat_pada', 'DESC')
+            ->orderBy('r.id', 'DESC')
+            ->get()->getResultArray();
+
+        return $this->json(['berhasil' => true, 'item' => $item, 'riwayat' => $riwayat]);
+    }
+
     public function progresItem(int $id): ResponseInterface
     {
         $workspaceId = $this->workspaceId();
