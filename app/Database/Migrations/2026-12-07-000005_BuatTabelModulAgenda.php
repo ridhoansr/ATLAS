@@ -138,11 +138,26 @@ class BuatTabelModulAgenda extends Migration
         $this->forge->addForeignKey('kejadian_agenda_id', 'kejadian_agenda', 'id', 'SET NULL', 'CASCADE');
         $this->forge->addForeignKey('dilakukan_oleh', 'pengguna', 'id', 'SET NULL', 'CASCADE');
         $this->forge->createTable('riwayat_agenda', true, ['ENGINE' => 'InnoDB']);
+
+        // Relasi opsional antara agenda dan tugas OFFICE.
+        $this->forge->addField([
+            'id' => ['type' => 'BIGINT', 'unsigned' => true, 'auto_increment' => true],
+            'agenda_id' => ['type' => 'BIGINT', 'unsigned' => true],
+            'tugas_id' => ['type' => 'BIGINT', 'unsigned' => true],
+            'dibuat_pada' => ['type' => 'DATETIME', 'null' => true],
+        ]);
+        $this->forge->addKey('id', true);
+        $this->forge->addUniqueKey(['agenda_id', 'tugas_id']);
+        $this->forge->addKey('tugas_id');
+        $this->forge->addForeignKey('agenda_id', 'agenda', 'id', 'CASCADE', 'CASCADE');
+        $this->forge->addForeignKey('tugas_id', 'tugas', 'id', 'CASCADE', 'CASCADE');
+        $this->forge->createTable('relasi_agenda_tugas', true, ['ENGINE' => 'InnoDB']);
     }
 
     public function down()
     {
         // Hapus tabel dari relasi anak ke induk.
+        $this->forge->dropTable('relasi_agenda_tugas', true);
         $this->forge->dropTable('riwayat_agenda', true);
         $this->forge->dropTable('pengingat_agenda', true);
         $this->forge->dropTable('peserta_agenda', true);
