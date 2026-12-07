@@ -68,7 +68,7 @@
                         <a href="<?= site_url('/') ?>" class="nav-link active"><i class="nav-icon bi bi-grid-1x2"></i><p>Beranda</p></a>
                     </li>
                     <li class="nav-header">PENGELOLAAN</li>
-                    <li class="nav-item"><a href="<?= site_url('peran-hak-akses') ?>" class="nav-link"><i class="nav-icon bi bi-shield-lock"></i><p>Peran dan Hak Akses</p></li>
+                    <li class="nav-item"><a href="<?= site_url('peran-hak-akses') ?>" class="nav-link"><i class="nav-icon bi bi-shield-lock"></i><p>Peran dan Hak Akses</p></a></li>
                     <li class="nav-item"><a href="<?= site_url('pengguna') ?>" class="nav-link"><i class="nav-icon bi bi-people"></i><p>Manajemen Pengguna</p></a></li>
                     <li class="nav-header">WORKSPACE</li>
                     <li class="nav-item">
@@ -78,13 +78,10 @@
                         <a href="<?= site_url('office') ?>" class="nav-link"><i class="nav-icon bi bi-briefcase"></i><p>OFFICE</p></a>
                     </li>
                     <?php if (session()->get('workspace_kode') === 'OFFICE'): ?>
-                    <li class="nav-header">OFFICE</li>
+                    <li class="nav-header">MODUL OFFICE</li>
                     <li class="nav-item"><a href="<?= site_url('office/tugas') ?>" class="nav-link"><i class="nav-icon bi bi-list-check"></i><p>Tugas</p></a></li>
                     <li class="nav-item"><a href="<?= site_url('office/petugas') ?>" class="nav-link"><i class="nav-icon bi bi-person-badge"></i><p>Master Petugas</p></a></li>
                     <?php endif ?>
-                    <li class="nav-item">
-                        <a href="<?= site_url('workspace') ?>" class="nav-link"><i class="nav-icon bi bi-arrow-left-right"></i><p>Ganti Workspace</p></a>
-                    </li>
                 </ul>
             </nav>
         </div>
