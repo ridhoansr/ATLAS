@@ -475,4 +475,28 @@ class DpaImporController extends BaseController
         return $this->json(['berhasil' => true, 'pesan' => 'Koreksi hasil ekstraksi berhasil disimpan sebagai data staging.']);
     }
 
+    /** Validasi ulang hasil koreksi dan bentuk satu versi DPA berstatus DRAFT. */
+    public function simpanDraft(int $id): ResponseInterface
+    {
+        if (!$this->boleh('impor')) {
+            return $this->json(['berhasil' => false, 'pesan' => 'Anda tidak memiliki izin membuat DPA DRAFT.'], 403);
+        }
+
+        try {
+            $hasil = (new \\App\\Services\\DpaImporService())->buatDraftDariImpor(
+                $id,
+                $this->workspaceId(),
+                (int) session()->get('pengguna_id')
+            );
+            return $this->json([
+                'berhasil' => true,
+                'pesan' => 'Struktur DPA berhasil divalidasi dan disimpan sebagai DRAFT.',
+                'data' => $hasil,
+            ], 201);
+        } catch (Throwable $e) {
+            log_message('warning', 'Pembuatan DPA DRAFT gagal: {pesan}', ['pesan' => $e->getMessage()]);
+            return $this->json(['berhasil' => false, 'pesan' => $e->getMessage()], 422);
+        }
+    }
+
 }
