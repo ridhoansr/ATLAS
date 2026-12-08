@@ -31,17 +31,23 @@ class DpaImporController extends BaseController
 
     public function index()
     {
-        if (!$this->boleh('impor')) {
+        $bolehImpor = $this->boleh('impor');
+        $bolehPeriksa = $this->boleh('periksa');
+        $bolehSetujui = $this->boleh('setujui');
+        if (!$bolehImpor && !$bolehPeriksa && !$bolehSetujui) {
             return redirect()->to(site_url('office/realisasi-keuangan'))
-                ->with('pesan_gagal', 'Anda tidak memiliki izin mengimpor dokumen DPA.');
+                ->with('pesan_gagal', 'Anda tidak memiliki izin mengelola pemeriksaan DPA.');
         }
-        return view('atlas/realisasi-keuangan/impor', ['judul' => 'Impor Dokumen DPA']);
+        return view('atlas/realisasi-keuangan/impor', [
+            'judul' => 'Impor Dokumen DPA',
+            'bolehImpor' => $bolehImpor,
+        ]);
     }
 
     public function daftar(): ResponseInterface
     {
-        if (!$this->boleh('impor')) {
-            return $this->json(['berhasil' => false, 'pesan' => 'Anda tidak memiliki izin melihat daftar impor.'], 403);
+        if (!$this->boleh('impor') && !$this->boleh('periksa') && !$this->boleh('setujui')) {
+            return $this->json(['berhasil' => false, 'pesan' => 'Anda tidak memiliki izin melihat daftar pemeriksaan DPA.'], 403);
         }
 
         $data = db_connect()->table('dpa_impor i')
