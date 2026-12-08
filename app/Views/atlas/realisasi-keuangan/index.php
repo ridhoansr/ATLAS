@@ -1,5 +1,5 @@
 <?= $this->extend('atlas/layout') ?>
-<?= $this->section('content') ?>
+<?= $this->section('konten') ?>
 <div class="container-fluid py-3" id="halamanRealisasi"
      data-url-dpa="<?= site_url('office/realisasi-keuangan/dpa') ?>"
      data-url-data="<?= site_url('office/realisasi-keuangan/data') ?>"
@@ -32,7 +32,5 @@
     </div>
     <div class="small text-secondary mt-2">Klik nilai realisasi pada rekening akhir untuk menambah pembayaran atau mengoreksi riwayat. Rekening induk dihitung otomatis.</div>
 </div>
-<?= $this->endSection() ?>
-<?= $this->section('scripts') ?>
 <script src="<?= base_url('assets/js/realisasi-keuangan.js') ?>?v=1.0.0"></script>
 <?= $this->endSection() ?>
