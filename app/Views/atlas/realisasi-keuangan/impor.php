@@ -59,7 +59,7 @@
         </div>
         <div class="table-responsive">
             <table class="table atlas-table align-middle mb-0">
-                <thead><tr><th>Dokumen</th><th>Nomor DPA</th><th>Tahun</th><th>Metode</th><th>Status</th><th>Diunggah</th></tr></thead>
+                <thead><tr><th>Dokumen</th><th>Nomor DPA</th><th>Tahun</th><th>Metode</th><th>Status</th><th>Diunggah</th><th>Aksi</th></tr></thead>
                 <tbody id="isiDaftar"><tr><td colspan="6" class="text-center text-secondary py-4">Memuat data...</td></tr></tbody>
             </table>
         </div>
