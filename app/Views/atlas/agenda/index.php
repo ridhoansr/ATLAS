@@ -14,6 +14,11 @@
             <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
             <input type="search" class="form-control" id="agenda-kata-kunci" placeholder="Cari agenda...">
         </div>
+        <select class="form-select form-select-sm agenda-filter" id="agenda-filter-tahun" aria-label="Filter tahun agenda">
+            <?php for ($tahun = (int) date('Y'); $tahun >= 2000; $tahun--): ?>
+                <option value="<?= $tahun ?>" <?= $tahun === (int) date('Y') ? 'selected' : '' ?>><?= $tahun ?></option>
+            <?php endfor ?>
+        </select>
         <select class="form-select form-select-sm agenda-filter" id="agenda-filter-status">
             <option value="">Semua status</option>
             <option value="TERJADWAL">Terjadwal</option>
@@ -72,6 +77,11 @@
         <span class="badge text-bg-light" id="agenda-jumlah">0 agenda</span>
     </div>
     <div class="card-body pt-0">
+        <ul class="nav nav-pills nav-fill gap-2 mb-3" id="agenda-tab-daftar" role="tablist">
+            <li class="nav-item" role="presentation"><button class="nav-link active" type="button" data-kelompok="BERLANGSUNG">Sedang Berlangsung</button></li>
+            <li class="nav-item" role="presentation"><button class="nav-link" type="button" data-kelompok="DATANG">Akan Datang</button></li>
+            <li class="nav-item" role="presentation"><button class="nav-link" type="button" data-kelompok="SELESAI">Selesai</button></li>
+        </ul>
         <div id="agenda-daftar" class="agenda-list">
             <div class="text-center text-secondary py-5"><span class="spinner-border spinner-border-sm me-2"></span>Memuat agenda...</div>
         </div>
@@ -139,5 +149,5 @@ window.ATLAS_AGENDA = {
     csrfHash: <?= json_encode(csrf_hash()) ?>
 };
 </script>
-<script src="<?= base_url('assets/js/agenda.js') ?>?v=20261208-2"></script>
+<script src="<?= base_url('assets/js/agenda.js') ?>?v=20261208-3"></script>
 <?= $this->endSection() ?>
