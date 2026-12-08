@@ -29,6 +29,9 @@ body{background:#f3f6fa;color:#24364b}
 .agenda-publik-date strong{display:block;font-size:1.35rem;line-height:1.3}
 .agenda-publik-meta{display:flex;flex-wrap:wrap;gap:12px;color:#6c7a89;font-size:.82rem}
 .agenda-publik-meta i{margin-right:4px}
+#agenda-publik-tab .nav-link{border-radius:999px;font-size:.875rem}
+#agenda-publik-tab .nav-link.active{background:#24466d}
+.agenda-publik-list-item[hidden]{display:none!important}
 .fc .fc-toolbar-title{font-size:1.25rem;font-weight:650}
 .fc .fc-button-primary{background:#24466d;border-color:#24466d}
 .fc .fc-button-primary:hover,.fc .fc-button-primary:focus{background:#172b4d;border-color:#172b4d}
@@ -117,13 +120,20 @@ body{background:#f3f6fa;color:#24364b}
 </section>
 
 <section class="public-card bg-white p-3 p-md-4">
-<div class="d-flex justify-content-between align-items-center mb-3"><h2 class="h5 fw-bold mb-0">Daftar Agenda</h2><span class="small text-secondary"><?= count($daftarAgenda) ?> agenda</span></div>
+<div class="d-flex justify-content-between align-items-center mb-3"><h2 class="h5 fw-bold mb-0">Daftar Agenda</h2><span class="small text-secondary" id="agenda-publik-jumlah"><?= count($daftarAgenda) ?> agenda</span></div>
+<ul class="nav nav-pills nav-fill gap-2 mb-3" id="agenda-publik-tab" role="tablist">
+<li class="nav-item" role="presentation"><button class="nav-link active" type="button" data-kelompok="BERLANGSUNG">Berlangsung</button></li>
+<li class="nav-item" role="presentation"><button class="nav-link" type="button" data-kelompok="DATANG">Akan Datang</button></li>
+<li class="nav-item" role="presentation"><button class="nav-link" type="button" data-kelompok="SELESAI">Selesai</button></li>
+</ul>
+<div class="small text-secondary mb-3">Agenda tahun <?= esc($filterTahun) ?> yang belum ditandai selesai, termasuk agenda yang tanggalnya telah lewat.</div>
+<div id="agenda-publik-daftar-kosong" class="text-center text-secondary py-4 d-none">Tidak ada agenda pada kelompok ini untuk tahun <?= esc($filterTahun) ?>.</div>
 <?php if (empty($daftarAgenda)): ?>
 <div class="text-center text-secondary py-5"><i class="bi bi-calendar2-x fs-2 d-block mb-2"></i>Tidak ada agenda pada filter yang dipilih.</div>
 <?php else: ?>
 <div class="d-grid gap-2">
-<?php foreach ($daftarAgenda as $agenda): $tanggal=strtotime($agenda['tanggal_mulai']); ?>
-<article class="agenda-publik-list-item">
+<?php foreach ($daftarAgenda as $agenda): $tanggal=strtotime($agenda['tanggal_mulai']); $kelompokAgenda=($agenda['status']==='SELESAI'?'SELESAI':($agenda['tanggal_mulai'] > date('Y-m-d')?'DATANG':'BERLANGSUNG')); ?>
+<article class="agenda-publik-list-item" data-kelompok="<?= esc($kelompokAgenda) ?>">
 <div class="agenda-publik-date"><strong><?= esc(date('d',$tanggal)) ?></strong><span class="small text-uppercase"><?= esc(date('M Y',$tanggal)) ?></span></div>
 <div class="flex-grow-1 min-w-0">
 <div class="d-flex flex-wrap align-items-center gap-2 mb-1"><strong><?= esc($agenda['judul']) ?></strong><span class="badge text-bg-light"><?= esc($agenda['jenis']) ?></span><span class="badge text-bg-secondary"><?= esc(str_replace('_',' ',$agenda['status'])) ?></span></div>
