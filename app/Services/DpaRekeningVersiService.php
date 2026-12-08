@@ -228,7 +228,7 @@ class DpaRekeningVersiService
 
                 $duplikat = $this->db->table('dpa_rekening')
                     ->where('rekening_identitas_id', (int) $detail['identitas_asal'])
-                    ->where('id !=', (int) $detail['rekening_tujuan_id'])
+                    ->where('dpa_rekening.id !=', (int) $detail['rekening_tujuan_id'])
                     ->join('dpa_subkegiatan s', 's.id = dpa_rekening.dpa_subkegiatan_id')
                     ->join('dpa_kegiatan k', 'k.id = s.dpa_kegiatan_id')
                     ->where('k.dpa_versi_id', (int) $detail['versi_tujuan'])
