@@ -17,7 +17,6 @@ class AgendaPublikController extends BaseController
         $kataKunci = trim((string) $this->request->getGet('q'));
         $status = strtoupper(trim((string) $this->request->getGet('status')));
         $jenisId = (int) $this->request->getGet('jenis_agenda_id');
-        $pola = strtoupper(trim((string) $this->request->getGet('aturan_pengulangan')));
         $kesalahanFilter = null;
 
         if ($tahun !== '' && (!ctype_digit($tahun) || (int) $tahun < 1900 || (int) $tahun > 2200)) {
@@ -56,7 +55,6 @@ class AgendaPublikController extends BaseController
                 $filter = [];
                 if ($status !== '') $filter['status'] = $status;
                 if ($jenisId > 0) $filter['jenis_agenda_id'] = $jenisId;
-                if ($pola !== '') $filter['aturan_pengulangan'] = $pola;
 
                 $kejadian = (new LayananAgenda())->kejadianKalender(
                     (int) $workspace['id'], $dari, $sampai, $filter
@@ -118,7 +116,6 @@ class AgendaPublikController extends BaseController
             'kataKunci' => $kataKunci,
             'filterStatus' => $status,
             'filterJenis' => $jenisId,
-            'filterPola' => $pola,
             'kesalahanFilter' => $kesalahanFilter,
             'tahunMinimum' => $tahunMinimum,
             'tahunMaksimum' => max($tahunSekarang + 5, $tahunEfektif),
