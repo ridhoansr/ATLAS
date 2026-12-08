@@ -278,7 +278,7 @@ document.addEventListener('DOMContentLoaded', function () {
             petunjukRentang.classList.add('d-none');
             tombolRentang.classList.remove('active');
             kalender.getEventById('agenda-rentang-terpilih')?.remove();
-            kalender.addEvent({id:'agenda-rentang-terpilih', start:awal, end:tambahHari(akhir, 1), display:'background', color:'rgba(50,184,207,.18)'});
+            kalender.addEvent({id:'agenda-rentang-terpilih', start:awal, end:tambahHari(akhir, 1), display:'background', color:'rgba(65,145,220,.28)'});
             pagination.classList.add('d-none');
             muatRentang(awal, akhir, 'Agenda dari ' + formatTanggal(awal) + ' sampai ' + formatTanggal(akhir));
         },
@@ -437,7 +437,7 @@ document.addEventListener('DOMContentLoaded', function () {
             const hasilDialog = await Swal.fire({
                 title:'Detail Agenda', html, width:700, showCancelButton:true,
                 confirmButtonText:'Ubah Agenda', cancelButtonText:'Tutup',
-                showDenyButton:true, denyButtonText:'Arsipkan',
+                showDenyButton: a.status_agenda !== 'SELESAI', denyButtonText:'Tandai Selesai',
                 customClass:{popup:'rounded-4',confirmButton:'rounded-3',cancelButton:'rounded-3',denyButton:'rounded-3'},
                 didOpen: function () {
                     const tombolBatal = document.getElementById('agenda-batalkan-kejadian');
