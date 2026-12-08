@@ -8,6 +8,19 @@
     <meta name="csrf-name" content="<?= esc(csrf_token()) ?>">
     <meta name="csrf-hash" content="<?= esc(csrf_hash()) ?>">
     <title><?= esc($judul ?? 'ATLAS') ?> | ATLAS</title>
+    <script>
+    (function () {
+        try {
+            var tema = localStorage.getItem('atlas-tema') || 'auto';
+            var efektif = tema === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : tema;
+            document.documentElement.setAttribute('data-bs-theme', efektif);
+            document.documentElement.setAttribute('data-atlas-tema', tema);
+        } catch (e) {
+            document.documentElement.setAttribute('data-bs-theme', 'light');
+            document.documentElement.setAttribute('data-atlas-tema', 'auto');
+        }
+    })();
+    </script>
     <link href="<?= base_url('assets/adminlte/css/adminlte.min.css') ?>?v=4.10.4" rel="stylesheet">
     <link href="<?= base_url('assets/bootstrap-icons/bootstrap-icons.min.css') ?>?v=1.13.2" rel="stylesheet">
     <link href="<?= base_url('assets/overlayscrollbars/css/overlayscrollbars.min.css') ?>?v=2.17.1" rel="stylesheet">
@@ -31,6 +44,21 @@
         .permission-option{cursor:pointer;background:#fff;transition:all .18s ease}
         .permission-option:hover{border-color:#32b8cf!important;background:#f5fcfd}
         .permission-option:has(input:checked){border-color:#32b8cf!important;background:#effafd}
+        [data-bs-theme="dark"] body{background:#1b222d;color:#e5ebf3}
+        [data-bs-theme="dark"] .app-main{background:#1b222d;color:#e5ebf3}
+        [data-bs-theme="dark"] .card,[data-bs-theme="dark"] .atlas-card{background:#252f3d;color:#e5ebf3;border-color:#39485b}
+        [data-bs-theme="dark"] .card-header,[data-bs-theme="dark"] .card-footer,[data-bs-theme="dark"] .bg-white{background:#2d3949!important;color:#e5ebf3!important;border-color:#3b4a5d!important}
+        [data-bs-theme="dark"] .text-dark,[data-bs-theme="dark"] .item-judul,[data-bs-theme="dark"] .agenda-list-title{color:#e5ebf3!important}
+        [data-bs-theme="dark"] .text-secondary,[data-bs-theme="dark"] .item-meta,[data-bs-theme="dark"] .agenda-list-meta{color:#b5c0ce!important}
+        [data-bs-theme="dark"] .form-control,[data-bs-theme="dark"] .form-select,[data-bs-theme="dark"] .input-group-text{background-color:#202a37;color:#e5ebf3;border-color:#46566b}
+        [data-bs-theme="dark"] .form-control::placeholder{color:#9aa8b9}
+        [data-bs-theme="dark"] .table{--bs-table-color:#e5ebf3;--bs-table-bg:transparent;--bs-table-border-color:#3b4a5d}
+        [data-bs-theme="dark"] .dropdown-menu{--bs-dropdown-bg:#293546;--bs-dropdown-color:#e5ebf3;--bs-dropdown-link-color:#e5ebf3;--bs-dropdown-link-hover-bg:#3a4a60;--bs-dropdown-border-color:#46566b}
+        [data-bs-theme="dark"] .tugas-card,[data-bs-theme="dark"] .item-pohon,[data-bs-theme="dark"] .agenda-list-item{background:#2b3747!important;color:#e5ebf3;border-color:#43536a!important}
+        [data-bs-theme="dark"] .item-anak{border-left-color:#46566b}
+        [data-bs-theme="dark"] #kalender-agenda .fc{color:#e5ebf3;--fc-border-color:#435168;--fc-page-bg-color:#252f3d;--fc-neutral-bg-color:#303d4e;--fc-list-event-hover-bg-color:#35445a;--fc-today-bg-color:rgba(50,184,207,.13)}
+        [data-bs-theme="dark"] #kalender-agenda .fc-toolbar-title,[data-bs-theme="dark"] #kalender-agenda .fc-col-header-cell-cushion,[data-bs-theme="dark"] #kalender-agenda .fc-daygrid-day-number{color:#e5ebf3!important}
+        [data-bs-theme="dark"] .atlas-toast{background:#293546;color:#e5ebf3}
         @media(max-width:575.98px){.content-header h1{font-size:1.35rem}.atlas-table{min-width:850px}}
     </style>
 </head>
@@ -66,6 +94,18 @@
                     </div>
                 </li>
                 <?php endif ?>
+                <li class="nav-item dropdown">
+                    <button class="btn nav-link text-white" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="Tampilan" aria-label="Pilih tema tampilan"><i class="bi bi-circle-half fs-5"></i></button>
+                    <ul class="dropdown-menu dropdown-menu-end shadow">
+                        <li><h6 class="dropdown-header">Tema tampilan</h6></li>
+                        <li><button class="dropdown-item d-flex align-items-center gap-2" type="button" data-atlas-tema-pilih="light"><i class="bi bi-sun"></i> Terang <i class="bi bi-check ms-auto d-none" data-tema-centang="light"></i></button></li>
+                        <li><button class="dropdown-item d-flex align-items-center gap-2" type="button" data-atlas-tema-pilih="dark"><i class="bi bi-moon-stars"></i> Gelap <i class="bi bi-check ms-auto d-none" data-tema-centang="dark"></i></button></li>
+                        <li><button class="dropdown-item d-flex align-items-center gap-2" type="button" data-atlas-tema-pilih="auto"><i class="bi bi-circle-half"></i> Otomatis <i class="bi bi-check ms-auto d-none" data-tema-centang="auto"></i></button></li>
+                    </ul>
+                </li>
+                <li class="nav-item">
+                    <button class="btn nav-link text-white" type="button" id="atlasFullscreen" title="Layar penuh" aria-label="Aktifkan layar penuh"><i class="bi bi-fullscreen fs-5"></i></button>
+                </li>
                 <li class="nav-item">
                     <form action="<?= site_url('workspace/ganti') ?>" method="post" class="m-0">
                         <?= csrf_field() ?>
@@ -139,6 +179,46 @@ document.addEventListener('DOMContentLoaded', function () {
     document.querySelectorAll('.toast').forEach(function (elemen) {
         bootstrap.Toast.getOrCreateInstance(elemen).show();
     });
+
+    function terapkanTemaATLAS(pilihan) {
+        const efektif = pilihan === 'auto' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : pilihan;
+        document.documentElement.setAttribute('data-bs-theme', efektif);
+        document.documentElement.setAttribute('data-atlas-tema', pilihan);
+        try { localStorage.setItem('atlas-tema', pilihan); } catch (e) {}
+        document.querySelectorAll('[data-tema-centang]').forEach(function (ikon) {
+            ikon.classList.toggle('d-none', ikon.dataset.temaCentang !== pilihan);
+        });
+    }
+    const temaAwal = document.documentElement.getAttribute('data-atlas-tema') || 'auto';
+    terapkanTemaATLAS(temaAwal);
+    document.querySelectorAll('[data-atlas-tema-pilih]').forEach(function (tombol) {
+        tombol.addEventListener('click', function () { terapkanTemaATLAS(this.dataset.atlasTemaPilih); });
+    });
+    if (window.matchMedia) {
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function () {
+            if ((document.documentElement.getAttribute('data-atlas-tema') || 'auto') === 'auto') terapkanTemaATLAS('auto');
+        });
+    }
+
+    const tombolFullscreen = document.getElementById('atlasFullscreen');
+    if (tombolFullscreen) {
+        const perbaruiFullscreen = function () {
+            const aktif = Boolean(document.fullscreenElement);
+            tombolFullscreen.innerHTML = aktif ? '<i class="bi bi-fullscreen-exit fs-5"></i>' : '<i class="bi bi-fullscreen fs-5"></i>';
+            tombolFullscreen.title = aktif ? 'Keluar dari layar penuh' : 'Layar penuh';
+            tombolFullscreen.setAttribute('aria-label', tombolFullscreen.title);
+        };
+        tombolFullscreen.addEventListener('click', async function () {
+            try {
+                if (document.fullscreenElement) await document.exitFullscreen();
+                else await document.documentElement.requestFullscreen();
+            } catch (error) {
+                if (window.Swal) Swal.fire({icon:'warning',title:'Layar penuh tidak tersedia',text:'Browser tidak mengizinkan mode layar penuh pada halaman ini.'});
+            }
+        });
+        document.addEventListener('fullscreenchange', perbaruiFullscreen);
+        perbaruiFullscreen();
+    }
 
     const tombolNotifikasi = document.getElementById('tombolNotifikasi');
     if (tombolNotifikasi) {
