@@ -17,7 +17,7 @@ class RealisasiKeuanganController extends BaseController
 
     private function json(array $data, int $status = 200): ResponseInterface
     {
-        return $this->response->setStatusCode($status)->setJSON($data);
+        return $this->response->setStatusCode($status)->setJSON($data + ['csrfHash' => csrf_hash()]);
     }
 
     public function index()
