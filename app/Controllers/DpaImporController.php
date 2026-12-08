@@ -45,8 +45,9 @@ class DpaImporController extends BaseController
         }
 
         $data = db_connect()->table('dpa_impor i')
-            ->select('i.id, i.nama_file_asli, i.metode_ekstraksi, i.status_impor, i.dibuat_pada, d.nomor_dpa, d.tahun_anggaran')
+            ->select('i.id, i.nama_file_asli, i.metode_ekstraksi, i.status_impor, i.dibuat_pada, d.nomor_dpa, d.tahun_anggaran, i.dpa_versi_id, v.status_versi')
             ->join('dpa d', 'd.id = i.dpa_id')
+            ->join('dpa_versi v', 'v.id = i.dpa_versi_id', 'left')
             ->where('d.workspace_id', $this->workspaceId())
             ->orderBy('i.id', 'DESC')
             ->get()->getResultArray();
