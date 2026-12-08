@@ -37,7 +37,8 @@
         }
     }
 
-    el('formUnggahDpa').addEventListener('submit', async function (event) {
+    const formUnggah = el('formUnggahDpa');
+    if (formUnggah) formUnggah.addEventListener('submit', async function (event) {
         event.preventDefault();
         const form = event.currentTarget;
         const tombol = el('tombolUnggah');
