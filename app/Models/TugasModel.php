@@ -17,9 +17,6 @@ class TugasModel extends Model
     ];
     protected $useTimestamps = false;
 
-    /**
-     * Daftar tugas aktif pada satu workspace.
-     */
     public function daftarWorkspace(int $workspaceId, array $filter = []): array
     {
         $builder = $this->where('workspace_id', $workspaceId)
@@ -28,11 +25,9 @@ class TugasModel extends Model
         if (!empty($filter['visibilitas'])) {
             $builder->where('visibilitas', strtoupper($filter['visibilitas']));
         }
-
         if (!empty($filter['prioritas'])) {
             $builder->where('prioritas', strtoupper($filter['prioritas']));
         }
-
         if (!empty($filter['kata_kunci'])) {
             $builder->groupStart()
                 ->like('judul_tugas', $filter['kata_kunci'])
@@ -40,24 +35,29 @@ class TugasModel extends Model
                 ->groupEnd();
         }
 
-        return $builder->orderBy('tenggat_waktu', 'ASC')
-            ->orderBy('id', 'DESC')
-            ->findAll();
+        return $builder->orderBy('tenggat_waktu', 'ASC')->orderBy('id', 'DESC')->findAll();
     }
 
     /**
-     * Data yang boleh tampil pada halaman publik.
-     * Catatan internal dan rincian penugasan tidak diambil.
+     * Data publik dibatasi pada kolom yang aman dan difilter berdasarkan tanggal mulai tugas.
      */
-    public function daftarPublik(int $workspaceId): array
+    public function daftarPublik(int $workspaceId, array $filter = []): array
     {
-        return $this->select(
+        $builder = $this->select(
             'id, judul_tugas, deskripsi_publik, tanggal_mulai, tenggat_waktu, prioritas, dibuat_pada'
         )
             ->where('workspace_id', $workspaceId)
             ->where('visibilitas', 'PUBLIK')
-            ->where('dihapus_pada', null)
-            ->orderBy('tenggat_waktu', 'ASC')
+            ->where('dihapus_pada', null);
+
+        if (!empty($filter['tanggal_dari'])) {
+            $builder->where('tanggal_mulai >=', $filter['tanggal_dari']);
+        }
+        if (!empty($filter['tanggal_sampai'])) {
+            $builder->where('tanggal_mulai <=', $filter['tanggal_sampai']);
+        }
+
+        return $builder->orderBy('tanggal_mulai', 'ASC')
             ->orderBy('id', 'DESC')
             ->findAll();
     }
