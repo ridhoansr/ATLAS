@@ -103,11 +103,10 @@ class LayananPenjadwalanNotifikasi
         $baru = 0;
         $layananNotifikasi = new LayananNotifikasi();
 
+        // Ambil tugas induk aktif, termasuk yang tidak memiliki tenggat,
+        // karena item/sub-item di dalamnya dapat memiliki tenggat sendiri.
         $tugas = $this->db->table('tugas')
             ->where('dihapus_pada', null)
-            ->where('tenggat_waktu IS NOT NULL', null, false)
-            ->where('tenggat_waktu >=', $awal)
-            ->where('tenggat_waktu <=', $batas)
             ->get()->getResultArray();
 
         foreach ($tugas as $tugasInduk) {
@@ -121,7 +120,12 @@ class LayananPenjadwalanNotifikasi
             );
 
             // Tugas utama: satu pengingat H-1 jika belum selesai/dibatalkan.
-            if (!in_array(($ringkasan['status'] ?? ''), ['SELESAI', 'DIBATALKAN'], true)) {
+            if (
+                !empty($tugasInduk['tenggat_waktu'])
+                && $tugasInduk['tenggat_waktu'] >= $awal
+                && $tugasInduk['tenggat_waktu'] <= $batas
+                && !in_array(($ringkasan['status'] ?? ''), ['SELESAI', 'DIBATALKAN'], true)
+            ) {
                 $baru += $this->susunSatuPengingatTenggat(
                     $tugasInduk, (int) $tugasInduk['id'], 'TUGAS',
                     (string) $tugasInduk['judul_tugas'], $penerima, $sekarang
