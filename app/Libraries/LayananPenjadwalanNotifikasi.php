@@ -96,47 +96,140 @@ class LayananPenjadwalanNotifikasi
 
     private function susunPengingatTugas(DateTimeImmutable $sekarang): int
     {
+        // H-1 dihitung sebagai satu hari kalender sebelum tanggal tenggat.
+        // Jendela dua hari memastikan antrean H-1 dapat disiapkan sebelum waktunya.
         $batas = $sekarang->modify('+2 days')->format('Y-m-d');
+        $awal = $sekarang->format('Y-m-d');
+        $baru = 0;
+        $layananNotifikasi = new LayananNotifikasi();
+
         $tugas = $this->db->table('tugas')
             ->where('dihapus_pada', null)
             ->where('tenggat_waktu IS NOT NULL', null, false)
-            ->where('tenggat_waktu >=', $sekarang->format('Y-m-d'))
+            ->where('tenggat_waktu >=', $awal)
             ->where('tenggat_waktu <=', $batas)
             ->get()->getResultArray();
 
-        $baru = 0;
-        $zona = $this->zona;
-        foreach ($tugas as $item) {
-            $ringkasan = (new LayananHierarkiTugas())->ringkasan((int) $item['id'], (int) $item['workspace_id']);
-            if (($ringkasan['status'] ?? '') === 'SELESAI') continue;
-
-            $waktuTenggat = new DateTimeImmutable($item['tenggat_waktu'] . ' 23:59:00', $zona);
-            $jadwal = [
-                '1d' => $waktuTenggat->modify('-1 day'),
-                '1h' => $waktuTenggat->modify('-1 hour'),
-                'due' => $waktuTenggat,
-            ];
-            $penerima = (new LayananNotifikasi())->penerimaTugas(
-                (int) $item['workspace_id'], (int) $item['dibuat_oleh']
+        foreach ($tugas as $tugasInduk) {
+            $ringkasan = (new LayananHierarkiTugas())->ringkasan(
+                (int) $tugasInduk['id'],
+                (int) $tugasInduk['workspace_id']
+            );
+            $penerima = $layananNotifikasi->penerimaTugas(
+                (int) $tugasInduk['workspace_id'],
+                (int) $tugasInduk['dibuat_oleh']
             );
 
-            foreach ($jadwal as $kodeWaktu => $waktuKirim) {
-                if ($waktuKirim <= $sekarang) continue;
-                foreach ($penerima as $penggunaId) {
-                    $kode = 'TUGAS:' . $item['id'] . ':TENGGAT:' . $kodeWaktu . ':' . $penggunaId;
-                    $baru += $this->masukkanAntrean(
-                        $penggunaId, (int) $item['workspace_id'], 'TUGAS', (int) $item['id'],
-                        $item['tenggat_waktu'], $kode,
-                        'Pengingat tenggat tugas',
-                        'Tugas "' . $item['judul_tugas'] . '" memiliki tenggat '
-                            . $waktuTenggat->format('d-m-Y H:i') . ' WITA.',
-                        site_url('office/tugas'), $waktuKirim
-                    );
+            // Tugas utama: satu pengingat H-1 jika belum selesai/dibatalkan.
+            if (!in_array(($ringkasan['status'] ?? ''), ['SELESAI', 'DIBATALKAN'], true)) {
+                $baru += $this->susunSatuPengingatTenggat(
+                    $tugasInduk, (int) $tugasInduk['id'], 'TUGAS',
+                    (string) $tugasInduk['judul_tugas'], $penerima, $sekarang
+                );
+            }
+
+            // Item dan seluruh sub-item menggunakan penerima yang sama:
+            // pembuat tugas serta seluruh Admin OFFICE pada workspace tersebut.
+            $items = $this->db->table('item_tugas')
+                ->where('tugas_id', (int) $tugasInduk['id'])
+                ->where('dihapus_pada', null)
+                ->where('tenggat_waktu IS NOT NULL', null, false)
+                ->where('tenggat_waktu >=', $awal)
+                ->where('tenggat_waktu <=', $batas)
+                ->get()->getResultArray();
+
+            foreach ($items as $item) {
+                if (in_array($item['status'], ['SELESAI', 'DIBATALKAN'], true)) {
+                    continue;
                 }
+
+                // Item induk dianggap selesai jika seluruh daun aktif di bawahnya selesai.
+                $anakAktif = $this->db->table('item_tugas')
+                    ->where('parent_id', (int) $item['id'])
+                    ->where('dihapus_pada', null)
+                    ->get()->getResultArray();
+                if ($anakAktif) {
+                    $daunBelumSelesai = $this->adaDaunBelumSelesai((int) $item['id']);
+                    if (!$daunBelumSelesai) {
+                        continue;
+                    }
+                }
+
+                $baru += $this->susunSatuPengingatTenggat(
+                    $tugasInduk,
+                    (int) $item['id'],
+                    'ITEM_TUGAS',
+                    (string) $item['nama_item'],
+                    $penerima,
+                    $sekarang,
+                    (string) $item['tenggat_waktu']
+                );
             }
         }
 
         return $baru;
+    }
+
+    /**
+     * Menyusun tepat satu pengingat H-1 untuk satu entitas bertenggat.
+     */
+    private function susunSatuPengingatTenggat(
+        array $tugasInduk,
+        int $sumberId,
+        string $jenisSumber,
+        string $judulSumber,
+        array $penerima,
+        DateTimeImmutable $sekarang,
+        ?string $tanggalTenggat = null
+    ): int {
+        $tanggalTenggat = $tanggalTenggat ?: (string) $tugasInduk['tenggat_waktu'];
+        if ($tanggalTenggat === '') return 0;
+
+        $waktuTenggat = new DateTimeImmutable($tanggalTenggat . ' 23:59:00', $this->zona);
+        $waktuKirim = $waktuTenggat->modify('-1 day');
+        if ($waktuKirim <= $sekarang) return 0;
+
+        $baru = 0;
+        foreach ($penerima as $penggunaId) {
+            $kode = 'TUGAS:' . $jenisSumber . ':' . $sumberId
+                . ':TENGGAT:H1:' . $tanggalTenggat . ':' . $penggunaId;
+            $baru += $this->masukkanAntrean(
+                (int) $penggunaId,
+                (int) $tugasInduk['workspace_id'],
+                'TUGAS',
+                $sumberId,
+                $tanggalTenggat,
+                $kode,
+                'Pengingat tenggat tugas',
+                ($jenisSumber === 'TUGAS' ? 'Tugas "' : 'Item tugas "') . $judulSumber
+                    . '" memiliki tenggat besok, ' . $waktuTenggat->format('d-m-Y') . '.',
+                site_url('office/tugas'),
+                $waktuKirim
+            );
+        }
+
+        return $baru;
+    }
+
+    /**
+     * Memeriksa apakah suatu item induk masih memiliki daun yang belum selesai.
+     */
+    private function adaDaunBelumSelesai(int $itemId): bool
+    {
+        $anak = $this->db->table('item_tugas')
+            ->where('parent_id', $itemId)
+            ->where('dihapus_pada', null)
+            ->get()->getResultArray();
+
+        if (!$anak) {
+            $item = $this->db->table('item_tugas')->where('id', $itemId)->get()->getRowArray();
+            return $item && !in_array($item['status'], ['SELESAI', 'DIBATALKAN'], true);
+        }
+
+        foreach ($anak as $baris) {
+            if ($this->adaDaunBelumSelesai((int) $baris['id'])) return true;
+        }
+        return false;
     }
 
     private function masukkanAntrean(
