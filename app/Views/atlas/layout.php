@@ -137,14 +137,15 @@
                     <li class="nav-header">MODUL OFFICE</li>
                     <li class="nav-item"><a href="<?= site_url('office/agenda') ?>" class="nav-link"><i class="nav-icon bi bi-calendar3"></i><p>Agenda</p></a></li>
                     <li class="nav-item"><a href="<?= site_url('office/tugas') ?>" class="nav-link"><i class="nav-icon bi bi-list-check"></i><p>Tugas</p></a></li>
-                    <li class="nav-item">
-                        <a href="<?= site_url('office/realisasi-keuangan') ?>" class="nav-link">
+                    <?php $segmenAktif = trim(uri_string(), '/'); $realisasiAktif = str_starts_with($segmenAktif, 'office/realisasi-keuangan'); ?>
+                    <li class="nav-item<?= $realisasiAktif ? ' menu-open' : '' ?>">
+                        <a href="#" class="nav-link<?= $realisasiAktif ? ' active' : '' ?>" data-lte-toggle="treeview" aria-expanded="<?= $realisasiAktif ? 'true' : 'false' ?>">
                             <i class="nav-icon bi bi-cash-stack"></i>
                             <p>Realisasi Keuangan <i class="nav-arrow bi bi-chevron-right"></i></p>
                         </a>
                         <ul class="nav nav-treeview">
-                            <li class="nav-item"><a href="<?= site_url('office/realisasi-keuangan') ?>" class="nav-link"><i class="nav-icon bi bi-circle"></i><p>Data Realisasi</p></a></li>
-                            <li class="nav-item"><a href="<?= site_url('office/realisasi-keuangan/impor') ?>" class="nav-link"><i class="nav-icon bi bi-file-earmark-arrow-up"></i><p>Impor DPA / DPPA</p></a></li>
+                            <li class="nav-item"><a href="<?= site_url('office/realisasi-keuangan') ?>" class="nav-link<?= $segmenAktif === 'office/realisasi-keuangan' ? ' active' : '' ?>"><i class="nav-icon bi bi-circle"></i><p>Data Realisasi</p></a></li>
+                            <li class="nav-item"><a href="<?= site_url('office/realisasi-keuangan/impor') ?>" class="nav-link<?= $segmenAktif === 'office/realisasi-keuangan/impor' ? ' active' : '' ?>"><i class="nav-icon bi bi-file-earmark-arrow-up"></i><p>Impor DPA / DPPA</p></a></li>
                             <li class="nav-item"><span class="nav-link disabled" aria-disabled="true"><i class="nav-icon bi bi-archive"></i><p>Arsip DPA <small class="text-secondary ms-1">Segera</small></p></span></li>
                             <li class="nav-item"><span class="nav-link disabled" aria-disabled="true"><i class="nav-icon bi bi-clock-history"></i><p>Riwayat Perubahan <small class="text-secondary ms-1">Segera</small></p></span></li>
                             <li class="nav-item"><span class="nav-link disabled" aria-disabled="true"><i class="nav-icon bi bi-gear"></i><p>Pengaturan <small class="text-secondary ms-1">Segera</small></p></span></li>
