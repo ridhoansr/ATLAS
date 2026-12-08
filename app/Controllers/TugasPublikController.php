@@ -47,6 +47,15 @@ class TugasPublikController extends BaseController
             ->where('kode_workspace', 'OFFICE')
             ->where('status_aktif', 1)->get()->getRowArray();
 
+        $tanggalMinimum = $workspace
+            ? db_connect()->table('tugas')->selectMin('tanggal_mulai', 'tanggal_min')
+                ->where('workspace_id', (int) $workspace['id'])
+                ->where('visibilitas', 'PUBLIK')->where('dihapus_pada', null)
+                ->get()->getRowArray()
+            : [];
+        $tahunMinimum = !empty($tanggalMinimum['tanggal_min'])
+            ? (int) substr($tanggalMinimum['tanggal_min'], 0, 4) : $tahunSekarang;
+
         $data = ($workspace && $kesalahanFilter === null)
             ? (new TugasModel())->daftarPublik((int) $workspace['id'], $filter)
             : [];
@@ -64,6 +73,8 @@ class TugasPublikController extends BaseController
             'tanggalDari' => $tanggalDari,
             'tanggalSampai' => $tanggalSampai,
             'kesalahanFilter' => $kesalahanFilter,
+            'tahunMinimum' => $tahunMinimum,
+            'tahunMaksimum' => max($tahunSekarang + 5, (int) ($tahun ?: $tahunSekarang)),
         ]);
     }
 
