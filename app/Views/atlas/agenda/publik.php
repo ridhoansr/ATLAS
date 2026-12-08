@@ -156,8 +156,9 @@ document.addEventListener('DOMContentLoaded',function(){
   buttonText:{today:'Hari ini',month:'Bulan',week:'Minggu',day:'Hari',list:'Daftar'},
 events:async function(info,success,failure){
  try{
-  const awal=info.start.toISOString().slice(0,10);
-  const akhir=new Date(info.end.getTime()-86400000).toISOString().slice(0,10);
+  const tanggalLokal=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  const awal=tanggalLokal(info.start);
+  const akhir=tanggalLokal(new Date(info.end.getFullYear(),info.end.getMonth(),info.end.getDate()-1));
   const parameter=new URLSearchParams({start:awal,end:akhir});
   const respons=await fetch("<?= site_url('agenda/hari-libur') ?>".replace(/^"|"$/g,'' )+'?'+parameter.toString(),{headers:{'Accept':'application/json'}});
   const hasil=await respons.json();
