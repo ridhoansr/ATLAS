@@ -51,7 +51,7 @@ class DpaImporController extends BaseController
         }
 
         $data = db_connect()->table('dpa_impor i')
-            ->select('i.id, i.nama_file_asli, i.metode_ekstraksi, i.status_impor, i.dibuat_pada, d.nomor_dpa, d.tahun_anggaran, i.dpa_versi_id, v.status_versi')
+            ->select("i.id, i.nama_file_asli, i.metode_ekstraksi, i.status_impor, i.dibuat_pada, d.nomor_dpa, d.tahun_anggaran, i.dpa_versi_id, v.status_versi, (SELECT COUNT(*) FROM dpa_kegiatan k JOIN dpa_subkegiatan s ON s.dpa_kegiatan_id = k.id JOIN dpa_rekening r ON r.dpa_subkegiatan_id = s.id WHERE k.dpa_versi_id = i.dpa_versi_id) AS jumlah_rekening", false)
             ->join('dpa d', 'd.id = i.dpa_id')
             ->join('dpa_versi v', 'v.id = i.dpa_versi_id', 'left')
             ->where('d.workspace_id', $this->workspaceId())
