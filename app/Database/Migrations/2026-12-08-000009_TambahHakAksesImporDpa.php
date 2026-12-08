@@ -20,6 +20,9 @@ class TambahHakAksesImporDpa extends Migration
             ['realisasi.impor', 'Mengimpor Dokumen DPA', 'Mengunggah dokumen DPA dan memulai proses ekstraksi'],
             ['realisasi.periksa', 'Memeriksa Hasil Impor DPA', 'Memeriksa dan memperbaiki hasil ekstraksi dokumen'],
             ['realisasi.setujui', 'Menyetujui Versi DPA', 'Menyetujui versi DPA/DPPA agar menjadi versi aktif'],
+            ['realisasi.catat', 'Mencatat Realisasi', 'Menambahkan transaksi pembayaran realisasi'],
+            ['realisasi.ubah', 'Mengoreksi Realisasi', 'Mengoreksi transaksi realisasi yang aktif'],
+            ['realisasi.batal', 'Membatalkan Realisasi', 'Membatalkan transaksi dengan alasan dan riwayat'],
         ];
 
         foreach ($izin as [$kode, $nama, $deskripsi]) {
@@ -54,7 +57,8 @@ class TambahHakAksesImporDpa extends Migration
             ->where('workspace_id', $workspace['id'])
             ->whereIn('kode_hak_akses', [
                 'realisasi.lihat', 'realisasi.impor',
-                'realisasi.periksa', 'realisasi.setujui',
+                'realisasi.periksa', 'realisasi.setujui', 'realisasi.catat',
+                'realisasi.ubah', 'realisasi.batal',
             ])->delete();
     }
 }
