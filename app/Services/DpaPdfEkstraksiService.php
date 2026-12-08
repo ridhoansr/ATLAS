@@ -82,8 +82,8 @@ class DpaPdfEkstraksiService
             } elseif (count($angka) >= 3) {
                 $item['pagu_sebelum'] = $angka[count($angka) - 3];
                 $item['pagu_sesudah'] = $angka[count($angka) - 2];
-                $teksDelta = $nilai[0][0][count($angka) - 1] ?? '';
-                $negatif = preg_match('/\\(\\s*Rp/u', $sisa) === 1;
+                $potonganDelta = $nilai[0][count($angka) - 1] ?? '';
+                $negatif = preg_match('/^\\(\\s*Rp/u', $potonganDelta) === 1;
                 $item['selisih'] = ($negatif ? '-' : '') . $angka[count($angka) - 1];
                 $item['pagu'] = $item['pagu_sesudah'];
             } else {
