@@ -202,18 +202,67 @@ class DpaRekeningVersiService
         }
 
         $catatanFinal = trim((string) $catatan);
-        $data = [
-            'status_validasi' => $keputusan,
-            'divalidasi_oleh' => $penggunaId,
-            'divalidasi_pada' => date('Y-m-d H:i:s'),
-        ];
-        if ($catatanFinal !== '') {
-            $data['catatan'] = $catatanFinal;
-        }
+        $this->db->transBegin();
+        try {
+            // Pemetaan satu-ke-satu yang disetujui memakai identitas permanen
+            // yang sama. Transaksi tetap berada pada snapshot rekening asal.
+            // Pemetaan PECAH/GABUNG hanya menjadi catatan relasi, tanpa
+            // mengalokasikan atau menggabungkan nominal realisasi.
+            if ($keputusan === 'DISETUJUI' && in_array($pemetaan['jenis_pemetaan'], ['SAMA', 'BERUBAH'], true)) {
+                $detail = $this->db->table('dpa_rekening_pemetaan p')
+                    ->select('p.*, ra.rekening_identitas_id AS identitas_asal, rt.rekening_identitas_id AS identitas_tujuan, kt.dpa_versi_id AS versi_tujuan')
+                    ->join('dpa_rekening ra', 'ra.id = p.rekening_asal_id')
+                    ->join('dpa_rekening rt', 'rt.id = p.rekening_tujuan_id')
+                    ->join('dpa_subkegiatan st', 'st.id = rt.dpa_subkegiatan_id')
+                    ->join('dpa_kegiatan kt', 'kt.id = st.dpa_kegiatan_id')
+                    ->where('p.id', $pemetaanId)
+                    ->get()->getRowArray();
 
-        $this->db->table('dpa_rekening_pemetaan')
-            ->where('id', $pemetaanId)
-            ->update($data);
+                if (!$detail || empty($detail['identitas_asal'])) {
+                    throw new RuntimeException('Rekening asal belum memiliki identitas permanen.');
+                }
+                if (!empty($detail['identitas_tujuan'])
+                    && (int) $detail['identitas_tujuan'] !== (int) $detail['identitas_asal']) {
+                    throw new RuntimeException('Rekening tujuan sudah memiliki identitas berbeda. Periksa pemetaannya terlebih dahulu.');
+                }
+
+                $duplikat = $this->db->table('dpa_rekening')
+                    ->where('rekening_identitas_id', (int) $detail['identitas_asal'])
+                    ->where('id !=', (int) $detail['rekening_tujuan_id'])
+                    ->join('dpa_subkegiatan s', 's.id = dpa_rekening.dpa_subkegiatan_id')
+                    ->join('dpa_kegiatan k', 'k.id = s.dpa_kegiatan_id')
+                    ->where('k.dpa_versi_id', (int) $detail['versi_tujuan'])
+                    ->countAllResults();
+                if ($duplikat > 0) {
+                    throw new RuntimeException('Identitas rekening sudah digunakan pada versi tujuan.');
+                }
+
+                $this->db->table('dpa_rekening')
+                    ->where('id', (int) $detail['rekening_tujuan_id'])
+                    ->update(['rekening_identitas_id' => (int) $detail['identitas_asal']]);
+            }
+
+            $data = [
+                'status_validasi' => $keputusan,
+                'divalidasi_oleh' => $penggunaId,
+                'divalidasi_pada' => date('Y-m-d H:i:s'),
+            ];
+            if ($catatanFinal !== '') {
+                $data['catatan'] = $catatanFinal;
+            }
+
+            $this->db->table('dpa_rekening_pemetaan')
+                ->where('id', $pemetaanId)
+                ->update($data);
+
+            if ($this->db->transStatus() === false) {
+                throw new RuntimeException('Validasi pemetaan gagal disimpan.');
+            }
+            $this->db->transCommit();
+        } catch (\\Throwable $e) {
+            $this->db->transRollback();
+            throw $e;
+        }
     }
 
     public function daftarPemetaan(int $dpaId, int $workspaceId): array
