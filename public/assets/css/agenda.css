@@ -115,3 +115,20 @@
 #kalender-agenda .fc-col-header-cell-cushion{color:#202b38!important;text-decoration:none!important}
 #kalender-agenda .fc-day-sat .fc-daygrid-day-number,
 #kalender-agenda .fc-day-sun .fc-daygrid-day-number{color:#202b38!important;text-decoration:none!important}
+
+
+/* Penyesuaian kalender untuk tema gelap ATLAS. */
+[data-bs-theme="dark"] #kalender-agenda .fc{
+    color:#e5ebf3;
+    --fc-border-color:#435168;
+    --fc-page-bg-color:#252f3d;
+    --fc-neutral-bg-color:#303d4e;
+    --fc-list-event-hover-bg-color:#35445a;
+    --fc-today-bg-color:rgba(50,184,207,.13);
+}
+[data-bs-theme="dark"] #kalender-agenda .fc-toolbar-title,
+[data-bs-theme="dark"] #kalender-agenda .fc-col-header-cell-cushion,
+[data-bs-theme="dark"] #kalender-agenda .fc-daygrid-day-number{color:#e5ebf3!important}
+[data-bs-theme="dark"] #kalender-agenda .fc-daygrid-day,
+[data-bs-theme="dark"] #kalender-agenda .fc-scrollgrid,
+[data-bs-theme="dark"] #kalender-agenda .fc-list{background:#252f3d}
