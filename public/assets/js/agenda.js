@@ -133,10 +133,11 @@ document.addEventListener('DOMContentLoaded', function () {
                     '<div class="d-flex flex-wrap align-items-center gap-2">' +
                         '<span class="agenda-list-title">' + aman(item.judul_agenda) + '</span>' +
                         '<span class="agenda-status" data-status="' + aman(item.status_agenda) + '">' + aman((item.status_agenda || 'TERJADWAL').replaceAll('_',' ')) + '</span>' +
+                        '<button type="button" class="btn btn-sm btn-outline-primary py-0 px-2" data-detail-agenda="' + aman(idAgenda) + '" data-tanggal-asli="' + aman(item.tanggal_mulai_asli || item.tanggal_mulai) + '" title="Lihat detail agenda" aria-label="Lihat detail agenda"><i class="bi bi-eye"></i></button>' +
                     '</div>' +
                     '<div class="agenda-list-meta"><span><i class="bi bi-clock me-1"></i>' + aman(waktu) + '</span>' +
                     '<span><i class="bi bi-calendar3 me-1"></i>' + aman(formatTanggal(tanggal)) + '</span>' + lokasi + '</div>' +
-                '</div><div class="agenda-item-actions"><button type="button" class="btn btn-sm btn-outline-primary" data-detail-agenda="' + aman(idAgenda) + '" data-tanggal-asli="' + aman(item.tanggal_mulai_asli || item.tanggal_mulai) + '" title="Detail agenda"><i class="bi bi-eye"></i></button></div></div>';
+                '</div></div>';
         }).join('');
     }
 
