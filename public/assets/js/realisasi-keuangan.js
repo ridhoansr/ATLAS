@@ -44,7 +44,20 @@
             const data = await request(root.dataset.urlData + '/' + dpaAktif);
             el('judulDpa').textContent = data.dpa.nomor_dpa + ' / ' + data.dpa.tahun_anggaran;
             el('versiDpa').textContent = data.versi ? 'Versi ' + data.versi.nomor_versi + ' — ' + data.versi.jenis_versi : 'Belum ada versi DPA yang disetujui.';
+            const kegiatan = data.kegiatan || {};
+            el('infoKegiatan').textContent = kegiatan.kode_kegiatan
+                ? kegiatan.kode_kegiatan + ' — ' + kegiatan.uraian_kegiatan
+                : '';
             const rows = data.rekening || [];
+            const expected = data.jumlah_rekening_diharapkan;
+            const warning = el('peringatanRekening');
+            if (expected !== null && expected !== undefined && Number(expected) !== rows.length) {
+                warning.textContent = 'PERINGATAN: data DPA tersimpan ' + rows.length + ' rekening, sedangkan catatan impor mencatat ' + expected + '. Jangan mencatat realisasi sebelum data rekening diperiksa.';
+                warning.classList.remove('d-none');
+            } else {
+                warning.textContent = '';
+                warning.classList.add('d-none');
+            }
             const pagu = rows.filter(r => !r.rekening_induk_id).reduce((a, r) => a + Number(r.jumlah_anggaran), 0);
             const real = rows.filter(r => !r.rekening_induk_id).reduce((a, r) => a + Number(r.realisasi), 0);
             el('totalPagu').textContent = uang(pagu);
