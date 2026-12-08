@@ -1,8 +1,8 @@
 <?php
 
-namespace App\\Controllers;
+namespace App\Controllers;
 
-use App\\Libraries\\LayananAgenda;
+use App\Libraries\LayananAgenda;
 use Throwable;
 
 class AgendaPublikController extends BaseController
