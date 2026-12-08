@@ -3,7 +3,15 @@ document.addEventListener('DOMContentLoaded', function () {
 
     const konfigurasi = window.ATLAS_AGENDA || {};
     const elemenKalender = document.getElementById('kalender-agenda');
-    if (!elemenKalender || typeof FullCalendar === 'undefined') return;
+    if (!elemenKalender) return;
+    if (typeof FullCalendar === 'undefined') {
+        elemenKalender.innerHTML = '<div class="alert alert-danger m-3"><i class="bi bi-exclamation-triangle me-2"></i>Komponen kalender belum berhasil dimuat. Pastikan aset FullCalendar tersedia pada public/assets/fullcalendar.</div>';
+        const daftarGagal = document.getElementById('agenda-daftar');
+        const jumlahGagal = document.getElementById('agenda-jumlah');
+        if (daftarGagal) daftarGagal.innerHTML = '<div class="alert alert-warning mb-0">Daftar agenda belum dapat dimuat karena komponen kalender tidak tersedia.</div>';
+        if (jumlahGagal) jumlahGagal.textContent = 'Tidak tersedia';
+        return;
+    }
 
     const daftar = document.getElementById('agenda-daftar');
     const jumlah = document.getElementById('agenda-jumlah');
