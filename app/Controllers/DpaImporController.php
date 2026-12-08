@@ -51,7 +51,7 @@ class DpaImporController extends BaseController
         }
 
         $data = db_connect()->table('dpa_impor i')
-            ->select('i.id, i.nama_file_asli, i.metode_ekstraksi, i.status_impor, i.dibuat_pada, d.nomor_dpa, d.tahun_anggaran, i.dpa_versi_id, v.status_versi')
+            ->select("i.id, i.nama_file_asli, i.metode_ekstraksi, i.status_impor, i.dibuat_pada, d.nomor_dpa, d.tahun_anggaran, i.dpa_versi_id, v.status_versi, (SELECT COUNT(*) FROM dpa_kegiatan k JOIN dpa_subkegiatan s ON s.dpa_kegiatan_id = k.id JOIN dpa_rekening r ON r.dpa_subkegiatan_id = s.id WHERE k.dpa_versi_id = i.dpa_versi_id) AS jumlah_rekening", false)
             ->join('dpa d', 'd.id = i.dpa_id')
             ->join('dpa_versi v', 'v.id = i.dpa_versi_id', 'left')
             ->where('d.workspace_id', $this->workspaceId())
@@ -549,6 +549,31 @@ class DpaImporController extends BaseController
         } catch (Throwable $e) {
             log_message('warning', 'Pembuatan DPA DRAFT gagal: {pesan}', ['pesan' => $e->getMessage()]);
             return $this->json(['berhasil' => false, 'pesan' => $e->getMessage()], 422);
+        }
+    }
+
+    /** Memulihkan rekening anak pada versi DISETUJUI yang terdeteksi hanya memiliki satu rekening. */
+    public function pulihkanHierarki(int $id): ResponseInterface
+    {
+        if (!$this->boleh('impor')) {
+            return $this->json(['berhasil' => false, 'pesan' => 'Anda tidak memiliki izin memulihkan hierarki DPA.'], 403);
+        }
+        try {
+            $hasil = (new \App\Services\DpaImporService())->pulihkanHierarkiDisetujui(
+                $id, $this->workspaceId(), (int) session()->get('pengguna_id')
+            );
+            return $this->json([
+                'berhasil' => true,
+                'pesan' => 'Hierarki rekening berhasil dipulihkan pada versi DPA yang sama.',
+                'data' => $hasil,
+            ]);
+        } catch (RuntimeException $e) {
+            return $this->json(['berhasil' => false, 'pesan' => $e->getMessage()], 422);
+        } catch (Throwable $e) {
+            log_message('error', 'Pemulihan hierarki DPA gagal (impor {id}): {pesan}', [
+                'id' => $id, 'pesan' => $e->getMessage(),
+            ]);
+            return $this->json(['berhasil' => false, 'pesan' => 'Pemulihan hierarki gagal. Periksa log aplikasi.'], 500);
         }
     }
 
