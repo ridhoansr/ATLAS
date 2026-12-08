@@ -94,11 +94,11 @@ $routes->group('', ['filter' => 'autentikasi'], static function (RouteCollection
         $routes->get('realisasi-keuangan/impor', 'DpaImporController::index', ['filter' => 'izin:realisasi.impor']);
         $routes->get('realisasi-keuangan/impor/daftar', 'DpaImporController::daftar', ['filter' => 'izin:realisasi.impor']);
         $routes->post('realisasi-keuangan/impor/unggah', 'DpaImporController::unggah', ['filter' => 'izin:realisasi.impor']);
-        $routes->get('realisasi-keuangan/data/(:num)', 'RealisasiKeuanganController::data/$1');
-        $routes->get('realisasi-keuangan/riwayat/(:num)', 'RealisasiKeuanganController::riwayat/$1');
-        $routes->post('realisasi-keuangan/simpan', 'RealisasiKeuanganController::simpan');
-        $routes->post('realisasi-keuangan/(:num)/ubah', 'RealisasiKeuanganController::ubah/$1');
-        $routes->post('realisasi-keuangan/(:num)/hapus', 'RealisasiKeuanganController::hapus/$1');
+        $routes->get('realisasi-keuangan/data/(:num)', 'RealisasiKeuanganController::data/$1', ['filter' => 'izin:realisasi.lihat']);
+        $routes->get('realisasi-keuangan/riwayat/(:num)', 'RealisasiKeuanganController::riwayat/$1', ['filter' => 'izin:realisasi.lihat']);
+        $routes->post('realisasi-keuangan/simpan', 'RealisasiKeuanganController::simpan', ['filter' => 'izin:realisasi.catat']);
+        $routes->post('realisasi-keuangan/(:num)/ubah', 'RealisasiKeuanganController::ubah/$1', ['filter' => 'izin:realisasi.ubah']);
+        $routes->post('realisasi-keuangan/(:num)/hapus', 'RealisasiKeuanganController::hapus/$1', ['filter' => 'izin:realisasi.batal']);
     });
 
     // Setiap area memerlukan sesi workspace yang sesuai dan validasi keanggotaan.
