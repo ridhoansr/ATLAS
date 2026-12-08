@@ -482,7 +482,7 @@ class DpaImporController extends BaseController
             return $this->json(['berhasil' => false, 'pesan' => 'Anda tidak memiliki izin memeriksa DPA.'], 403);
         }
         try {
-            $data = (new \\App\\Services\\DpaImporService())->detailPemeriksaan($id, $this->workspaceId());
+            $data = (new \App\Services\DpaImporService())->detailPemeriksaan($id, $this->workspaceId());
             return $this->json(['berhasil' => true, 'data' => $data]);
         } catch (RuntimeException $e) {
             return $this->json(['berhasil' => false, 'pesan' => $e->getMessage()], 422);
@@ -498,7 +498,7 @@ class DpaImporController extends BaseController
         }
         $catatan = trim((string) $this->request->getPost('catatan'));
         try {
-            $data = (new \\App\\Services\\DpaImporService())->putuskanPemeriksaan(
+            $data = (new \App\Services\DpaImporService())->putuskanPemeriksaan(
                 $id, $this->workspaceId(), (int) session()->get('pengguna_id'), $keputusan, $catatan
             );
             return $this->json([
