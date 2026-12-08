@@ -61,6 +61,7 @@ $routes->group('', ['filter' => 'autentikasi'], static function (RouteCollection
         $routes->post('agenda/simpan', 'AgendaController::simpan', ['filter' => 'izin:agenda.tambah']);
         $routes->post('agenda/(:num)/ubah', 'AgendaController::ubahSeluruh/$1', ['filter' => 'izin:agenda.ubah']);
         $routes->post('agenda/(:num)/hapus', 'AgendaController::hapus/$1', ['filter' => 'izin:agenda.hapus']);
+        $routes->post('agenda/(:num)/selesai', 'AgendaController::tandaiSelesai/$1', ['filter' => 'izin:agenda.ubah']);
         $routes->post('agenda/(:num)/kejadian', 'AgendaController::ubahKejadian/$1', ['filter' => 'izin:agenda.ubah']);
         $routes->post('agenda/(:num)/berikutnya', 'AgendaController::ubahBerikutnya/$1', ['filter' => 'izin:agenda.ubah']);
         $routes->post('agenda/(:num)/status', 'AgendaController::ubahStatus/$1', ['filter' => 'izin:agenda.ubah']);
