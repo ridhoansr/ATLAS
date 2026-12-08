@@ -188,7 +188,7 @@ class RealisasiKeuanganService
     private function rekeningMilikWorkspace(int $id, int $workspaceId): array
     {
         $row = $this->db->table('dpa_rekening r')
-            ->select('r.*')->join('dpa_subkegiatan s', 's.id=r.dpa_subkegiatan_id')
+            ->select('r.*, k.dpa_versi_id, v.dpa_id')->join('dpa_subkegiatan s', 's.id=r.dpa_subkegiatan_id')
             ->join('dpa_kegiatan k', 'k.id=s.dpa_kegiatan_id')
             ->join('dpa_versi v', 'v.id=k.dpa_versi_id')
             ->join('dpa d', 'd.id=v.dpa_id')
