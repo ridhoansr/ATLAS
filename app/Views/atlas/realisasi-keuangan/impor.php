@@ -23,6 +23,7 @@
         Sistem mengekstrak kandidat rekening dari PDF yang memiliki teks. Hasil ekstraksi dapat diperiksa dan dikoreksi sebelum disiapkan sebagai DRAFT. OCR untuk PDF hasil pindai masih dalam pengembangan. Dokumen tidak menjadi pagu aktif sebelum pemeriksaan dan persetujuan versi.
     </div>
 
+    <?php if (!empty($bolehImpor)): ?>
     <div class="card atlas-card mb-4">
         <div class="card-header bg-transparent"><strong>Unggah dokumen</strong></div>
         <div class="card-body">
@@ -56,6 +57,8 @@
             </form>
         </div>
     </div>
+
+    <?php endif; ?>
 
     <div class="card atlas-card">
         <div class="card-header bg-transparent d-flex justify-content-between align-items-center">
