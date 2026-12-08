@@ -70,10 +70,80 @@
         try {
             const hasil = await request(root.dataset.urlPratinjau + '/' + tombol.dataset.pratinjau + '/pratinjau');
             const d = hasil.data;
-            const baris = d.rekening.map(r => '<tr><td>'+aman(r.kode)+'</td><td>'+aman(r.uraian)+'</td><td class="text-end">'+aman(r.pagu_versi_sebelumnya || r.pagu_sebelum || r.pagu || '-')+'</td><td class="text-end">'+aman(r.pagu_sesudah || r.pagu || '-')+'</td><td class="text-end">'+aman(r.selisih || '-')+'</td><td>'+aman(r.status_perbandingan || 'PERLU DIPERIKSA')+'</td></tr>').join('');
-            const html = '<div class="text-start small mb-2"><div><b>Nomor:</b> '+aman(d.nomor_dokumen || '-')+'</div><div><b>Tahun:</b> '+aman(d.tahun_anggaran || '-')+'</div><div><b>Kegiatan:</b> '+aman(d.kegiatan || '-')+'</div><div><b>Subkegiatan:</b> '+aman(d.subkegiatan || '-')+'</div></div><div class="table-responsive" style="max-height:55vh;overflow:auto"><table class="table table-sm table-bordered text-start"><thead><tr><th>Kode rekening</th><th>Uraian</th><th class="text-end">Sebelum / Pagu</th><th class="text-end">Sesudah</th><th class="text-end">Selisih</th><th>Status pencocokan</th></tr></thead><tbody>'+baris+'</tbody></table></div><p class="text-warning small mt-2 mb-0">Seluruh baris masih kandidat pembacaan. Periksa hierarki dan nominal sebelum penyimpanan.</p>';
-            if (window.Swal) await Swal.fire({title:'Pratinjau hasil ekstraksi',html:html,width:'96vw',showConfirmButton:true,confirmButtonText:'Tutup'});
-            else notifikasi('Pratinjau berhasil dimuat.', 'success');
+            const kegiatan = d.kegiatan || {};
+            const subkegiatan = d.subkegiatan || [];
+            const baris = d.rekening.map((r, i) => {
+                const sebelum = r.pagu_sebelum || '';
+                const sesudah = r.pagu_sesudah || r.pagu || '';
+                const selisih = r.selisih || '';
+                return '<tr>' +
+                    '<td><input class="form-control form-control-sm" data-index="'+i+'" data-field="kode" value="'+aman(r.kode)+'" style="min-width:150px"></td>' +
+                    '<td><input class="form-control form-control-sm" data-index="'+i+'" data-field="uraian" value="'+aman(r.uraian)+'" style="min-width:260px"></td>' +
+                    '<td><input class="form-control form-control-sm text-end" data-index="'+i+'" data-field="pagu_sebelum" value="'+aman(sebelum)+'" style="min-width:120px"></td>' +
+                    '<td><input class="form-control form-control-sm text-end" data-index="'+i+'" data-field="pagu_sesudah" value="'+aman(sesudah)+'" style="min-width:120px"></td>' +
+                    '<td><input class="form-control form-control-sm text-end" data-index="'+i+'" data-field="selisih" value="'+aman(selisih)+'" style="min-width:110px"></td>' +
+                    '<td>'+aman(r.status_perbandingan || 'PERLU DIPERIKSA')+'</td></tr>';
+            }).join('');
+            const subHtml = subkegiatan.map((s, i) =>
+                '<div class="row g-2 mb-2"><div class="col-md-3"><label class="form-label small">Kode subkegiatan</label><input class="form-control form-control-sm" data-sub-index="'+i+'" data-sub-field="kode" value="'+aman(s.kode)+'"></div>' +
+                '<div class="col-md-9"><label class="form-label small">Uraian subkegiatan</label><input class="form-control form-control-sm" data-sub-index="'+i+'" data-sub-field="uraian" value="'+aman(s.uraian)+'"></div></div>'
+            ).join('');
+            const html = '<div class="text-start small mb-3"><div><b>Nomor dokumen:</b> '+aman(d.nomor_dokumen || '-')+'</div><div><b>Tahun:</b> '+aman(d.tahun_anggaran || '-')+'</div></div>' +
+                '<div class="border rounded p-2 mb-3 text-start"><strong>Metadata kegiatan</strong><div class="row g-2 mt-1">' +
+                '<div class="col-md-3"><label class="form-label small">Kode kegiatan</label><input id="koreksiKodeKegiatan" class="form-control form-control-sm" value="'+aman(kegiatan.kode || '')+'"></div>' +
+                '<div class="col-md-7"><label class="form-label small">Uraian kegiatan</label><input id="koreksiUraianKegiatan" class="form-control form-control-sm" value="'+aman(kegiatan.uraian || '')+'"></div>' +
+                '<div class="col-md-2"><label class="form-label small">Pagu kegiatan</label><input id="koreksiPaguKegiatan" class="form-control form-control-sm" value="'+aman(kegiatan.pagu || '')+'"></div></div>' +
+                '<div class="mt-3"><strong>Subkegiatan</strong>'+subHtml+'</div></div>' +
+                '<div class="table-responsive text-start" style="max-height:55vh;overflow:auto"><table class="table table-sm table-bordered align-middle"><thead><tr><th>Kode rekening</th><th>Uraian rekening</th><th>Pagu sebelum</th><th>Pagu sesudah / pagu</th><th>Selisih</th><th>Status awal</th></tr></thead><tbody>'+baris+'</tbody></table></div>' +
+                '<p class="text-warning small mt-2 mb-0">Koreksi disimpan sebagai data staging hasil ekstraksi. Belum membuat versi DPA dan belum mengubah pagu aktif. Pastikan nominal menggunakan format Indonesia, misalnya 1.234.567,00.</p>';
+            if (window.Swal) {
+                const hasilKoreksi = await Swal.fire({
+                    title: 'Periksa dan koreksi hasil ekstraksi',
+                    html: html,
+                    width: '98vw',
+                    showCancelButton: true,
+                    confirmButtonText: 'Simpan koreksi',
+                    cancelButtonText: 'Tutup',
+                    focusConfirm: false,
+                    preConfirm: () => {
+                        const kandidat = d.rekening.map((r, i) => {
+                            const nilai = field => document.querySelector('[data-index="'+i+'"][data-field="'+field+'"]')?.value?.trim() || '';
+                            const sesudah = nilai('pagu_sesudah');
+                            return {...r,
+                                kode: nilai('kode'),
+                                uraian: nilai('uraian'),
+                                pagu_sebelum: nilai('pagu_sebelum') || null,
+                                pagu_sesudah: sesudah || null,
+                                pagu: sesudah || null,
+                                selisih: nilai('selisih') || null
+                            };
+                        });
+                        const sub = subkegiatan.map((s, i) => ({
+                            ...s,
+                            kode: document.querySelector('[data-sub-index="'+i+'"][data-sub-field="kode"]')?.value?.trim() || '',
+                            uraian: document.querySelector('[data-sub-index="'+i+'"][data-sub-field="uraian"]')?.value?.trim() || ''
+                        }));
+                        return {
+                            kandidat_rekening: kandidat,
+                            kegiatan: {
+                                ...kegiatan,
+                                kode: document.getElementById('koreksiKodeKegiatan')?.value?.trim() || '',
+                                uraian: document.getElementById('koreksiUraianKegiatan')?.value?.trim() || '',
+                                pagu: document.getElementById('koreksiPaguKegiatan')?.value?.trim() || null
+                            },
+                            subkegiatan: sub
+                        };
+                    }
+                });
+                if (hasilKoreksi.isConfirmed) {
+                    const form = new FormData();
+                    form.append('hasil_koreksi', JSON.stringify(hasilKoreksi.value));
+                    await request(root.dataset.urlKoreksi + '/' + tombol.dataset.pratinjau + '/koreksi', {method:'POST', body:form});
+                    notifikasi('Koreksi hasil ekstraksi berhasil disimpan.','success');
+                }
+            } else {
+                notifikasi('Fitur koreksi memerlukan komponen dialog ATLAS.','warning');
+            }
         } catch (error) {
             notifikasi(error.message, 'error');
         } finally {
