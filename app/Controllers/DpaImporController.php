@@ -475,6 +475,46 @@ class DpaImporController extends BaseController
         return $this->json(['berhasil' => true, 'pesan' => 'Koreksi hasil ekstraksi berhasil disimpan sebagai data staging.']);
     }
 
+    public function detailPemeriksaan(int $id): ResponseInterface
+    {
+        if (!$this->boleh('periksa') && !$this->boleh('setujui')) {
+            return $this->json(['berhasil' => false, 'pesan' => 'Anda tidak memiliki izin memeriksa DPA.'], 403);
+        }
+        try {
+            $data = (new \\App\\Services\\DpaImporService())->detailPemeriksaan($id, $this->workspaceId());
+            return $this->json(['berhasil' => true, 'data' => $data]);
+        } catch (RuntimeException $e) {
+            return $this->json(['berhasil' => false, 'pesan' => $e->getMessage()], 422);
+        }
+    }
+
+    public function putusanPemeriksaan(int $id): ResponseInterface
+    {
+        $keputusan = strtoupper(trim((string) $this->request->getPost('keputusan')));
+        $izin = $keputusan === 'DISETUJUI' ? 'setujui' : 'periksa';
+        if (!in_array($keputusan, ['DISETUJUI', 'DITOLAK'], true) || !$this->boleh($izin)) {
+            return $this->json(['berhasil' => false, 'pesan' => 'Keputusan tidak valid atau Anda tidak memiliki izin.'], 403);
+        }
+        $catatan = trim((string) $this->request->getPost('catatan'));
+        try {
+            $data = (new \\App\\Services\\DpaImporService())->putuskanPemeriksaan(
+                $id, $this->workspaceId(), (int) session()->get('pengguna_id'), $keputusan, $catatan
+            );
+            return $this->json([
+                'berhasil' => true,
+                'pesan' => $keputusan === 'DISETUJUI'
+                    ? 'DPA berhasil disetujui dan menjadi versi yang dapat digunakan.'
+                    : 'DPA ditolak. Versi tetap tersimpan sebagai arsip dan tidak diaktifkan.',
+                'data' => $data,
+            ]);
+        } catch (RuntimeException $e) {
+            return $this->json(['berhasil' => false, 'pesan' => $e->getMessage()], 422);
+        } catch (Throwable $e) {
+            log_message('error', 'Keputusan pemeriksaan DPA gagal: {pesan}', ['pesan' => $e->getMessage()]);
+            return $this->json(['berhasil' => false, 'pesan' => 'Keputusan pemeriksaan gagal disimpan.'], 500);
+        }
+    }
+
     /** Validasi ulang hasil koreksi dan bentuk satu versi DPA berstatus DRAFT. */
     public function simpanDraft(int $id): ResponseInterface
     {
