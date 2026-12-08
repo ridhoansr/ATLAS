@@ -7,49 +7,76 @@ use Throwable;
 
 class AgendaPublikController extends BaseController
 {
-    /**
-     * Halaman baca-saja untuk agenda OFFICE yang dapat dilihat publik.
-     * Hanya memilih atribut yang telah disetujui untuk dipublikasikan.
-     */
     public function index()
     {
-        $workspace = db_connect()->table('workspace')
-            ->where('kode_workspace', 'OFFICE')
-            ->where('status_aktif', 1)
-            ->get()->getRowArray();
+        $tahunSekarang = (int) date('Y');
+        $tahun = trim((string) $this->request->getGet('tahun'));
+        $tanggalDari = trim((string) $this->request->getGet('tanggal_dari'));
+        $tanggalSampai = trim((string) $this->request->getGet('tanggal_sampai'));
+        $kesalahanFilter = null;
+
+        if ($tahun === '') {
+            $tahun = (string) $tahunSekarang;
+        }
+
+        if (($tanggalDari !== '' && $tanggalSampai === '') || ($tanggalDari === '' && $tanggalSampai !== '')) {
+            $kesalahanFilter = 'Tanggal awal dan tanggal akhir harus diisi bersama-sama.';
+        } elseif ($tanggalDari !== '' && $tanggalSampai !== '') {
+            $validDari = $this->tanggalValid($tanggalDari);
+            $validSampai = $this->tanggalValid($tanggalSampai);
+            if (!$validDari || !$validSampai || $tanggalSampai < $tanggalDari) {
+                $kesalahanFilter = 'Rentang tanggal tidak valid. Periksa tanggal awal dan tanggal akhir.';
+            } elseif ($tahun !== '' && (
+                !ctype_digit($tahun) ||
+                (int) substr($tanggalDari, 0, 4) !== (int) $tahun ||
+                (int) substr($tanggalSampai, 0, 4) !== (int) $tahun
+            )) {
+                $kesalahanFilter = 'Filter tidak konsisten. Tahun pada rentang tanggal harus sama dengan tahun yang dipilih.';
+            }
+        } elseif ($tahun !== '' && (!ctype_digit($tahun) || (int) $tahun < 1900 || (int) $tahun > 2200)) {
+            $kesalahanFilter = 'Tahun yang dipilih tidak valid.';
+        }
+
+        $tanggalAwal = $tanggalDari !== '' && $tanggalSampai !== ''
+            ? $tanggalDari : $tahun . '-01-01';
+        $tanggalAkhir = $tanggalDari !== '' && $tanggalSampai !== ''
+            ? $tanggalSampai : $tahun . '-12-31';
 
         $agendaPublik = [];
-        if ($workspace) {
-            try {
-                $tanggalAwal = date('Y-m-d');
-                $tanggalAkhir = date('Y-m-d', strtotime('+6 months'));
+        if ($kesalahanFilter === null) {
+            $workspace = db_connect()->table('workspace')
+                ->where('kode_workspace', 'OFFICE')
+                ->where('status_aktif', 1)
+                ->get()->getRowArray();
 
-                $kejadian = (new LayananAgenda())->kejadianKalender(
-                    (int) $workspace['id'],
-                    $tanggalAwal,
-                    $tanggalAkhir
-                );
+            if ($workspace) {
+                try {
+                    $kejadian = (new LayananAgenda())->kejadianKalender(
+                        (int) $workspace['id'],
+                        $tanggalAwal,
+                        $tanggalAkhir
+                    );
 
-                foreach ($kejadian as $item) {
-                    // Agenda yang dibatalkan tidak ditampilkan pada halaman publik.
-                    if (($item['status_agenda'] ?? 'TERJADWAL') === 'DIBATALKAN') {
-                        continue;
+                    foreach ($kejadian as $item) {
+                        if (($item['status_agenda'] ?? 'TERJADWAL') === 'DIBATALKAN') {
+                            continue;
+                        }
+
+                        $agendaPublik[] = [
+                            'judul_agenda' => $item['judul_agenda'] ?? '',
+                            'nama_jenis' => $item['nama_jenis'] ?? 'Agenda',
+                            'deskripsi' => $item['deskripsi'] ?? '',
+                            'tanggal_mulai' => $item['tanggal_mulai'] ?? '',
+                            'tanggal_selesai' => $item['tanggal_selesai'] ?? '',
+                            'waktu_mulai' => $item['waktu_mulai'] ?? null,
+                            'waktu_selesai' => $item['waktu_selesai'] ?? null,
+                            'sepanjang_hari' => (int) ($item['sepanjang_hari'] ?? 0),
+                            'lokasi' => $item['lokasi'] ?? '',
+                        ];
                     }
-
-                    $agendaPublik[] = [
-                        'judul_agenda' => $item['judul_agenda'] ?? '',
-                        'nama_jenis' => $item['nama_jenis'] ?? 'Agenda',
-                        'deskripsi' => $item['deskripsi'] ?? '',
-                        'tanggal_mulai' => $item['tanggal_mulai'] ?? '',
-                        'tanggal_selesai' => $item['tanggal_selesai'] ?? '',
-                        'waktu_mulai' => $item['waktu_mulai'] ?? null,
-                        'waktu_selesai' => $item['waktu_selesai'] ?? null,
-                        'sepanjang_hari' => (int) ($item['sepanjang_hari'] ?? 0),
-                        'lokasi' => $item['lokasi'] ?? '',
-                    ];
+                } catch (Throwable $e) {
+                    log_message('error', 'Memuat agenda publik gagal: {pesan}', ['pesan' => $e->getMessage()]);
                 }
-            } catch (Throwable $e) {
-                log_message('error', 'Memuat agenda publik gagal: {pesan}', ['pesan' => $e->getMessage()]);
             }
         }
 
@@ -61,6 +88,16 @@ class AgendaPublikController extends BaseController
         return view('atlas/agenda/publik', [
             'judul' => 'Agenda Publik',
             'daftarAgenda' => $agendaPublik,
+            'filterTahun' => $tahun,
+            'tanggalDari' => $tanggalDari,
+            'tanggalSampai' => $tanggalSampai,
+            'kesalahanFilter' => $kesalahanFilter,
         ]);
+    }
+
+    private function tanggalValid(string $tanggal): bool
+    {
+        $objek = \DateTimeImmutable::createFromFormat('!Y-m-d', $tanggal);
+        return $objek !== false && $objek->format('Y-m-d') === $tanggal;
     }
 }
