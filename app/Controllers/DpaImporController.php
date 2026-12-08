@@ -559,7 +559,7 @@ class DpaImporController extends BaseController
             return $this->json(['berhasil' => false, 'pesan' => 'Anda tidak memiliki izin memulihkan hierarki DPA.'], 403);
         }
         try {
-            $hasil = (new \\App\\Services\\DpaImporService())->pulihkanHierarkiDisetujui(
+            $hasil = (new \App\Services\DpaImporService())->pulihkanHierarkiDisetujui(
                 $id, $this->workspaceId(), (int) session()->get('pengguna_id')
             );
             return $this->json([
