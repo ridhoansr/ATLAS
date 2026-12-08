@@ -29,7 +29,7 @@
             tbody.innerHTML = hasil.data.length ? hasil.data.map(item => {
                 const status = item.status_impor || 'DIUNGGAH';
                 const warna = status === 'DIUNGGAH' ? 'text-bg-info' : (status === 'EKSTRAKSI_GAGAL' || status === 'DITOLAK' ? 'text-bg-danger' : (status === 'HASIL_EKSTRAKSI' ? 'text-bg-success' : (status === 'MENUNGGU_PEMERIKSAAN' ? 'text-bg-warning' : (status === 'DISETUJUI' ? 'text-bg-primary' : 'text-bg-secondary'))));
-                const tombol = ['DIUNGGAH','EKSTRAKSI_GAGAL'].includes(status) ? '<button type="button" class="btn btn-sm btn-outline-primary" data-ekstrak="'+item.id+'"><i class="bi bi-file-earmark-text me-1"></i>Ekstrak</button>' : (status === 'HASIL_EKSTRAKSI' ? '<div class="d-flex flex-column gap-1"><button type="button" class="btn btn-sm btn-outline-success" data-pratinjau="'+item.id+'"><i class="bi bi-pencil-square me-1"></i>Periksa & Koreksi</button><button type="button" class="btn btn-sm btn-primary" data-simpan-draft="'+item.id+'"><i class="bi bi-check2-circle me-1"></i>Validasi & Simpan DRAFT</button></div>' : (status === 'MENUNGGU_PEMERIKSAAN' ? '<button type="button" class="btn btn-sm btn-outline-primary" data-pemeriksaan="'+item.id+'"><i class="bi bi-clipboard-check me-1"></i>Periksa DPA DRAFT</button>' : '<span class="text-secondary small">—</span>'));
+                const tombol = ['DIUNGGAH','EKSTRAKSI_GAGAL'].includes(status) ? '<button type="button" class="btn btn-sm btn-outline-primary" data-ekstrak="'+item.id+'"><i class="bi bi-file-earmark-text me-1"></i>Ekstrak</button>' : (status === 'HASIL_EKSTRAKSI' ? '<div class="d-flex flex-column gap-1"><button type="button" class="btn btn-sm btn-outline-success" data-pratinjau="'+item.id+'"><i class="bi bi-pencil-square me-1"></i>Periksa & Koreksi</button><button type="button" class="btn btn-sm btn-primary" data-simpan-draft="'+item.id+'"><i class="bi bi-check2-circle me-1"></i>Validasi & Simpan DRAFT</button></div>' : (status === 'MENUNGGU_PEMERIKSAAN' ? '<button type="button" class="btn btn-sm btn-outline-primary" data-pemeriksaan="'+item.id+'"><i class="bi bi-clipboard-check me-1"></i>Periksa DPA DRAFT</button>' : (status === 'DISETUJUI' && Number(item.jumlah_rekening) === 1 ? '<button type="button" class="btn btn-sm btn-outline-warning" data-pulihkan="'+item.id+'"><i class="bi bi-diagram-3 me-1"></i>Pulihkan hierarki</button>' : '<span class="text-secondary small">—</span>')));
                 return '<tr><td>'+aman(item.nama_file_asli)+'</td><td>'+aman(item.nomor_dpa)+'</td><td>'+aman(item.tahun_anggaran)+'</td><td>'+aman(item.metode_ekstraksi || '-')+'</td><td><span class="badge '+warna+'">'+aman(status)+'</span></td><td>'+aman(item.dibuat_pada)+'</td><td>'+tombol+'</td></tr>';
             }).join('') : '<tr><td colspan="7" class="text-center text-secondary py-4">Belum ada dokumen yang diunggah.</td></tr>';
         } catch (error) {
@@ -179,6 +179,37 @@
             notifikasi(error.message, 'error');
             tombol.disabled = false;
             tombol.innerHTML = '<i class="bi bi-check2-circle me-1"></i>Validasi & Simpan DRAFT';
+        }
+    });
+
+    el('isiDaftar').addEventListener('click', async function(event) {
+        const tombol = event.target.closest('[data-pulihkan]');
+        if (!tombol) return;
+        const id = tombol.dataset.pulihkan;
+        const konfirmasi = await Swal.fire({
+            title: 'Pulihkan hierarki rekening?',
+            html: 'ATLAS akan menambahkan rekening anak berdasarkan 26 kandidat tersimpan ke <b>versi DPA yang sama</b>. Rekening induk dan transaksi yang ada tidak dihapus atau dipindahkan.',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonText: 'Ya, pulihkan',
+            cancelButtonText: 'Batal',
+            confirmButtonColor: '#b7791f'
+        });
+        if (!konfirmasi.isConfirmed) return;
+        tombol.disabled = true;
+        tombol.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Memulihkan...';
+        try {
+            const hasil = await request(root.dataset.urlPulihkan + '/' + id + '/pulihkan-hierarki', {method:'POST', body:new FormData()});
+            await Swal.fire({
+                title: 'Hierarki berhasil dipulihkan',
+                html: '<p>Jumlah rekening: <b>'+aman(hasil.data.jumlah_rekening)+'</b></p><p>Rekening ditambahkan: <b>'+aman(hasil.data.jumlah_ditambahkan)+'</b></p><p>Total pagu: <b>Rp '+aman(Number(hasil.data.total_pagu).toLocaleString('id-ID'))+'</b></p><p class="text-success mb-0">Status persetujuan versi tetap DISETUJUI.</p>',
+                icon: 'success'
+            });
+            await muatDaftar();
+        } catch (error) {
+            notifikasi(error.message, 'error');
+            tombol.disabled = false;
+            tombol.innerHTML = '<i class="bi bi-diagram-3 me-1"></i>Pulihkan hierarki';
         }
     });
 
