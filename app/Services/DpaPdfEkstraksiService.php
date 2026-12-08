@@ -82,8 +82,9 @@ class DpaPdfEkstraksiService
             } elseif (count($angka) >= 3) {
                 $item['pagu_sebelum'] = $angka[count($angka) - 3];
                 $item['pagu_sesudah'] = $angka[count($angka) - 2];
-                $delta = $nilai[count($nilai) - 1];
-                $item['selisih'] = (!empty($delta[1]) || !empty($delta[3]) ? '-' : '') . $angka[count($angka) - 1];
+                $teksDelta = $nilai[0][0][count($angka) - 1] ?? '';
+                $negatif = preg_match('/\\(\\s*Rp/u', $sisa) === 1;
+                $item['selisih'] = ($negatif ? '-' : '') . $angka[count($angka) - 1];
                 $item['pagu'] = $item['pagu_sesudah'];
             } else {
                 // Jangan menebak kolom DPPA jika format baris tidak lengkap.
