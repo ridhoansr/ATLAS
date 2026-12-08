@@ -27,28 +27,44 @@ class RealisasiKeuanganService
         if (!$versi) return ['dpa' => $dpa, 'versi' => null, 'rekening' => []];
 
         $rows = $this->db->table('dpa_rekening r')
-            ->select('r.id,r.rekening_induk_id,r.kode_rekening,r.uraian_rekening,r.jumlah_anggaran,r.tingkat,r.urutan,s.id AS subkegiatan_id,s.kode_subkegiatan,s.uraian_subkegiatan')
+            ->select('r.id,r.rekening_induk_id,r.rekening_identitas_id,r.kode_rekening,r.uraian_rekening,r.jumlah_anggaran,r.tingkat,r.urutan,s.id AS subkegiatan_id,s.kode_subkegiatan,s.uraian_subkegiatan')
             ->join('dpa_subkegiatan s', 's.id=r.dpa_subkegiatan_id')
             ->join('dpa_kegiatan k', 'k.id=s.dpa_kegiatan_id')
             ->where('k.dpa_versi_id', $versi['id'])
             ->orderBy('s.urutan')->orderBy('r.urutan')->orderBy('r.id')
             ->get()->getResultArray();
 
-        $totals = $this->db->table('realisasi_keuangan')
-            ->select('dpa_rekening_id, SUM(nominal) AS total')
-            ->where('status_transaksi', 'AKTIF')
-            ->groupBy('dpa_rekening_id')->get()->getResultArray();
+        // Realisasi lintas versi hanya digabung jika snapshot memakai identitas
+        // rekening permanen yang sama. Pemetaan perubahan/pecah/gabung tidak
+        // memindahkan transaksi dan tidak mengalokasikan nominal otomatis.
+        $totals = $this->db->table('realisasi_keuangan t')
+            ->select('COALESCE(r.rekening_identitas_id, -r.id) AS kunci_rekening, SUM(t.nominal) AS total')
+            ->join('dpa_rekening r', 'r.id = t.dpa_rekening_id')
+            ->join('dpa_subkegiatan s', 's.id = r.dpa_subkegiatan_id')
+            ->join('dpa_kegiatan k', 'k.id = s.dpa_kegiatan_id')
+            ->join('dpa_versi v', 'v.id = k.dpa_versi_id')
+            ->where('v.dpa_id', $dpaId)
+            ->where('t.status_transaksi', 'AKTIF')
+            ->groupBy('kunci_rekening')->get()->getResultArray();
         $map = [];
-        foreach ($totals as $total) $map[(int) $total['dpa_rekening_id']] = (float) $total['total'];
+        foreach ($totals as $total) $map[(int) $total['kunci_rekening']] = (float) $total['total'];
 
         $anak = [];
         foreach ($rows as $row) {
             if ($row['rekening_induk_id']) $anak[(int) $row['rekening_induk_id']][] = (int) $row['id'];
         }
         $nilai = [];
-        $hitung = function (int $id) use (&$hitung, &$nilai, &$map, &$anak): float {
+        $hitung = function (int $id) use (&$hitung, &$nilai, &$map, &$anak, &$rows): float {
             if (isset($nilai[$id])) return $nilai[$id];
-            if (empty($anak[$id])) return $nilai[$id] = ($map[$id] ?? 0.0);
+            if (empty($anak[$id])) {
+                $rekening = null;
+                foreach ($rows as $baris) {
+                    if ((int) $baris['id'] === $id) { $rekening = $baris; break; }
+                }
+                $kunci = !empty($rekening['rekening_identitas_id'])
+                    ? (int) $rekening['rekening_identitas_id'] : -$id;
+                return $nilai[$id] = ($map[$kunci] ?? 0.0);
+            }
             $jumlah = 0.0;
             foreach ($anak[$id] as $child) $jumlah += $hitung($child);
             return $nilai[$id] = $jumlah;
@@ -133,16 +149,30 @@ class RealisasiKeuanganService
 
     public function riwayat(int $rekeningId, int $workspaceId): array
     {
-        $this->rekeningMilikWorkspace($rekeningId, $workspaceId);
-        return $this->db->table('realisasi_keuangan')
-            ->where('dpa_rekening_id', $rekeningId)->orderBy('tanggal_transaksi')->orderBy('id')
+        $rekening = $this->rekeningMilikWorkspace($rekeningId, $workspaceId);
+        $query = $this->db->table('realisasi_keuangan t')
+            ->select('t.*, r.kode_rekening AS kode_rekening_asal, r.uraian_rekening AS uraian_rekening_asal')
+            ->join('dpa_rekening r', 'r.id = t.dpa_rekening_id')
+            ->join('dpa_subkegiatan s', 's.id = r.dpa_subkegiatan_id')
+            ->join('dpa_kegiatan k', 'k.id = s.dpa_kegiatan_id')
+            ->join('dpa_versi v', 'v.id = k.dpa_versi_id')
+            ->join('dpa d', 'd.id = v.dpa_id')
+            ->where('d.workspace_id', $workspaceId)
+            ->where('v.dpa_id', $rekening['dpa_id']);
+        if (!empty($rekening['rekening_identitas_id'])) {
+            $query->where('r.rekening_identitas_id', $rekening['rekening_identitas_id']);
+        } else {
+            $query->where('r.id', $rekeningId);
+        }
+
+        return $query->orderBy('t.tanggal_transaksi')->orderBy('t.id')
             ->get()->getResultArray();
     }
 
     private function rekeningAkhir(int $id, int $workspaceId): array
     {
         $row = $this->db->table('dpa_rekening r')
-            ->select('r.*')->join('dpa_subkegiatan s', 's.id=r.dpa_subkegiatan_id')
+            ->select('r.*, k.dpa_versi_id, v.dpa_id')->join('dpa_subkegiatan s', 's.id=r.dpa_subkegiatan_id')
             ->join('dpa_kegiatan k', 'k.id=s.dpa_kegiatan_id')
             ->join('dpa_versi v', 'v.id=k.dpa_versi_id')
             ->join('dpa d', 'd.id=v.dpa_id')
