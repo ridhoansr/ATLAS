@@ -2,7 +2,7 @@
 
 <?= $this->section('konten') ?>
 
-<link rel="stylesheet" href="<?= base_url('assets/css/agenda.css') ?>?v=20261208-2">
+<link rel="stylesheet" href="<?= base_url('assets/css/agenda.css') ?>?v=20261208-3">
 
 <div class="agenda-toolbar card atlas-card mb-3">
     <div class="card-body d-flex flex-wrap align-items-center gap-2">
