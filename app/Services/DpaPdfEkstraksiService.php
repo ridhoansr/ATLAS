@@ -46,18 +46,51 @@ class DpaPdfEkstraksiService
         $baris = preg_split('/\n/u', $teks);
         $jenis = strtoupper($jenis);
         $akun = [];
+        $subkegiatan = [];
+        $subAktif = null;
+        $kegiatan = ['kode' => null, 'uraian' => null, 'pagu' => null];
 
-        foreach ($baris as $nomorBaris => $barisTeks) {
-            $barisTeks = trim((string) $barisTeks);
+        foreach ($baris as $nomorBaris => $barisAsli) {
+            $barisTeks = trim((string) $barisAsli);
             if ($barisTeks === '') continue;
 
-            // Baris rekening dimulai kode akun; rincian belanja tidak memakai pola ini.
+            if (preg_match('/^Kegiatan\s*:\s*([0-9.]+)\s*-\s*(.*)$/iu', $barisTeks, $m)) {
+                $kegiatan['kode'] = trim($m[1]);
+                $kegiatan['uraian'] = trim($m[2]);
+                if (isset($baris[$nomorBaris + 1])) {
+                    $lanjutan = trim((string) $baris[$nomorBaris + 1]);
+                    if ($lanjutan !== '' && !preg_match('/^(Organisasi|Unit|Alokasi Tahun|Masukan|Keluaran|Hasil|Sub Kegiatan)\s*[: ]/iu', $lanjutan)) {
+                        $kegiatan['uraian'] = trim($kegiatan['uraian'] . ' ' . $lanjutan);
+                    }
+                }
+                continue;
+            }
+
+            if (preg_match('/^Sub Kegiatan\s*:\s*([0-9.]+)\s*-\s*(.*)$/iu', $barisTeks, $m)) {
+                $subAktif = ['kode' => trim($m[1]), 'uraian' => trim($m[2]), 'pagu' => null];
+                if (isset($baris[$nomorBaris + 1])) {
+                    $lanjutan = trim((string) $baris[$nomorBaris + 1]);
+                    if ($lanjutan !== '' && !preg_match('/^(Sumber Pendanaan|Lokasi|Keluaran Sub Kegiatan|Waktu Pelaksanaan|Keterangan|Rincian Perhitungan)\s*[: ]/iu', $lanjutan)) {
+                        $subAktif['uraian'] = trim($subAktif['uraian'] . ' ' . $lanjutan);
+                    }
+                }
+                $subkegiatan[$subAktif['kode']] = $subAktif;
+                continue;
+            }
+
+            // Pagu kegiatan dibaca dari indikator Masukan/Dana Yang Dibutuhkan.
+            if ($kegiatan['pagu'] === null
+                && preg_match('/Masukan\s+Dana Yang Dibutuhkan.*?Rp\s*([\d.]+,\d{2})/iu', $barisTeks, $m)) {
+                $kegiatan['pagu'] = $m[1];
+            }
+
+            // Baris rekening dimulai kode akun; rincian belanja non-rekening diabaikan.
             if (!preg_match('/^\s*(\d+(?:\.\d+){0,8})\s+(.+)$/u', $barisTeks, $awal)) continue;
             $kode = $awal[1];
             $sisa = trim($awal[2]);
             preg_match_all('/(?:\(\s*)?Rp\s*([\d.]+,\d{2})(?:\s*\))?/u', $sisa, $nilai);
             $angka = $nilai[1] ?? [];
-            $posisi = strpos($sisa, 'Rp');
+            $posisi = stripos($sisa, 'Rp');
             if ($posisi === false || count($angka) === 0) continue;
 
             $uraian = trim(substr($sisa, 0, $posisi));
@@ -69,6 +102,8 @@ class DpaPdfEkstraksiService
                 'uraian' => $uraian,
                 'tingkat' => substr_count($kode, '.') + 1,
                 'baris_sumber' => $nomorBaris + 1,
+                'kode_subkegiatan' => $subAktif['kode'] ?? null,
+                'uraian_subkegiatan' => $subAktif['uraian'] ?? null,
                 'pagu' => null,
                 'pagu_sebelum' => null,
                 'pagu_sesudah' => null,
@@ -87,8 +122,12 @@ class DpaPdfEkstraksiService
                 $item['selisih'] = ($negatif ? '-' : '') . $angka[count($angka) - 1];
                 $item['pagu'] = $item['pagu_sesudah'];
             } else {
-                // Jangan menebak kolom DPPA jika format baris tidak lengkap.
                 $item['catatan_parser'] = 'Kolom sebelum/sesudah/selisih tidak terbaca lengkap.';
+            }
+
+            if ($subAktif !== null && !isset($subkegiatan[$subAktif['kode']]['pagu'])) {
+                // Pagu subkegiatan dihitung kembali dari rekening daun saat validasi struktur.
+                $subkegiatan[$subAktif['kode']]['pagu'] = null;
             }
             $akun[] = $item;
         }
@@ -97,10 +136,13 @@ class DpaPdfEkstraksiService
         if (preg_match('/Nomor\s+(?:DPA|DPPA)\s*:\s*([^\n]+)/iu', $teks, $m)) $nomor = trim($m[1]);
         $tahun = null;
         if (preg_match('/TAHUN\s+ANGGARAN\s+(\d{4})/iu', $teks, $m)) $tahun = (int) $m[1];
-        $kegiatan = null;
-        if (preg_match('/^\s*Kegiatan\s*:\s*([^\n]+)/imu', $teks, $m)) $kegiatan = trim($m[1]);
-        $subkegiatan = null;
-        if (preg_match('/^\s*Sub Kegiatan\s*:\s*([^\n]+)/imu', $teks, $m)) $subkegiatan = trim($m[1]);
+
+        $subkegiatanHasil = array_values($subkegiatan);
+        $subPertama = $subkegiatanHasil[0] ?? null;
+        $kegiatanTeks = trim(($kegiatan['kode'] ?? '') . ' - ' . ($kegiatan['uraian'] ?? ''), ' -');
+        $subkegiatanTeks = $subPertama
+            ? trim($subPertama['kode'] . ' - ' . $subPertama['uraian'], ' -')
+            : null;
 
         return [
             'metode' => 'PDFTOTEXT',
@@ -108,8 +150,10 @@ class DpaPdfEkstraksiService
             'jumlah_halaman' => substr_count($teks, "\f") + 1,
             'nomor_dokumen' => $nomor,
             'tahun_anggaran' => $tahun,
-            'kegiatan_terbaca' => $kegiatan,
-            'subkegiatan_terbaca' => $subkegiatan,
+            'kegiatan_terbaca' => $kegiatanTeks ?: null,
+            'kegiatan' => $kegiatan,
+            'subkegiatan' => $subkegiatanHasil,
+            'subkegiatan_terbaca' => $subkegiatanTeks,
             'jumlah_kandidat_rekening' => count($akun),
             'kandidat_rekening' => $akun,
             'catatan' => [
