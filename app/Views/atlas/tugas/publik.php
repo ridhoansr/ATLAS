@@ -44,7 +44,7 @@ body{background:#f3f6fa;color:#24364b}.public-hero{background:radial-gradient(ci
 <label for="tahun" class="form-label small fw-semibold">Pilih tahun</label>
 <select class="form-select" id="tahun" name="tahun" disabled>
 <?php for ($y = $tahunMaksimum; $y >= $tahunMinimum; $y--): ?>
-<option value="<?= $y ?>" <?= (int) $filterTahun === $y ? 'selected' : '' ?>><?= $y ?></option>
+<option value="<?= $y ?>" <?= (int) ($filterTahun ?: date('Y')) === $y ? 'selected' : '' ?>><?= $y ?></option>
 <?php endfor ?>
 </select>
 </div>
