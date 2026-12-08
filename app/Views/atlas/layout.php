@@ -137,6 +137,7 @@
                     <li class="nav-header">MODUL OFFICE</li>
                     <li class="nav-item"><a href="<?= site_url('office/agenda') ?>" class="nav-link"><i class="nav-icon bi bi-calendar3"></i><p>Agenda</p></a></li>
                     <li class="nav-item"><a href="<?= site_url('office/tugas') ?>" class="nav-link"><i class="nav-icon bi bi-list-check"></i><p>Tugas</p></a></li>
+                    <li class="nav-item"><a href="<?= site_url('office/realisasi-keuangan') ?>" class="nav-link"><i class="nav-icon bi bi-cash-stack"></i><p>Realisasi Keuangan</p></a></li>
                     <?php endif ?>
                     <li class="nav-header">PENGATURAN</li>
                     <li class="nav-item"><a href="<?= site_url('peran-hak-akses') ?>" class="nav-link"><i class="nav-icon bi bi-shield-lock"></i><p>Peran dan Hak Akses</p></a></li>
