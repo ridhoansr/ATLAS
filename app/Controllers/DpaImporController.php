@@ -170,4 +170,37 @@ class DpaImporController extends BaseController
             return $this->json(['berhasil' => false, 'pesan' => 'Dokumen gagal disimpan. Periksa log aplikasi.'], 500);
         }
     }
+    public function pratinjau(int $id): ResponseInterface
+    {
+        if (!$this->boleh('impor')) {
+            return $this->json(['berhasil' => false, 'pesan' => 'Anda tidak memiliki izin melihat pratinjau.'], 403);
+        }
+        $impor = db_connect()->table('dpa_impor i')
+            ->select('i.id, i.status_impor, i.hasil_ekstraksi, d.workspace_id')
+            ->join('dpa d', 'd.id = i.dpa_id')
+            ->where('i.id', $id)
+            ->where('d.workspace_id', $this->workspaceId())
+            ->get()->getRowArray();
+        if (!$impor) return $this->json(['berhasil' => false, 'pesan' => 'Dokumen impor tidak ditemukan.'], 404);
+        if ($impor['status_impor'] !== 'HASIL_EKSTRAKSI') {
+            return $this->json(['berhasil' => false, 'pesan' => 'Dokumen belum memiliki hasil ekstraksi.'], 409);
+        }
+        $hasil = json_decode((string) $impor['hasil_ekstraksi'], true);
+        if (!is_array($hasil) || !isset($hasil['kandidat_rekening']) || !is_array($hasil['kandidat_rekening'])) {
+            return $this->json(['berhasil' => false, 'pesan' => 'Data hasil ekstraksi tidak valid.'], 422);
+        }
+        return $this->json([
+            'berhasil' => true,
+            'data' => [
+                'nomor_dokumen' => $hasil['nomor_dokumen'] ?? null,
+                'tahun_anggaran' => $hasil['tahun_anggaran'] ?? null,
+                'jenis_versi' => $hasil['jenis_versi'] ?? null,
+                'kegiatan' => $hasil['kegiatan_terbaca'] ?? null,
+                'subkegiatan' => $hasil['subkegiatan_terbaca'] ?? null,
+                'rekening' => $hasil['kandidat_rekening'],
+                'catatan' => $hasil['catatan'] ?? [],
+            ],
+        ]);
+    }
+
 }
