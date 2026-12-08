@@ -226,14 +226,19 @@ class DpaImporController extends BaseController
                             $kandidat['status_perbandingan'] = 'BARU';
                             $hasil['perbandingan']['ringkasan']['baru']++;
                         } else {
-                            $nilaiLama = (float) $lamaRow['jumlah_anggaran'];
-                            $nilaiBaru = (float) str_replace(',', '.', str_replace('.', '', (string) $kandidat['pagu_sesudah']));
-                            if ($nilaiBaru === 0.0 && !empty($kandidat['pagu_sesudah'])) {
-                                $nilaiBaru = (float) $kandidat['pagu_sesudah'];
-                            }
+                            $nilaiLama = $this->rupiahKeSen($lamaRow['jumlah_anggaran']);
+                            $nilaiBaru = $kandidat['pagu_sesudah'] ?? null;
                             $kandidat['pagu_versi_sebelumnya'] = $lamaRow['jumlah_anggaran'];
-                            $kandidat['status_perbandingan'] = abs($nilaiLama - $nilaiBaru) < 0.005 ? 'TETAP' : 'BERUBAH';
-                            $hasil['perbandingan']['ringkasan'][strtolower($kandidat['status_perbandingan'])]++;
+
+                            if ($nilaiBaru === null || $nilaiBaru === '') {
+                                $kandidat['status_perbandingan'] = 'PERLU_DICEK';
+                                $hasil['perbandingan']['ringkasan']['perlu_diperiksa'] =
+                                    ($hasil['perbandingan']['ringkasan']['perlu_diperiksa'] ?? 0) + 1;
+                            } else {
+                                $nilaiBaruSen = $this->rupiahKeSen($nilaiBaru);
+                                $kandidat['status_perbandingan'] = $nilaiLama === $nilaiBaruSen ? 'TETAP' : 'BERUBAH';
+                                $hasil['perbandingan']['ringkasan'][strtolower($kandidat['status_perbandingan'])]++;
+                            }
                             unset($lama[$kode]);
                         }
                         $baru[] = $kode;
@@ -283,6 +288,34 @@ class DpaImporController extends BaseController
             log_message('error', 'Ekstraksi DPA gagal: {pesan}', ['pesan' => $e->getMessage()]);
             return $this->json(['berhasil' => false, 'pesan' => $e->getMessage()], 422);
         }
+    }
+
+    /**
+     * Mengubah nominal rupiah menjadi satuan sen tanpa operasi float.
+     * Mendukung format Indonesia (1.234.567,89) dan DECIMAL MySQL (1234567.89).
+     */
+    private function rupiahKeSen($nilai): int
+    {
+        $teks = trim((string) $nilai);
+        $teks = preg_replace('/[^0-9,.-]/', '', $teks);
+        if ($teks === '' || $teks === '-') {
+            throw new RuntimeException('Nominal rekening tidak valid untuk dibandingkan.');
+        }
+
+        $negatif = str_starts_with($teks, '-');
+        $teks = ltrim($teks, '-');
+
+        if (str_contains($teks, ',')) {
+            $teks = str_replace('.', '', $teks);
+            $teks = str_replace(',', '.', $teks);
+        }
+
+        $bagian = explode('.', $teks, 2);
+        $rupiah = preg_replace('/\\D/', '', $bagian[0]) ?: '0';
+        $sen = isset($bagian[1]) ? substr(str_pad(preg_replace('/\\D/', '', $bagian[1]), 2, '0'), 0, 2) : '00';
+        $hasil = ((int) $rupiah * 100) + (int) $sen;
+
+        return $negatif ? -$hasil : $hasil;
     }
 
     public function pratinjau(int $id): ResponseInterface
