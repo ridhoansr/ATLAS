@@ -1,7 +1,7 @@
 <?= $this->extend('atlas/layout') ?>
 
 <?= $this->section('konten') ?>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.css">
+
 <link rel="stylesheet" href="<?= base_url('assets/css/agenda.css') ?>?v=20261208-2">
 
 <div class="agenda-toolbar card atlas-card mb-3">
@@ -135,7 +135,8 @@
     </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.js"></script>
+<script src="<?= base_url('assets/fullcalendar/index.global.min.js') ?>?v=6.1.22"></script>
+<script src="<?= base_url('assets/fullcalendar/locales-all.global.min.js') ?>?v=6.1.22"></script>
 <script>
 window.ATLAS_AGENDA = {
     urlData: <?= json_encode(site_url('office/agenda/data')) ?>,
