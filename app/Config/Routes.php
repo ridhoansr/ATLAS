@@ -87,6 +87,15 @@ $routes->group('', ['filter' => 'autentikasi'], static function (RouteCollection
         $routes->post('tugas/item/(:num)/ubah', 'TugasController::ubahItem/$1', ['filter' => 'izin:tugas.ubah']);
         $routes->post('tugas/item/(:num)/hapus', 'TugasController::hapusItem/$1', ['filter' => 'izin:tugas.hapus']);
         $routes->post('tugas/item/urutkan', 'TugasController::urutkanItem', ['filter' => 'izin:tugas.ubah']);
+
+        // Modul Realisasi Keuangan OFFICE.
+        $routes->get('realisasi-keuangan', 'RealisasiKeuanganController::index');
+        $routes->get('realisasi-keuangan/dpa', 'RealisasiKeuanganController::daftarDpa');
+        $routes->get('realisasi-keuangan/data/(:num)', 'RealisasiKeuanganController::data/$1');
+        $routes->get('realisasi-keuangan/riwayat/(:num)', 'RealisasiKeuanganController::riwayat/$1');
+        $routes->post('realisasi-keuangan/simpan', 'RealisasiKeuanganController::simpan');
+        $routes->post('realisasi-keuangan/(:num)/ubah', 'RealisasiKeuanganController::ubah/$1');
+        $routes->post('realisasi-keuangan/(:num)/hapus', 'RealisasiKeuanganController::hapus/$1');
     });
 
     // Setiap area memerlukan sesi workspace yang sesuai dan validasi keanggotaan.
