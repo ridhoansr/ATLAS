@@ -94,7 +94,10 @@
 <div class="card atlas-card mb-3">
     <div class="card-header bg-white d-flex flex-wrap align-items-center justify-content-between gap-2">
         <div><h5 class="mb-0 fw-semibold">Kalender Agenda</h5><small class="text-secondary">Pilih Bulan, Minggu, Hari, atau Daftar untuk melihat jadwal</small></div>
-        <span class="badge text-bg-light"><?= count($daftarAgenda) ?> agenda</span>
+        <div class="d-flex align-items-center gap-2">
+            <button type="button" class="btn btn-sm btn-outline-primary" id="agenda-publik-pilih-rentang"><i class="bi bi-calendar-range me-1"></i>Pilih Rentang</button>
+            <span class="badge text-bg-light"><?= count($daftarAgenda) ?> agenda</span>
+        </div>
     </div>
     <div class="card-body">
         <div id="kalender-agenda-publik"></div>
@@ -166,6 +169,24 @@ document.addEventListener('DOMContentLoaded', function () {
         headerToolbar: {left:'prev,next today',center:'title',right:'dayGridMonth,timeGridWeek,timeGridDay,listMonth'},
         buttonText: {today:'Hari ini',month:'Bulan',week:'Minggu',day:'Hari',list:'Daftar'},
         events: events,
+        dateClick: function (info) {
+            if (!modeRentang) return;
+            if (!tanggalAwal) {
+                tanggalAwal = info.dateStr.slice(0, 10);
+                inputDari.value = tanggalAwal;
+                inputSampai.value = '';
+                return;
+            }
+            let akhir = info.dateStr.slice(0, 10);
+            let awal = tanggalAwal;
+            if (akhir < awal) [awal, akhir] = [akhir, awal];
+            inputDari.value = awal;
+            inputSampai.value = akhir;
+            tanggalAwal = null;
+            modeRentang = false;
+            tombolRentang.classList.remove('active');
+            Swal.fire({toast:true,position:'top-end',icon:'success',title:'Rentang tanggal dipilih. Silakan terapkan filter.',showConfirmButton:false,timer:2200});
+        },
         eventClick: function (info) {
             const a = info.event.extendedProps;
             const tanggal = a.tanggal_mulai + (a.tanggal_selesai !== a.tanggal_mulai ? ' – ' + a.tanggal_selesai : '');
@@ -184,6 +205,18 @@ document.addEventListener('DOMContentLoaded', function () {
             });
         }
     }).render();
+
+    tombolRentang?.addEventListener('click', function () {
+        modeRentang = !modeRentang;
+        tanggalAwal = null;
+        this.classList.toggle('active', modeRentang);
+        this.innerHTML = modeRentang
+            ? '<i class="bi bi-x-circle me-1"></i>Batal Pilih Rentang'
+            : '<i class="bi bi-calendar-range me-1"></i>Pilih Rentang';
+        if (modeRentang) {
+            Swal.fire({toast:true,position:'top-end',icon:'info',title:'Klik tanggal awal, lalu tanggal akhir pada kalender.',showConfirmButton:false,timer:2600});
+        }
+    });
 });
 </script>
 <?= $this->endSection() ?>
