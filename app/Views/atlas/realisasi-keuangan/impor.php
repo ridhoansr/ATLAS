@@ -4,6 +4,7 @@
      data-url-unggah="<?= site_url('office/realisasi-keuangan/impor/unggah') ?>"
      data-url-daftar="<?= site_url('office/realisasi-keuangan/impor/daftar') ?>"
      data-url-ekstrak="<?= site_url('office/realisasi-keuangan/impor') ?>"
+     data-url-pratinjau="<?= site_url('office/realisasi-keuangan/impor') ?>"
      data-url-kembali="<?= site_url('office/realisasi-keuangan') ?>">
     <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
         <div>
