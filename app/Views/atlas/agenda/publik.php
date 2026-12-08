@@ -16,6 +16,8 @@ body{background:#f3f6fa;color:#24364b}
 .filter-actions{display:flex;gap:10px;align-items:end}
 .filter-actions .btn{white-space:nowrap}
 #kalender-agenda-publik{min-height:420px}
+#kalender-agenda-publik .fc-daygrid-day-number{color:#202b38;text-decoration:none!important}
+#kalender-agenda-publik .fc-highlight{background:rgba(65,145,220,.28)!important}
 #kalender-agenda-publik .fc-day-sat,#kalender-agenda-publik .fc-day-sun{background-color:rgba(220,53,69,.045)}
 #kalender-agenda-publik .fc-day-sat .fc-daygrid-day-number,#kalender-agenda-publik .fc-day-sun .fc-daygrid-day-number,#kalender-agenda-publik .fc-col-header-cell.fc-day-sat .fc-col-header-cell-cushion,#kalender-agenda-publik .fc-col-header-cell.fc-day-sun .fc-col-header-cell-cushion{color:#dc3545!important;font-weight:700}
 #kalender-agenda-publik .fc-event.event-libur-nasional{background:#dc3545!important;border-color:#dc3545!important;color:#fff!important}
