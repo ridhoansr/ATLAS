@@ -483,7 +483,7 @@ class DpaImporController extends BaseController
         }
 
         try {
-            $hasil = (new \\App\\Services\\DpaImporService())->buatDraftDariImpor(
+            $hasil = (new \App\Services\DpaImporService())->buatDraftDariImpor(
                 $id,
                 $this->workspaceId(),
                 (int) session()->get('pengguna_id')
