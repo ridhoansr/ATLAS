@@ -150,5 +150,5 @@ window.ATLAS_AGENDA = {
     csrfHash: <?= json_encode(csrf_hash()) ?>
 };
 </script>
-<script src="<?= base_url('assets/js/agenda.js') ?>?v=20261208-5"></script>
+<script src="<?= base_url('assets/js/agenda.js') ?>?v=20261208-6"></script>
 <?= $this->endSection() ?>
