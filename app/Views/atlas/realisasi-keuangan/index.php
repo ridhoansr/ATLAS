@@ -22,6 +22,7 @@
     <div class="card atlas-card">
         <div class="card-header bg-transparent d-flex justify-content-between align-items-center"><div><strong id="judulDpa">Pilih dokumen DPA</strong><div class="small text-secondary" id="versiDpa"></div>
             <div class="small text-secondary mt-1" id="infoKegiatan"></div>
+            <div class="small text-secondary mt-1" id="infoJumlahRekening"></div>
             <div class="small text-danger mt-1 d-none" id="peringatanRekening"></div></div><button type="button" class="btn btn-sm btn-outline-secondary" id="muatUlang"><i class="bi bi-arrow-clockwise me-1"></i>Muat ulang</button></div>
         <div class="card-body p-0">
             <div class="table-responsive">
