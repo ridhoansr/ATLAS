@@ -8,7 +8,7 @@
      data-url-ubah="<?= site_url('office/realisasi-keuangan/ubah') ?>"
      data-url-hapus="<?= site_url('office/realisasi-keuangan/hapus') ?>">
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-        <div><h1 class="h4 mb-1">Realisasi Keuangan</h1><div class="text-secondary small">Pencatatan pembayaran langsung pada rekening akhir</div></div>
+        <div><h1 class="h4 mb-1">Realisasi Keuangan</h1><div class="text-secondary small">Pencatatan pembayaran langsung pada rekening akhir</div></div><a href="<?= site_url('office/realisasi-keuangan/impor') ?>" class="btn btn-outline-primary"><i class="bi bi-file-earmark-arrow-up me-1"></i>Impor DPA</a>
         <div class="d-flex align-items-center gap-2">
             <label for="pilihDpa" class="small text-secondary">Dokumen DPA</label>
             <select id="pilihDpa" class="form-select form-select-sm" style="min-width:240px"><option value="">Memuat DPA...</option></select>
