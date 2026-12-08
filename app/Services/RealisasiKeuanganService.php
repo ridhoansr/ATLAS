@@ -26,6 +26,13 @@ class RealisasiKeuanganService
             ->orderBy('nomor_versi', 'DESC')->get()->getRowArray();
         if (!$versi) return ['dpa' => $dpa, 'versi' => null, 'rekening' => []];
 
+        $kegiatan = $this->db->table('dpa_kegiatan')
+            ->where('dpa_versi_id', $versi['id'])->get()->getRowArray();
+
+        $subkegiatan = $this->db->table('dpa_subkegiatan')
+            ->where('dpa_kegiatan_id', $kegiatan['id'] ?? 0)
+            ->orderBy('urutan')->orderBy('id')->get()->getResultArray();
+
         $rows = $this->db->table('dpa_rekening r')
             ->select('r.id,r.rekening_induk_id,r.rekening_identitas_id,r.kode_rekening,r.uraian_rekening,r.jumlah_anggaran,r.tingkat,r.urutan,s.id AS subkegiatan_id,s.kode_subkegiatan,s.uraian_subkegiatan')
             ->join('dpa_subkegiatan s', 's.id=r.dpa_subkegiatan_id')
@@ -33,6 +40,10 @@ class RealisasiKeuanganService
             ->where('k.dpa_versi_id', $versi['id'])
             ->orderBy('s.urutan')->orderBy('r.urutan')->orderBy('r.id')
             ->get()->getResultArray();
+
+        // Jumlah baris aktual dipakai untuk mendeteksi DPA yang tersimpan tidak lengkap.
+        $jumlahRekeningTersimpan = count($rows);
+        $jumlahAkar = count(array_filter($rows, static fn($r) => empty($r['rekening_induk_id'])));
 
         // Realisasi lintas versi hanya digabung jika snapshot memakai identitas
         // rekening permanen yang sama. Pemetaan perubahan/pecah/gabung tidak
@@ -80,7 +91,15 @@ class RealisasiKeuanganService
         }
         unset($row);
 
-        return ['dpa' => $dpa, 'versi' => $versi, 'rekening' => $rows];
+        return [
+            'dpa' => $dpa,
+            'versi' => $versi,
+            'kegiatan' => $kegiatan,
+            'subkegiatan' => $subkegiatan,
+            'rekening' => $rows,
+            'jumlah_rekening_tersimpan' => $jumlahRekeningTersimpan,
+            'jumlah_rekening_akar' => $jumlahAkar,
+        ];
     }
 
     public function tambah(array $data, int $workspaceId, int $penggunaId): int
