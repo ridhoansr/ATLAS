@@ -7,6 +7,7 @@
      data-url-pratinjau="<?= site_url('office/realisasi-keuangan/impor') ?>"
      data-url-koreksi="<?= site_url('office/realisasi-keuangan/impor') ?>"
      data-url-draft="<?= site_url('office/realisasi-keuangan/impor') ?>"
+     data-url-pulihkan="<?= site_url('office/realisasi-keuangan/impor') ?>"
      data-url-pemeriksaan="<?= site_url('office/realisasi-keuangan/impor') ?>"
      data-url-putusan="<?= site_url('office/realisasi-keuangan/impor') ?>"
      data-url-kembali="<?= site_url('office/realisasi-keuangan') ?>">
@@ -73,5 +74,5 @@
         </div>
     </div>
 </div>
-<script src="<?= base_url('assets/js/dpa-impor.js') ?>?v=1.3.0"></script>
+<script src="<?= base_url('assets/js/dpa-impor.js') ?>?v=1.4.0"></script>
 <?= $this->endSection() ?>
