@@ -19,6 +19,7 @@ $routes->group('', ['filter' => 'autentikasi'], static function (RouteCollection
     $routes->get('/', 'Home::index', ['as' => 'beranda']);
     $routes->get('workspace', 'WorkspaceController::index', ['as' => 'workspace']);
     $routes->post('workspace/pilih', 'WorkspaceController::pilih');
+    $routes->post('workspace/ganti', 'WorkspaceController::ganti');
 
     // Pengaturan peran dan hak akses khusus pemilik ATLAS.
     $routes->get('peran-hak-akses', 'PeranHakAksesController::index');
