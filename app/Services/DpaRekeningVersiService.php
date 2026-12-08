@@ -266,7 +266,7 @@ class DpaRekeningVersiService
                 throw new RuntimeException('Validasi pemetaan gagal disimpan.');
             }
             $this->db->transCommit();
-        } catch (\\Throwable $e) {
+        } catch (\Throwable $e) {
             $this->db->transRollback();
             throw $e;
         }
