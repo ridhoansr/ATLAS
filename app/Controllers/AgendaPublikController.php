@@ -100,9 +100,11 @@ class AgendaPublikController extends BaseController
             <=> ($b['tanggal_mulai'] . ' ' . ($b['waktu_mulai'] ?? '00:00:00'))
         );
 
-        $tanggalTersedia = $db->table('agenda a')
-            ->selectMin('a.tanggal_mulai', 'tanggal_min')
-            ->where('a.dihapus_pada', null)->get()->getRowArray();
+        $tanggalTersedia = $workspace
+            ? $db->table('agenda a')->selectMin('a.tanggal_mulai', 'tanggal_min')
+                ->where('a.workspace_id', (int) $workspace['id'])
+                ->where('a.dihapus_pada', null)->get()->getRowArray()
+            : [];
         $tahunMinimum = !empty($tanggalTersedia['tanggal_min'])
             ? (int) substr($tanggalTersedia['tanggal_min'], 0, 4) : $tahunSekarang;
 
