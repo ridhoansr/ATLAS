@@ -492,6 +492,12 @@ class DpaImporController extends BaseController
             return $this->json(['berhasil' => true, 'data' => $data]);
         } catch (RuntimeException $e) {
             return $this->json(['berhasil' => false, 'pesan' => $e->getMessage()], 422);
+        } catch (Throwable $e) {
+            log_message('error', 'Memuat rincian pemeriksaan DPA gagal (impor {id}): {pesan}', [
+                'id' => $id,
+                'pesan' => $e->getMessage(),
+            ]);
+            return $this->json(['berhasil' => false, 'pesan' => 'Rincian pemeriksaan gagal dimuat. Periksa log aplikasi untuk detail teknis.'], 500);
         }
     }
 
