@@ -406,6 +406,30 @@ class DpaImporController extends BaseController
         }
         unset($rekening);
 
+        if (isset($payload['kegiatan'])) {
+            $k = $payload['kegiatan'];
+            $kodeKegiatan = trim((string) ($k['kode'] ?? ''));
+            $uraianKegiatan = trim((string) ($k['uraian'] ?? ''));
+            $paguKegiatan = trim((string) ($k['pagu'] ?? ''));
+            if (!preg_match('/^\d+(?:\.\d+){0,8}$/', $kodeKegiatan)
+                || $uraianKegiatan === '' || mb_strlen($uraianKegiatan) > 1000
+                || ($paguKegiatan !== '' && !preg_match('/^[\d.]+(?:,\d{1,2})?$/', $paguKegiatan))) {
+                return $this->json(['berhasil' => false, 'pesan' => 'Metadata kegiatan belum valid. Periksa kode, uraian, dan pagu kegiatan.'], 422);
+            }
+        }
+        if (isset($payload['subkegiatan'])) {
+            if (!is_array($payload['subkegiatan']) || count($payload['subkegiatan']) < 1 || count($payload['subkegiatan']) > 100) {
+                return $this->json(['berhasil' => false, 'pesan' => 'Daftar subkegiatan tidak valid.'], 422);
+            }
+            foreach ($payload['subkegiatan'] as $i => $sub) {
+                $kodeSub = trim((string) ($sub['kode'] ?? ''));
+                $uraianSub = trim((string) ($sub['uraian'] ?? ''));
+                if (!preg_match('/^\d+(?:\.\d+){0,8}$/', $kodeSub) || $uraianSub === '' || mb_strlen($uraianSub) > 1000) {
+                    return $this->json(['berhasil' => false, 'pesan' => 'Kode atau uraian subkegiatan ke-' . ($i + 1) . ' belum valid.'], 422);
+                }
+            }
+        }
+
         $lama = json_decode((string) $impor['hasil_ekstraksi'], true) ?: [];
         $lama['kandidat_rekening'] = $payload['kandidat_rekening'];
         foreach ($lama['kandidat_rekening'] as &$kandidat) {
