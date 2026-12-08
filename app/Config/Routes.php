@@ -98,6 +98,8 @@ $routes->group('', ['filter' => 'autentikasi'], static function (RouteCollection
         $routes->get('realisasi-keuangan/impor/(:num)/pratinjau', 'DpaImporController::pratinjau/$1', ['filter' => 'izin:realisasi.impor']);
         $routes->post('realisasi-keuangan/impor/(:num)/koreksi', 'DpaImporController::simpanKoreksi/$1', ['filter' => 'izin:realisasi.impor']);
         $routes->post('realisasi-keuangan/impor/(:num)/draft', 'DpaImporController::simpanDraft/$1', ['filter' => 'izin:realisasi.impor']);
+        $routes->get('realisasi-keuangan/impor/(:num)/pemeriksaan', 'DpaImporController::detailPemeriksaan/$1', ['filter' => 'izin:realisasi.periksa']);
+        $routes->post('realisasi-keuangan/impor/(:num)/putusan', 'DpaImporController::putusanPemeriksaan/$1');
         $routes->get('realisasi-keuangan/pemetaan', 'DpaPemetaanController::index', ['filter' => 'izin:realisasi.lihat']);
         $routes->get('realisasi-keuangan/pemetaan/data/(:num)', 'DpaPemetaanController::data/$1', ['filter' => 'izin:realisasi.lihat']);
         $routes->post('realisasi-keuangan/pemetaan/simpan', 'DpaPemetaanController::simpan', ['filter' => 'izin:realisasi.impor']);
