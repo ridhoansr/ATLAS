@@ -110,3 +110,8 @@
 #kalender-agenda .fc-daygrid-day.fc-day-selected-range{background:rgba(65,145,220,.22)!important}
 #kalender-agenda .fc-daygrid-day-number{text-decoration:none!important}
 #kalender-agenda .fc-daygrid-day:not(.fc-day-sat):not(.fc-day-sun) .fc-daygrid-day-number{color:#202b38!important}
+
+/* Header dan angka tanggal kalender admin tampil hitam tanpa garis bawah. */
+#kalender-agenda .fc-col-header-cell-cushion{color:#202b38!important;text-decoration:none!important}
+#kalender-agenda .fc-day-sat .fc-daygrid-day-number,
+#kalender-agenda .fc-day-sun .fc-daygrid-day-number{color:#202b38!important;text-decoration:none!important}
