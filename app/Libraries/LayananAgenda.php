@@ -116,8 +116,23 @@ class LayananAgenda
         $this->terapkanFilterAgenda($builder, $filter);
         if (!empty($filter['tahun']) && ctype_digit((string) $filter['tahun'])) {
             $tahun = (int) $filter['tahun'];
-            $builder->where('a.tanggal_mulai <=', $tahun . '-12-31')
-                ->where('a.tanggal_selesai >=', $tahun . '-01-01');
+            $awalTahun = $tahun . '-01-01';
+            $akhirTahun = $tahun . '-12-31';
+            $builder->groupStart()
+                ->groupStart()
+                    ->where('a.aturan_pengulangan !=', 'TIDAK')
+                    ->where('a.tanggal_mulai <=', $akhirTahun)
+                    ->groupStart()
+                        ->where('a.tanggal_akhir_pengulangan', null)
+                        ->orWhere('a.tanggal_akhir_pengulangan >=', $awalTahun)
+                    ->groupEnd()
+                ->groupEnd()
+                ->orGroupStart()
+                    ->where('a.aturan_pengulangan', 'TIDAK')
+                    ->where('a.tanggal_mulai <=', $akhirTahun)
+                    ->where('a.tanggal_selesai >=', $awalTahun)
+                ->groupEnd()
+            ->groupEnd();
         }
         if (!empty($filter['tanggal_dari'])) $builder->where('a.tanggal_selesai >=', $filter['tanggal_dari']);
         if (!empty($filter['tanggal_sampai'])) $builder->where('a.tanggal_mulai <=', $filter['tanggal_sampai']);
