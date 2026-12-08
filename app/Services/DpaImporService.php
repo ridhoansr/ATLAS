@@ -111,7 +111,7 @@ class DpaImporService
                 );
             }
 
-            $this->db->table('dpa_impor')->insert([
+            $dataImpor = [
                 'dpa_id' => $dpaId,
                 'dpa_versi_id' => $versiId,
                 'nama_file_asli' => $input['nama_file_asli'] ?? 'Data hasil ekstraksi',
@@ -126,11 +126,18 @@ class DpaImporService
                     'jumlah_rekening' => $jumlahRekening,
                     'status' => 'STRUKTUR_TERSIMPAN_SEBAGAI_DRAFT',
                 ], JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR),
-                'diunggah_oleh' => $penggunaId,
-                'dibuat_pada' => $waktu,
                 'diubah_pada' => $waktu,
-            ]);
-            $imporId = (int) $this->db->insertID();
+            ];
+            if (!empty($input['impor_id'])) {
+                $this->db->table('dpa_impor')->where('id', (int) $input['impor_id'])
+                    ->where('dpa_id', $dpaId)->update($dataImpor);
+                $imporId = (int) $input['impor_id'];
+            } else {
+                $dataImpor['diunggah_oleh'] = $penggunaId;
+                $dataImpor['dibuat_pada'] = $waktu;
+                $this->db->table('dpa_impor')->insert($dataImpor);
+                $imporId = (int) $this->db->insertID();
+            }
 
             if ($this->db->transStatus() === false) {
                 throw new RuntimeException('Data impor DPA gagal disimpan.');
@@ -151,6 +158,162 @@ class DpaImporService
             $this->db->transRollback();
             throw $e;
         }
+    }
+
+    /**
+     * Membentuk struktur hierarki dan menyimpan hasil impor sebagai DPA DRAFT.
+     * Seluruh pemeriksaan dilakukan ulang di server; data browser tidak dipercaya.
+     */
+    public function buatDraftDariImpor(int $imporId, int $workspaceId, int $penggunaId): array
+    {
+        $impor = $this->db->table('dpa_impor i')
+            ->select('i.*, d.workspace_id, d.nomor_dpa, d.tahun_anggaran')
+            ->join('dpa d', 'd.id = i.dpa_id')
+            ->where('i.id', $imporId)
+            ->where('d.workspace_id', $workspaceId)
+            ->get()->getRowArray();
+
+        if (!$impor) {
+            throw new RuntimeException('Dokumen impor tidak ditemukan pada workspace ini.');
+        }
+        if ($impor['status_impor'] !== 'HASIL_EKSTRAKSI') {
+            throw new RuntimeException('Hanya hasil ekstraksi yang sudah diperiksa yang dapat disimpan sebagai DRAFT.');
+        }
+
+        $hasil = json_decode((string) $impor['hasil_ekstraksi'], true);
+        if (!is_array($hasil) || empty($hasil['kandidat_rekening']) || empty($hasil['subkegiatan'])) {
+            throw new RuntimeException('Data hasil ekstraksi belum lengkap.');
+        }
+        $kegiatan = $hasil['kegiatan'] ?? [];
+        if (empty($kegiatan['kode']) || empty($kegiatan['uraian']) || !isset($kegiatan['pagu'])) {
+            throw new RuntimeException('Metadata kegiatan belum lengkap.');
+        }
+
+        $daftarSub = [];
+        foreach ($hasil['subkegiatan'] as $sub) {
+            $kodeSub = trim((string) ($sub['kode'] ?? ''));
+            if ($kodeSub === '' || trim((string) ($sub['uraian'] ?? '')) === '' || isset($daftarSub[$kodeSub])) {
+                throw new RuntimeException('Kode atau uraian subkegiatan kosong/duplikat.');
+            }
+            $daftarSub[$kodeSub] = [
+                'kode' => $kodeSub,
+                'uraian' => trim((string) $sub['uraian']),
+                'rekening' => [],
+            ];
+        }
+
+        $kelompok = [];
+        foreach ($hasil['kandidat_rekening'] as $baris) {
+            $kode = trim((string) ($baris['kode'] ?? ''));
+            $uraian = trim((string) ($baris['uraian'] ?? ''));
+            $kodeSub = trim((string) ($baris['kode_subkegiatan'] ?? ''));
+            if ($kodeSub === '' && count($daftarSub) === 1) {
+                $kodeSub = (string) array_key_first($daftarSub);
+            }
+            if (!isset($daftarSub[$kodeSub])) {
+                throw new RuntimeException('Rekening ' . $kode . ' tidak terhubung ke subkegiatan yang dikenali.');
+            }
+            if (!preg_match('/^\\d+(?:\\.\\d+){0,8}$/', $kode) || $uraian === '') {
+                throw new RuntimeException('Kode atau uraian rekening tidak valid: ' . $kode);
+            }
+            $nominal = $baris['pagu_sesudah'] ?? $baris['pagu'] ?? null;
+            if ($nominal === null || trim((string) $nominal) === '') {
+                throw new RuntimeException('Pagu rekening belum terbaca: ' . $kode . '. Lengkapi melalui Periksa & Koreksi.');
+            }
+            $this->rupiahKeSen($nominal);
+            if (isset($kelompok[$kodeSub][$kode])) {
+                throw new RuntimeException('Kode rekening duplikat pada subkegiatan ' . $kodeSub . ': ' . $kode);
+            }
+            $kelompok[$kodeSub][$kode] = [
+                'kode' => $kode,
+                'uraian' => $uraian,
+                'pagu' => (string) $nominal,
+                'anak' => [],
+            ];
+        }
+
+        $totalKegiatanSen = 0;
+        foreach ($daftarSub as $kodeSub => &$sub) {
+            $barisSub = $kelompok[$kodeSub] ?? [];
+            if (!$barisSub) {
+                throw new RuntimeException('Tidak ada rekening untuk subkegiatan ' . $kodeSub . '.');
+            }
+
+            // Cari induk terdekat berdasarkan awalan kode yang benar-benar ada.
+            $induk = [];
+            foreach ($barisSub as $kode => $rekening) {
+                $induk[$kode] = null;
+                $panjangTerbaik = -1;
+                foreach ($barisSub as $calonKode => $_) {
+                    if ($calonKode !== $kode && str_starts_with($kode, $calonKode . '.')
+                        && strlen($calonKode) > $panjangTerbaik) {
+                        $induk[$kode] = $calonKode;
+                        $panjangTerbaik = strlen($calonKode);
+                    }
+                }
+            }
+            $akar = [];
+            foreach ($barisSub as $kode => $rekening) {
+                if ($induk[$kode] === null) {
+                    $akar[] = $this->bangunPohonRekening($kode, $barisSub, $induk);
+                }
+            }
+            if (!$akar) {
+                throw new RuntimeException('Hierarki rekening tidak dapat dibentuk untuk ' . $kodeSub . '.');
+            }
+
+            $jumlahSubSen = $this->jumlahPaguAnak($akar);
+            $sub['rekening'] = $akar;
+            $sub['pagu'] = $this->formatRupiah($jumlahSubSen);
+            $totalKegiatanSen += $jumlahSubSen;
+        }
+        unset($sub);
+
+        $paguTerbacaSen = $this->rupiahKeSen($kegiatan['pagu']);
+        if ($totalKegiatanSen !== $paguTerbacaSen) {
+            throw new RuntimeException(
+                'Total rekening akhir (' . $this->formatRupiah($totalKegiatanSen)
+                . ') tidak sama dengan pagu kegiatan hasil ekstraksi (' . $this->formatRupiah($paguTerbacaSen)
+                . '). Periksa seluruh rekening dan metadata pagu sebelum membuat DRAFT.'
+            );
+        }
+
+        $input = [
+            'impor_id' => $imporId,
+            'nomor_dpa' => $impor['nomor_dpa'],
+            'tahun_anggaran' => $impor['tahun_anggaran'],
+            'jenis_versi' => $hasil['jenis_versi'] ?? '',
+            'nama_dokumen' => $impor['nama_file_asli'],
+            'lokasi_file' => $impor['lokasi_file'],
+            'mime_type' => $impor['mime_type'],
+            'hash_file' => $impor['hash_file'],
+            'metode_ekstraksi' => $impor['metode_ekstraksi'],
+            'kegiatan' => [
+                'kode' => $kegiatan['kode'],
+                'uraian' => $kegiatan['uraian'],
+                'pagu' => $this->formatRupiah($totalKegiatanSen),
+                'subkegiatan' => array_values($daftarSub),
+            ],
+        ];
+
+        $ringkasan = $this->simpanHasilEkstraksi($input, $workspaceId, $penggunaId);
+        return $ringkasan;
+    }
+
+    private function bangunPohonRekening(string $kode, array $baris, array $induk): array
+    {
+        $node = $baris[$kode];
+        $anak = [];
+        foreach ($induk as $kodeAnak => $kodeInduk) {
+            if ($kodeInduk === $kode) {
+                $anak[] = $this->bangunPohonRekening($kodeAnak, $baris, $induk);
+            }
+        }
+        if ($anak) {
+            $node['anak'] = $anak;
+            $node['pagu'] = $this->formatRupiah($this->jumlahPaguAnak($anak));
+        }
+        return $node;
     }
 
     private function simpanRekeningBertingkat(
