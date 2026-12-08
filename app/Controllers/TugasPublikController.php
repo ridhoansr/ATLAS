@@ -15,10 +15,6 @@ class TugasPublikController extends BaseController
         $tanggalSampai = trim((string) $this->request->getGet('tanggal_sampai'));
         $kesalahanFilter = null;
 
-        if ($tahun === '') {
-            $tahun = (string) $tahunSekarang;
-        }
-
         if (($tanggalDari !== '' && $tanggalSampai === '') || ($tanggalDari === '' && $tanggalSampai !== '')) {
             $kesalahanFilter = 'Tanggal awal dan tanggal akhir harus diisi bersama-sama.';
         } elseif ($tanggalDari !== '' && $tanggalSampai !== '') {
@@ -42,7 +38,8 @@ class TugasPublikController extends BaseController
             if ($tanggalDari !== '' && $tanggalSampai !== '') {
                 $filter = ['tanggal_dari' => $tanggalDari, 'tanggal_sampai' => $tanggalSampai];
             } else {
-                $filter = ['tanggal_dari' => $tahun . '-01-01', 'tanggal_sampai' => $tahun . '-12-31'];
+                $tahunEfektif = $tahun !== '' ? $tahun : (string) $tahunSekarang;
+                $filter = ['tanggal_dari' => $tahunEfektif . '-01-01', 'tanggal_sampai' => $tahunEfektif . '-12-31'];
             }
         }
 
