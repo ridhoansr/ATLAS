@@ -5,7 +5,7 @@
 #kalender-agenda .fc{--fc-border-color:#e9eef4;--fc-button-bg-color:#24466d;--fc-button-border-color:#24466d;--fc-button-hover-bg-color:#183653;--fc-button-hover-border-color:#183653;--fc-button-active-bg-color:#32a9bd;--fc-button-active-border-color:#32a9bd;--fc-today-bg-color:rgba(50,184,207,.09);color:#24364b}
 #kalender-agenda .fc-toolbar-title{font-size:1.2rem;font-weight:700;color:#172b4d}
 #kalender-agenda .fc-button{border-radius:.55rem!important;text-transform:capitalize;box-shadow:none!important}
-#kalender-agenda .fc-daygrid-day-number{color:#50627a;text-decoration:none;padding:.45rem}
+#kalender-agenda .fc-daygrid-day-number{color:#202b38!important;text-decoration:none!important;padding:.45rem}
 #kalender-agenda .fc-day-sat .fc-daygrid-day-number,
 #kalender-agenda .fc-day-sun .fc-daygrid-day-number,
 #kalender-agenda .fc-col-header-cell.fc-day-sat .fc-col-header-cell-cushion,
@@ -14,7 +14,7 @@
 #kalender-agenda .fc-day-sun{background-color:rgba(220,53,69,.035)}
 #kalender-agenda .fc-event{border:0;border-radius:6px;padding:2px 4px;font-size:.76rem;cursor:pointer}
 #kalender-agenda .fc-daygrid-event-dot{display:none}
-#kalender-agenda .fc-highlight{background:rgba(50,184,207,.2)}
+#kalender-agenda .fc-highlight{background:rgba(65,145,220,.28)!important}
 .agenda-list-item{display:flex;gap:14px;padding:14px 4px;border-bottom:1px solid #edf1f5}
 .agenda-list-item:last-child{border-bottom:0}
 .agenda-date{width:54px;min-width:54px;height:58px;border-radius:13px;background:#eff7fb;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#24466d}
@@ -105,3 +105,8 @@
 #kalender-agenda .fc-daygrid-day.fc-day-sun{
     background-color:rgba(220,53,69,.035);
 }
+
+/* Rentang tanggal terpilih menggunakan biru soft yang lebih tegas. */
+#kalender-agenda .fc-daygrid-day.fc-day-selected-range{background:rgba(65,145,220,.22)!important}
+#kalender-agenda .fc-daygrid-day-number{text-decoration:none!important}
+#kalender-agenda .fc-daygrid-day:not(.fc-day-sat):not(.fc-day-sun) .fc-daygrid-day-number{color:#202b38!important}
