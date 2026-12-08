@@ -32,7 +32,7 @@ body{background:#f3f6fa;color:#24364b}.public-hero{background:radial-gradient(ci
 <div class="col-12"><h2 class="h6 fw-bold mb-0"><i class="bi bi-funnel me-1"></i> Filter Arsip Tugas</h2><small class="text-secondary">Tanggal acuan adalah tanggal mulai tugas. Gunakan rentang tanggal atau tahun.</small></div>
 <div class="col-12 col-md-4"><label for="tanggal_dari" class="form-label small fw-semibold">Tanggal mulai</label><input type="date" class="form-control" id="tanggal_dari" name="tanggal_dari" value="<?= esc($tanggalDari) ?>"></div>
 <div class="col-12 col-md-4"><label for="tanggal_sampai" class="form-label small fw-semibold">Tanggal akhir</label><input type="date" class="form-control" id="tanggal_sampai" name="tanggal_sampai" value="<?= esc($tanggalSampai) ?>"></div>
-<div class="col-12 col-md-2"><label for="tahun" class="form-label small fw-semibold">Tahun</label><input type="number" min="1900" max="2200" class="form-control" id="tahun" name="tahun" value="<?= esc($filterTahun) ?>"></div>
+<div class="col-12 col-md-2"><label for="tahun" class="form-label small fw-semibold">Tahun</label><input type="number" min="1900" max="2200" class="form-control" id="tahun" name="tahun" value="<?= esc($filterTahun) ?>" placeholder="Kosong = tahun berjalan"></div>
 <div class="col-12 col-md-2 d-flex gap-2"><button class="btn btn-primary flex-grow-1" type="submit"><i class="bi bi-search me-1"></i> Terapkan</button><a class="btn btn-outline-secondary" href="<?= site_url('tugas') ?>" title="Reset filter"><i class="bi bi-arrow-counterclockwise"></i></a></div>
 </form>
 </section>
