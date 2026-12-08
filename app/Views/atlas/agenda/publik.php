@@ -32,6 +32,9 @@ body{background:#f3f6fa;color:#24364b}
 #agenda-publik-tab .nav-link{border-radius:999px;font-size:.875rem}
 #agenda-publik-tab .nav-link.active{background:#24466d}
 .agenda-publik-list-item[hidden]{display:none!important}
+#agenda-publik-tab .nav-link{border-radius:999px;font-size:.875rem}
+#agenda-publik-tab .nav-link.active{background:#24466d}
+.agenda-publik-list-item[hidden]{display:none!important}
 .fc .fc-toolbar-title{font-size:1.25rem;font-weight:650}
 .fc .fc-button-primary{background:#24466d;border-color:#24466d}
 .fc .fc-button-primary:hover,.fc .fc-button-primary:focus{background:#172b4d;border-color:#172b4d}
@@ -132,11 +135,11 @@ body{background:#f3f6fa;color:#24364b}
 <div class="text-center text-secondary py-5"><i class="bi bi-calendar2-x fs-2 d-block mb-2"></i>Tidak ada agenda pada filter yang dipilih.</div>
 <?php else: ?>
 <div class="d-grid gap-2">
-<?php foreach ($daftarAgenda as $agenda): $tanggal=strtotime($agenda['tanggal_mulai']); $kelompokAgenda=($agenda['status']==='SELESAI'?'SELESAI':($agenda['tanggal_mulai'] > date('Y-m-d')?'DATANG':'BERLANGSUNG')); ?>
+<?php foreach ($daftarAgenda as $agenda): $tanggal=strtotime($agenda['tanggal_mulai']); $kelompokAgenda=($agenda['status']==='SELESAI'?'SELESAI':($agenda['tanggal_mulai'] > date('Y-m-d')?'DATANG':'BERLANGSUNG')); $statusTampilan=$kelompokAgenda==='BERLANGSUNG'?'BERLANGSUNG':$agenda['status']; ?>
 <article class="agenda-publik-list-item" data-kelompok="<?= esc($kelompokAgenda) ?>">
 <div class="agenda-publik-date"><strong><?= esc(date('d',$tanggal)) ?></strong><span class="small text-uppercase"><?= esc(date('M Y',$tanggal)) ?></span></div>
 <div class="flex-grow-1 min-w-0">
-<div class="d-flex flex-wrap align-items-center gap-2 mb-1"><strong><?= esc($agenda['judul']) ?></strong><span class="badge text-bg-light"><?= esc($agenda['jenis']) ?></span><span class="badge text-bg-secondary"><?= esc(str_replace('_',' ',$agenda['status'])) ?></span></div>
+<div class="d-flex flex-wrap align-items-center gap-2 mb-1"><strong><?= esc($agenda['judul']) ?></strong><span class="badge text-bg-light"><?= esc($agenda['jenis']) ?></span><span class="badge text-bg-secondary"><?= esc(str_replace('_',' ',$statusTampilan)) ?></span></div>
 <?php if ($agenda['deskripsi'] !== ''): ?><p class="text-secondary small mb-2"><?= nl2br(esc($agenda['deskripsi'])) ?></p><?php endif ?>
 <div class="agenda-publik-meta">
 <span><i class="bi bi-calendar3"></i><?= esc(date('d/m/Y',strtotime($agenda['tanggal_mulai']))) ?><?= $agenda['tanggal_selesai'] !== $agenda['tanggal_mulai'] ? ' – '.esc(date('d/m/Y',strtotime($agenda['tanggal_selesai']))) : '' ?></span>
