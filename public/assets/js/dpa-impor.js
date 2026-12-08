@@ -90,7 +90,8 @@
         try {
             const hasil = await request(root.dataset.urlEkstrak + '/' + id + '/ekstrak', {method:'POST', body:new FormData()});
             const ringkas = hasil.hasil;
-            const p = ringkas.perbandingan?.ringkasan || {};\n            const detail = '<p>Halaman: '+aman(ringkas.jumlah_halaman)+'</p><p>Kandidat rekening: '+aman(ringkas.jumlah_kandidat_rekening)+'</p><p>Nomor dokumen: '+aman(ringkas.nomor_dokumen || 'Belum terbaca')+'</p><p>Kegiatan: '+aman(ringkas.kegiatan_terbaca || 'Belum terbaca')+'</p><hr><p><b>Perbandingan otomatis</b></p><p>Tetap: '+aman(p.tetap || 0)+' | Berubah: '+aman(p.berubah || 0)+' | Baru: '+aman(p.baru || 0)+' | Tidak ditemukan: '+aman(p.tidak_ditemukan || 0)+'</p><p class="text-warning">Pencocokan awal berdasarkan kode rekening. Perubahan kode, pecah/gabung, dan hasil ambigu tetap perlu verifikasi. Belum disimpan sebagai struktur anggaran.</p>';
+            const p = ringkas.perbandingan?.ringkasan || {};
+            const detail = '<p>Halaman: '+aman(ringkas.jumlah_halaman)+'</p><p>Kandidat rekening: '+aman(ringkas.jumlah_kandidat_rekening)+'</p><p>Nomor dokumen: '+aman(ringkas.nomor_dokumen || 'Belum terbaca')+'</p><p>Kegiatan: '+aman(ringkas.kegiatan_terbaca || 'Belum terbaca')+'</p><hr><p><b>Perbandingan otomatis</b></p><p>Tetap: '+aman(p.tetap || 0)+' | Berubah: '+aman(p.berubah || 0)+' | Baru: '+aman(p.baru || 0)+' | Tidak ditemukan: '+aman(p.tidak_ditemukan || 0)+'</p><p class="text-warning">Pencocokan awal berdasarkan kode rekening. Perubahan kode, pecah/gabung, dan hasil ambigu tetap perlu verifikasi. Belum disimpan sebagai struktur anggaran.</p>';
             if (window.Swal) await Swal.fire({title:'Ekstraksi selesai',html:detail,icon:'success'});
             else notifikasi(hasil.pesan, 'success');
             await muatDaftar();
