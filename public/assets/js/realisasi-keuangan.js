@@ -50,6 +50,11 @@
                 : '';
             const rows = data.rekening || [];
             const expected = data.jumlah_rekening_diharapkan;
+            const candidates = data.jumlah_kandidat_impor;
+            el('infoJumlahRekening').textContent =
+                'Rekening tersimpan: ' + rows.length
+                + (expected !== null && expected !== undefined ? ' | Catatan saat DRAFT: ' + expected : '')
+                + (candidates !== null && candidates !== undefined ? ' | Kandidat hasil ekstraksi: ' + candidates : '');
             const warning = el('peringatanRekening');
             if (expected !== null && expected !== undefined && Number(expected) !== rows.length) {
                 warning.textContent = 'PERINGATAN: data DPA tersimpan ' + rows.length + ' rekening, sedangkan catatan impor mencatat ' + expected + '. Jangan mencatat realisasi sebelum data rekening diperiksa.';
