@@ -29,7 +29,7 @@
             tbody.innerHTML = hasil.data.length ? hasil.data.map(item => {
                 const status = item.status_impor || 'DIUNGGAH';
                 const warna = status === 'DIUNGGAH' ? 'text-bg-info' : (status === 'EKSTRAKSI_GAGAL' ? 'text-bg-danger' : (status === 'HASIL_EKSTRAKSI' ? 'text-bg-success' : 'text-bg-secondary'));
-                const tombol = ['DIUNGGAH','EKSTRAKSI_GAGAL'].includes(status) ? '<button type="button" class="btn btn-sm btn-outline-primary" data-ekstrak="'+item.id+'"><i class="bi bi-file-earmark-text me-1"></i>Ekstrak</button>' : (status === 'HASIL_EKSTRAKSI' ? '<button type="button" class="btn btn-sm btn-outline-success" data-pratinjau="'+item.id+'"><i class="bi bi-pencil-square me-1"></i>Periksa & Koreksi</button>' : '<span class="text-secondary small">—</span>');
+                const tombol = ['DIUNGGAH','EKSTRAKSI_GAGAL'].includes(status) ? '<button type="button" class="btn btn-sm btn-outline-primary" data-ekstrak="'+item.id+'"><i class="bi bi-file-earmark-text me-1"></i>Ekstrak</button>' : (status === 'HASIL_EKSTRAKSI' ? '<div class="d-flex flex-column gap-1"><button type="button" class="btn btn-sm btn-outline-success" data-pratinjau="'+item.id+'"><i class="bi bi-pencil-square me-1"></i>Periksa & Koreksi</button><button type="button" class="btn btn-sm btn-primary" data-simpan-draft="'+item.id+'"><i class="bi bi-check2-circle me-1"></i>Validasi & Simpan DRAFT</button></div>' : '<span class="text-secondary small">—</span>');
                 return '<tr><td>'+aman(item.nama_file_asli)+'</td><td>'+aman(item.nomor_dpa)+'</td><td>'+aman(item.tahun_anggaran)+'</td><td>'+aman(item.metode_ekstraksi || '-')+'</td><td><span class="badge '+warna+'">'+aman(status)+'</span></td><td>'+aman(item.dibuat_pada)+'</td><td>'+tombol+'</td></tr>';
             }).join('') : '<tr><td colspan="7" class="text-center text-secondary py-4">Belum ada dokumen yang diunggah.</td></tr>';
         } catch (error) {
@@ -148,6 +148,36 @@
             notifikasi(error.message, 'error');
         } finally {
             tombol.disabled = false;
+        }
+    });
+
+    el('isiDaftar').addEventListener('click', async function(event) {
+        const tombol = event.target.closest('[data-simpan-draft]');
+        if (!tombol) return;
+        const id = tombol.dataset.simpanDraft;
+        const konfirmasi = await Swal.fire({
+            title: 'Simpan sebagai DPA DRAFT?',
+            text: 'ATLAS akan membentuk hierarki rekening dan memeriksa total pagu. DPA belum menjadi pagu aktif.',
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonText: 'Ya, validasi dan simpan',
+            cancelButtonText: 'Batal'
+        });
+        if (!konfirmasi.isConfirmed) return;
+        tombol.disabled = true;
+        tombol.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Memvalidasi...';
+        try {
+            const hasil = await request(root.dataset.urlDraft + '/' + id + '/draft', {method:'POST', body:new FormData()});
+            await Swal.fire({
+                title: 'DPA berhasil disimpan sebagai DRAFT',
+                html: '<p>Nomor versi: <b>'+aman(hasil.data.nomor_versi)+'</b></p><p>Subkegiatan: <b>'+aman(hasil.data.jumlah_subkegiatan)+'</b></p><p>Rekening: <b>'+aman(hasil.data.jumlah_rekening)+'</b></p><p class="text-warning mb-0">Belum aktif dan masih menunggu pemeriksaan/persetujuan.</p>',
+                icon: 'success'
+            });
+            await muatDaftar();
+        } catch (error) {
+            notifikasi(error.message, 'error');
+            tombol.disabled = false;
+            tombol.innerHTML = '<i class="bi bi-check2-circle me-1"></i>Validasi & Simpan DRAFT';
         }
     });
 
