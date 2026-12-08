@@ -194,7 +194,7 @@ class DpaImporController extends BaseController
         $jenis = strtoupper((string) ($metadata['jenis_versi'] ?? ''));
         $lokasi = WRITEPATH . ltrim((string) $impor['lokasi_file'], '/\\\\');
         try {
-            $hasil = (new \\App\\Services\\DpaPdfEkstraksiService())->ekstrak($lokasi, $jenis);
+            $hasil = (new \App\Services\DpaPdfEkstraksiService())->ekstrak($lokasi, $jenis);
             $hasil['perbandingan'] = [
                 'status' => 'TIDAK_DIBANDINGKAN',
                 'ringkasan' => ['tetap' => 0, 'berubah' => 0, 'baru' => 0, 'tidak_ditemukan' => 0],
