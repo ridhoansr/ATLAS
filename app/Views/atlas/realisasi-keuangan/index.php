@@ -20,7 +20,9 @@
         <div class="col-12 col-md-4"><div class="card atlas-card h-100"><div class="card-body"><div class="text-secondary small">Sisa Anggaran</div><div class="fs-4 fw-bold" id="totalSisa">Rp0</div></div></div></div>
     </div>
     <div class="card atlas-card">
-        <div class="card-header bg-transparent d-flex justify-content-between align-items-center"><div><strong id="judulDpa">Pilih dokumen DPA</strong><div class="small text-secondary" id="versiDpa"></div></div><button type="button" class="btn btn-sm btn-outline-secondary" id="muatUlang"><i class="bi bi-arrow-clockwise me-1"></i>Muat ulang</button></div>
+        <div class="card-header bg-transparent d-flex justify-content-between align-items-center"><div><strong id="judulDpa">Pilih dokumen DPA</strong><div class="small text-secondary" id="versiDpa"></div>
+            <div class="small text-secondary mt-1" id="infoKegiatan"></div>
+            <div class="small text-danger mt-1 d-none" id="peringatanRekening"></div></div><button type="button" class="btn btn-sm btn-outline-secondary" id="muatUlang"><i class="bi bi-arrow-clockwise me-1"></i>Muat ulang</button></div>
         <div class="card-body p-0">
             <div class="table-responsive">
                 <table class="table atlas-table align-middle mb-0" id="tabelRealisasi">
@@ -32,5 +34,5 @@
     </div>
     <div class="small text-secondary mt-2">Klik nilai realisasi pada rekening akhir untuk menambah pembayaran atau mengoreksi riwayat. Rekening induk dihitung otomatis.</div>
 </div>
-<script src="<?= base_url('assets/js/realisasi-keuangan.js') ?>?v=1.0.0"></script>
+<script src="<?= base_url('assets/js/realisasi-keuangan.js') ?>?v=1.1.0"></script>
 <?= $this->endSection() ?>
