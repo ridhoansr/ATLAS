@@ -45,6 +45,13 @@ class RealisasiKeuanganService
         $jumlahRekeningTersimpan = count($rows);
         $jumlahAkar = count(array_filter($rows, static fn($r) => empty($r['rekening_induk_id'])));
 
+        $imporTerakhir = $this->db->table('dpa_impor')
+            ->where('dpa_versi_id', $versi['id'])
+            ->orderBy('id', 'DESC')->get()->getRowArray();
+        $validasiImpor = json_decode((string) ($imporTerakhir['hasil_validasi'] ?? ''), true);
+        $jumlahRekeningDiharapkan = isset($validasiImpor['jumlah_rekening'])
+            ? (int) $validasiImpor['jumlah_rekening'] : null;
+
         // Realisasi lintas versi hanya digabung jika snapshot memakai identitas
         // rekening permanen yang sama. Pemetaan perubahan/pecah/gabung tidak
         // memindahkan transaksi dan tidak mengalokasikan nominal otomatis.
@@ -99,6 +106,7 @@ class RealisasiKeuanganService
             'rekening' => $rows,
             'jumlah_rekening_tersimpan' => $jumlahRekeningTersimpan,
             'jumlah_rekening_akar' => $jumlahAkar,
+            'jumlah_rekening_diharapkan' => $jumlahRekeningDiharapkan,
         ];
     }
 
