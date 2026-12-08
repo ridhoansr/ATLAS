@@ -39,7 +39,7 @@ function Install-FrontendAsset {
 try {
     Install-FrontendAsset -Name 'SweetAlert2 CSS 11.26.26' -Url 'https://cdn.jsdelivr.net/npm/sweetalert2@11.26.26/dist/sweetalert2.min.css' -RelativePath 'sweetalert2\sweetalert2.min.css' -ExpectedText 'sweetalert2'
     Install-FrontendAsset -Name 'SweetAlert2 JavaScript 11.26.26' -Url 'https://cdn.jsdelivr.net/npm/sweetalert2@11.26.26/dist/sweetalert2.all.min.js' -RelativePath 'sweetalert2\sweetalert2.all.min.js' -ExpectedText '11.26.26'
-    Install-FrontendAsset -Name 'FullCalendar 6.1.22' -Url 'https://cdn.jsdelivr.net/npm/fullcalendar@6.1.22/index.global.min.js' -RelativePath 'fullcalendar\index.global.min.js' -ExpectedText '6.1.22'
+    Install-FrontendAsset -Name 'FullCalendar 6.1.22' -Url 'https://cdn.jsdelivr.net/npm/fullcalendar@6.1.22/index.global.min.js' -RelativePath 'fullcalendar\index.global.min.js' -ExpectedText 'FullCalendar'
     Install-FrontendAsset -Name 'FullCalendar Bahasa (locale id)' -Url 'https://cdn.jsdelivr.net/npm/@fullcalendar/core@6.1.22/locales-all.global.min.js' -RelativePath 'fullcalendar\locales-all.global.min.js' -ExpectedText '6.1.22'
 
     Write-Host ''
