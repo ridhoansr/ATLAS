@@ -133,7 +133,7 @@ class AgendaPublikController extends BaseController
         try {
             $data = (new LayananHariLibur())->kalender($dari, $sampai);
             return $this->response->setJSON(['berhasil' => true, 'data' => $data]);
-        } catch (\\RuntimeException $e) {
+        } catch (\RuntimeException $e) {
             return $this->response->setStatusCode(422)->setJSON(['berhasil' => false, 'pesan' => $e->getMessage()]);
         } catch (Throwable $e) {
             log_message('error', 'Memuat hari libur publik gagal: {pesan}', ['pesan' => $e->getMessage()]);
