@@ -1,110 +1,189 @@
-<!doctype html>
-<html lang="id">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#172b4d">
-    <title><?= esc($judul) ?> | ATLAS</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-    <style>
-        :root{--atlas-navy:#172b4d;--atlas-blue:#24466d;--atlas-cyan:#49b7c8}
-        body{background:#f3f6fa;color:#24364b}
-        .public-hero{background:radial-gradient(circle at 85% 20%,#327b98 0,transparent 32%),linear-gradient(120deg,var(--atlas-navy),var(--atlas-blue));color:#fff;border-radius:0 0 28px 28px}
-        .public-card{border:1px solid #e8edf3;border-radius:18px;box-shadow:0 8px 28px #172b4d0c}
-        .agenda-date{min-width:72px;background:#eef5fa;border-radius:13px;color:var(--atlas-blue)}
-        .agenda-date .day{font-size:1.65rem;line-height:1.1;font-weight:750}
-        .agenda-type{color:#267b91;background:#e8f7fa}
-        .search-box{max-width:420px}
-        .muted-icon{color:#7890a8}
-        @media(max-width:575px){.public-hero{border-radius:0 0 20px 20px}.agenda-date{min-width:60px}}
-    </style>
-</head>
-<body>
-<header class="public-hero py-5 mb-4">
-    <div class="container">
-        <div class="d-flex align-items-center gap-2 small text-info fw-semibold mb-3"><i class="bi bi-grid-1x2-fill"></i> ATLAS <span class="text-white-50">/ OFFICE</span></div>
-        <h1 class="display-6 fw-bold mb-2">Agenda Kegiatan</h1>
-        <p class="text-white-50 mb-4">Informasi jadwal dan kegiatan yang dipublikasikan oleh ATLAS.</p>
-        <nav class="d-flex flex-wrap gap-2">
-            <a href="<?= site_url('agenda') ?>" class="btn btn-light btn-sm rounded-pill px-3"><i class="bi bi-calendar3 me-1"></i> Agenda</a>
-            <a href="<?= site_url('tugas') ?>" class="btn btn-outline-light btn-sm rounded-pill px-3"><i class="bi bi-list-check me-1"></i> Progres Tugas</a>
-        </nav>
-    </div>
-</header>
-<main class="container pb-5">\n
-    <?php if (!empty($kesalahanFilter)): ?>
-        <div class="alert alert-warning public-card" role="alert"><i class="bi bi-exclamation-triangle-fill me-2"></i><?= esc($kesalahanFilter) ?></div>
-    <?php endif ?>
-    <section class="public-card bg-white p-3 p-md-4 mb-3">
-        <form method="get" action="<?= site_url('agenda') ?>" class="row g-3 align-items-end">
-            <div class="col-12"><h2 class="h6 fw-bold mb-0"><i class="bi bi-funnel me-1"></i> Filter Arsip Agenda</h2><small class="text-secondary">Gunakan rentang tanggal atau tahun. Jika keduanya diisi, tahun harus sesuai dengan rentang tanggal.</small></div>
-            <div class="col-12 col-md-4"><label for="tanggal_dari" class="form-label small fw-semibold">Tanggal mulai</label><input type="date" class="form-control" id="tanggal_dari" name="tanggal_dari" value="<?= esc($tanggalDari) ?>"></div>
-            <div class="col-12 col-md-4"><label for="tanggal_sampai" class="form-label small fw-semibold">Tanggal akhir</label><input type="date" class="form-control" id="tanggal_sampai" name="tanggal_sampai" value="<?= esc($tanggalSampai) ?>"></div>
-            <div class="col-12 col-md-2"><label for="tahun" class="form-label small fw-semibold">Tahun</label><input type="number" min="1900" max="2200" class="form-control" id="tahun" name="tahun" value="<?= esc($filterTahun) ?>" placeholder="Kosong = tahun berjalan"></div>
-            <div class="col-12 col-md-2 d-flex gap-2"><button class="btn btn-primary flex-grow-1" type="submit"><i class="bi bi-search me-1"></i> Terapkan</button><a class="btn btn-outline-secondary" href="<?= site_url('agenda') ?>" title="Reset filter"><i class="bi bi-arrow-counterclockwise"></i></a></div>
-        </form>
-    </section>
+<?= $this->extend('atlas/layout') ?>
 
-    <section class="public-card bg-white p-3 p-md-4 mb-3">
-        <div class="d-flex flex-column flex-md-row gap-3 justify-content-between align-items-md-center">
-            <div><h2 class="h5 fw-bold mb-1">Daftar Agenda</h2><p class="small text-secondary mb-0">Agenda ditampilkan berdasarkan tahun atau rentang tanggal yang dipilih.</p></div>
-            <div class="input-group search-box">
-                <span class="input-group-text bg-white"><i class="bi bi-search muted-icon"></i></span>
-                <input type="search" id="cariAgendaPublik" class="form-control" placeholder="Cari judul, jenis, atau lokasi..." aria-label="Cari agenda">
+<?= $this->section('konten') ?>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.css">
+<style>
+.agenda-publik-toolbar .form-select,.agenda-publik-toolbar .form-control{min-width:135px}
+.agenda-publik-toolbar .form-control[type=search]{min-width:210px}
+#kalender-agenda-publik{min-height:420px}
+.agenda-publik-list-item{display:flex;gap:14px;padding:14px;border:1px solid var(--bs-border-color);border-radius:12px;background:var(--bs-body-bg)}
+.agenda-publik-date{flex:0 0 58px;text-align:center;border-radius:10px;background:var(--bs-tertiary-bg);padding:8px;color:var(--bs-primary)}
+.agenda-publik-date strong{display:block;font-size:1.35rem;line-height:1.3}
+.agenda-publik-meta{display:flex;flex-wrap:wrap;gap:12px;color:var(--bs-secondary-color);font-size:.82rem}
+.agenda-publik-meta i{margin-right:4px}
+@media(max-width:767px){#kalender-agenda-publik{min-height:360px}.fc .fc-toolbar{flex-wrap:wrap;gap:8px}.fc .fc-toolbar-title{font-size:1.1rem}}
+</style>
+
+<div class="card atlas-card mb-3">
+    <div class="card-body">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+            <div>
+                <h4 class="mb-1 fw-semibold">Agenda OFFICE</h4>
+                <div class="small text-secondary">Kalender dan informasi agenda yang dapat diakses publik · Hanya lihat</div>
             </div>
+            <span class="badge text-bg-success"><i class="bi bi-eye me-1"></i>Mode Publik</span>
         </div>
-    </section>
-    <section id="daftarAgendaPublik" class="d-grid gap-3">
+
+        <?php if (!empty($kesalahanFilter)): ?>
+            <div class="alert alert-warning mb-3" role="alert"><i class="bi bi-exclamation-triangle-fill me-2"></i><?= esc($kesalahanFilter) ?></div>
+        <?php endif ?>
+
+        <form method="get" action="<?= site_url('agenda') ?>" class="agenda-publik-toolbar">
+            <div class="row g-2 align-items-end">
+                <div class="col-12 col-lg-3">
+                    <label for="agenda-publik-q" class="form-label small mb-1">Pencarian</label>
+                    <input type="search" class="form-control form-control-sm" id="agenda-publik-q" name="q" value="<?= esc($kataKunci) ?>" placeholder="Cari agenda...">
+                </div>
+                <div class="col-6 col-lg-2">
+                    <label for="agenda-publik-status" class="form-label small mb-1">Status</label>
+                    <select class="form-select form-select-sm" id="agenda-publik-status" name="status">
+                        <option value="">Semua status</option>
+                        <?php foreach (['TERJADWAL'=>'Terjadwal','BERLANGSUNG'=>'Berlangsung','SELESAI'=>'Selesai','DITUNDA'=>'Ditunda'] as $nilai=>$label): ?>
+                            <option value="<?= esc($nilai) ?>" <?= $filterStatus === $nilai ? 'selected' : '' ?>><?= esc($label) ?></option>
+                        <?php endforeach ?>
+                    </select>
+                </div>
+                <div class="col-6 col-lg-2">
+                    <label for="agenda-publik-jenis" class="form-label small mb-1">Jenis</label>
+                    <select class="form-select form-select-sm" id="agenda-publik-jenis" name="jenis_agenda_id">
+                        <option value="">Semua jenis</option>
+                        <?php foreach ($daftarJenis as $jenis): ?>
+                            <option value="<?= (int) $jenis['id'] ?>" <?= $filterJenis === (int) $jenis['id'] ? 'selected' : '' ?>><?= esc($jenis['nama_jenis']) ?></option>
+                        <?php endforeach ?>
+                    </select>
+                </div>
+                <div class="col-6 col-lg-2">
+                    <label for="agenda-publik-pola" class="form-label small mb-1">Pola pengulangan</label>
+                    <select class="form-select form-select-sm" id="agenda-publik-pola" name="aturan_pengulangan">
+                        <option value="">Semua pola</option>
+                        <?php foreach (['TIDAK'=>'Tidak berulang','HARIAN'=>'Harian','MINGGUAN'=>'Mingguan','BULANAN'=>'Bulanan','TAHUNAN'=>'Tahunan'] as $nilai=>$label): ?>
+                            <option value="<?= esc($nilai) ?>" <?= $filterPola === $nilai ? 'selected' : '' ?>><?= esc($label) ?></option>
+                        <?php endforeach ?>
+                    </select>
+                </div>
+                <div class="col-6 col-lg-1">
+                    <label for="agenda-publik-tahun" class="form-label small mb-1">Tahun</label>
+                    <select class="form-select form-select-sm" id="agenda-publik-tahun" name="tahun">
+                        <?php for ($y = $tahunMaksimum; $y >= $tahunMinimum; $y--): ?>
+                            <option value="<?= $y ?>" <?= (int) $filterTahun === $y ? 'selected' : '' ?>><?= $y ?></option>
+                        <?php endfor ?>
+                    </select>
+                </div>
+                <div class="col-12 col-lg-2 d-flex gap-2">
+                    <button class="btn btn-sm btn-primary flex-grow-1" type="submit"><i class="bi bi-search me-1"></i>Filter</button>
+                    <a class="btn btn-sm btn-outline-secondary" href="<?= site_url('agenda') ?>" title="Reset filter"><i class="bi bi-arrow-counterclockwise"></i></a>
+                </div>
+            </div>
+            <div class="row g-2 align-items-end mt-1">
+                <div class="col-6 col-md-3">
+                    <label for="agenda-publik-dari" class="form-label small mb-1">Tanggal mulai</label>
+                    <input type="date" class="form-control form-control-sm" id="agenda-publik-dari" name="tanggal_dari" value="<?= esc($tanggalDari) ?>">
+                </div>
+                <div class="col-6 col-md-3">
+                    <label for="agenda-publik-sampai" class="form-label small mb-1">Tanggal akhir</label>
+                    <input type="date" class="form-control form-control-sm" id="agenda-publik-sampai" name="tanggal_sampai" value="<?= esc($tanggalSampai) ?>">
+                </div>
+                <div class="col-12 col-md-6">
+                    <div class="form-text">Pilih rentang tanggal atau tahun. Jika keduanya diisi, tahun harus sesuai dengan tahun pada tanggal mulai dan akhir.</div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card atlas-card mb-3">
+    <div class="card-header bg-white d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <div><h5 class="mb-0 fw-semibold">Kalender Agenda</h5><small class="text-secondary">Pilih Bulan, Minggu, Hari, atau Daftar untuk melihat jadwal</small></div>
+        <span class="badge text-bg-light"><?= count($daftarAgenda) ?> agenda</span>
+    </div>
+    <div class="card-body">
+        <div id="kalender-agenda-publik"></div>
+    </div>
+</div>
+
+<div class="card atlas-card">
+    <div class="card-header bg-white"><h5 class="mb-0 fw-semibold">Daftar Agenda</h5></div>
+    <div class="card-body">
         <?php if (empty($daftarAgenda)): ?>
-            <div class="public-card bg-white text-center text-secondary p-5"><i class="bi bi-calendar2-x fs-1 d-block mb-2"></i>Belum ada agenda yang dipublikasikan.</div>
+            <div class="text-center text-secondary py-5"><i class="bi bi-calendar2-x fs-2 d-block mb-2"></i>Tidak ada agenda pada filter yang dipilih.</div>
         <?php else: ?>
-            <?php foreach ($daftarAgenda as $agenda): ?>
-                <?php
-                    $tanggal = strtotime($agenda['tanggal_mulai']);
-                    $kataCari = strtolower(($agenda['judul_agenda'] ?? '') . ' ' . ($agenda['nama_jenis'] ?? '') . ' ' . ($agenda['lokasi'] ?? '') . ' ' . ($agenda['deskripsi'] ?? ''));
-                ?>
-                <article class="public-card bg-white p-3 p-md-4 agenda-publik-item" data-cari="<?= esc($kataCari, 'attr') ?>">
-                    <div class="d-flex gap-3">
-                        <div class="agenda-date text-center p-2 flex-shrink-0 align-self-start">
-                            <div class="small fw-semibold text-uppercase"><?= esc(date('M', $tanggal)) ?></div>
-                            <div class="day"><?= esc(date('d', $tanggal)) ?></div>
-                            <div class="small"><?= esc(date('Y', $tanggal)) ?></div>
+            <div class="d-grid gap-2">
+                <?php foreach ($daftarAgenda as $agenda): ?>
+                    <?php $tanggal = strtotime($agenda['tanggal_mulai']); ?>
+                    <article class="agenda-publik-list-item">
+                        <div class="agenda-publik-date">
+                            <strong><?= esc(date('d', $tanggal)) ?></strong>
+                            <span class="small text-uppercase"><?= esc(date('M Y', $tanggal)) ?></span>
                         </div>
                         <div class="flex-grow-1 min-w-0">
-                            <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
-                                <span class="badge agenda-type rounded-pill"><?= esc($agenda['nama_jenis'] ?: 'Agenda') ?></span>
-                                <?php if ((int) $agenda['sepanjang_hari'] === 1): ?><span class="badge text-bg-light rounded-pill">Sepanjang hari</span><?php endif ?>
+                            <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                                <strong><?= esc($agenda['judul']) ?></strong>
+                                <span class="badge text-bg-light"><?= esc($agenda['jenis']) ?></span>
+                                <span class="badge text-bg-secondary"><?= esc(str_replace('_', ' ', $agenda['status'])) ?></span>
                             </div>
-                            <h3 class="h5 fw-bold mb-2"><?= esc($agenda['judul_agenda']) ?></h3>
-                            <?php if (!empty($agenda['deskripsi'])): ?><p class="text-secondary mb-3"><?= nl2br(esc($agenda['deskripsi'])) ?></p><?php endif ?>
-                            <div class="d-flex flex-wrap gap-3 small text-secondary">
-                                <span><i class="bi bi-calendar3 me-1 muted-icon"></i><?= esc(date('d/m/Y', strtotime($agenda['tanggal_mulai']))) ?><?= $agenda['tanggal_selesai'] !== $agenda['tanggal_mulai'] ? ' – ' . esc(date('d/m/Y', strtotime($agenda['tanggal_selesai']))) : '' ?></span>
-                                <?php if ((int) $agenda['sepanjang_hari'] !== 1 && !empty($agenda['waktu_mulai'])): ?>
-                                    <span><i class="bi bi-clock me-1 muted-icon"></i><?= esc(substr($agenda['waktu_mulai'], 0, 5)) ?><?= !empty($agenda['waktu_selesai']) ? ' – ' . esc(substr($agenda['waktu_selesai'], 0, 5)) : '' ?></span>
-                                <?php endif ?>
-                                <?php if (!empty($agenda['lokasi'])): ?><span><i class="bi bi-geo-alt me-1 muted-icon"></i><?= esc($agenda['lokasi']) ?></span><?php endif ?>
+                            <?php if ($agenda['deskripsi'] !== ''): ?><p class="text-secondary small mb-2"><?= nl2br(esc($agenda['deskripsi'])) ?></p><?php endif ?>
+                            <div class="agenda-publik-meta">
+                                <span><i class="bi bi-calendar3"></i><?= esc(date('d/m/Y', strtotime($agenda['tanggal_mulai']))) ?><?= $agenda['tanggal_selesai'] !== $agenda['tanggal_mulai'] ? ' – ' . esc(date('d/m/Y', strtotime($agenda['tanggal_selesai']))) : '' ?></span>
+                                <span><i class="bi bi-clock"></i><?= (int) $agenda['sepanjang_hari'] === 1 ? 'Sepanjang hari' : esc(substr((string) ($agenda['waktu_mulai'] ?? '--:--'), 0, 5) . (!empty($agenda['waktu_selesai']) ? ' – ' . substr($agenda['waktu_selesai'], 0, 5) : '')) ?></span>
+                                <?php if ($agenda['lokasi'] !== ''): ?><span><i class="bi bi-geo-alt"></i><?= esc($agenda['lokasi']) ?></span><?php endif ?>
                             </div>
                         </div>
-                    </div>
-                </article>
-            <?php endforeach ?>
+                    </article>
+                <?php endforeach ?>
+            </div>
         <?php endif ?>
-        <div id="agendaPublikKosong" class="public-card bg-white text-center text-secondary p-4 d-none">Tidak ada agenda yang cocok dengan pencarian.</div>
-    </section>
-</main>
-<footer class="container text-center small text-secondary pb-4">ATLAS · Adaptive Task, Life &amp; Activity System</footer>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script>
-document.getElementById('cariAgendaPublik')?.addEventListener('input', function () {
-    const kata = this.value.trim().toLowerCase();
-    let terlihat = 0;
-    document.querySelectorAll('.agenda-publik-item').forEach(function (item) {
-        const cocok = item.dataset.cari.includes(kata);
-        item.classList.toggle('d-none', !cocok);
-        if (cocok) terlihat++;
+document.addEventListener('DOMContentLoaded', function () {
+    const sumber = <?= json_encode($daftarAgenda, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT) ?>;
+    const kalenderEl = document.getElementById('kalender-agenda-publik');
+    if (!kalenderEl || typeof FullCalendar === 'undefined') return;
+
+    const events = sumber.map(function (item, index) {
+        return {
+            id: String(item.id) + '-' + index,
+            title: item.judul,
+            start: item.sepanjang_hari ? item.tanggal_mulai : item.tanggal_mulai + (item.waktu_mulai ? 'T' + item.waktu_mulai : ''),
+            end: item.sepanjang_hari ? item.tanggal_selesai : (item.waktu_selesai ? item.tanggal_selesai + 'T' + item.waktu_selesai : undefined),
+            allDay: Boolean(item.sepanjang_hari),
+            backgroundColor: item.warna || '#2878C7',
+            borderColor: item.warna || '#2878C7',
+            extendedProps: item
+        };
     });
-    document.getElementById('agendaPublikKosong')?.classList.toggle('d-none', terlihat !== 0);
+
+    new FullCalendar.Calendar(kalenderEl, {
+        initialView: 'dayGridMonth',
+        initialDate: <?= json_encode($tanggalKalenderAwal) ?>,
+        locale: 'id',
+        height: 'auto',
+        firstDay: 1,
+        dayMaxEvents: 3,
+        headerToolbar: {left:'prev,next today',center:'title',right:'dayGridMonth,timeGridWeek,timeGridDay,listMonth'},
+        buttonText: {today:'Hari ini',month:'Bulan',week:'Minggu',day:'Hari',list:'Daftar'},
+        events: events,
+        eventClick: function (info) {
+            const a = info.event.extendedProps;
+            const tanggal = a.tanggal_mulai + (a.tanggal_selesai !== a.tanggal_mulai ? ' – ' + a.tanggal_selesai : '');
+            const waktu = a.sepanjang_hari ? 'Sepanjang hari' : (a.waktu_mulai || 'Waktu belum ditentukan') + (a.waktu_selesai ? ' – ' + a.waktu_selesai : '');
+            Swal.fire({
+                title: a.judul,
+                html: '<div class="text-start">' +
+                    '<p class="mb-2"><span class="badge text-bg-light">' + String(a.jenis).replace(/[&<>"]/g, '') + '</span></p>' +
+                    '<p><i class="bi bi-calendar3 me-2"></i>' + tanggal + '</p>' +
+                    '<p><i class="bi bi-clock me-2"></i>' + waktu + '</p>' +
+                    (a.lokasi ? '<p><i class="bi bi-geo-alt me-2"></i>' + String(a.lokasi).replace(/[&<>"]/g, '') + '</p>' : '') +
+                    (a.deskripsi ? '<div class="border-top pt-3 text-secondary">' + String(a.deskripsi).replace(/</g, '&lt;').replace(/\n/g, '<br>') + '</div>' : '') +
+                    '</div>',
+                confirmButtonText:'Tutup',
+                confirmButtonColor:'#24466d'
+            });
+        }
+    }).render();
 });
 </script>
-</body>
-</html>
+<?= $this->endSection() ?>
