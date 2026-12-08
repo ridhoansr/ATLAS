@@ -351,4 +351,89 @@ class DpaImporController extends BaseController
         ]);
     }
 
+    /**
+     * Menyimpan koreksi metadata dan kandidat rekening hasil ekstraksi.
+     * Koreksi hanya memperbarui data staging; belum membuat atau mengaktifkan versi DPA.
+     */
+    public function simpanKoreksi(int $id): ResponseInterface
+    {
+        if (!$this->boleh('impor')) {
+            return $this->json(['berhasil' => false, 'pesan' => 'Anda tidak memiliki izin mengoreksi hasil impor.'], 403);
+        }
+
+        $db = db_connect();
+        $impor = $db->table('dpa_impor i')
+            ->select('i.id, i.status_impor, i.hasil_ekstraksi, d.workspace_id')
+            ->join('dpa d', 'd.id = i.dpa_id')
+            ->where('i.id', $id)
+            ->where('d.workspace_id', $this->workspaceId())
+            ->get()->getRowArray();
+
+        if (!$impor) return $this->json(['berhasil' => false, 'pesan' => 'Dokumen impor tidak ditemukan.'], 404);
+        if ($impor['status_impor'] !== 'HASIL_EKSTRAKSI') {
+            return $this->json(['berhasil' => false, 'pesan' => 'Hanya hasil ekstraksi yang dapat dikoreksi.'], 409);
+        }
+
+        $payload = json_decode((string) $this->request->getPost('hasil_koreksi'), true);
+        if (!is_array($payload) || !isset($payload['kandidat_rekening']) || !is_array($payload['kandidat_rekening'])) {
+            return $this->json(['berhasil' => false, 'pesan' => 'Format koreksi hasil ekstraksi tidak valid.'], 422);
+        }
+        if (count($payload['kandidat_rekening']) < 1 || count($payload['kandidat_rekening']) > 5000) {
+            return $this->json(['berhasil' => false, 'pesan' => 'Jumlah kandidat rekening tidak valid.'], 422);
+        }
+
+        foreach ($payload['kandidat_rekening'] as $i => &$rekening) {
+            if (!is_array($rekening)) {
+                return $this->json(['berhasil' => false, 'pesan' => 'Baris rekening ke-' . ($i + 1) . ' tidak valid.'], 422);
+            }
+            $kode = trim((string) ($rekening['kode'] ?? ''));
+            $uraian = trim((string) ($rekening['uraian'] ?? ''));
+            if (!preg_match('/^\d+(?:\.\d+){0,8}$/', $kode) || $uraian === '' || mb_strlen($uraian) > 500) {
+                return $this->json(['berhasil' => false, 'pesan' => 'Kode atau uraian rekening pada baris ke-' . ($i + 1) . ' tidak valid.'], 422);
+            }
+            foreach (['pagu', 'pagu_sebelum', 'pagu_sesudah', 'selisih'] as $kolom) {
+                $nilai = trim((string) ($rekening[$kolom] ?? ''));
+                if ($nilai !== '' && !preg_match('/^-?[\d.]+(?:,\d{1,2})?$/', $nilai)) {
+                    return $this->json(['berhasil' => false, 'pesan' => 'Format nominal ' . $kolom . ' pada baris ke-' . ($i + 1) . ' tidak valid.'], 422);
+                }
+                $rekening[$kolom] = $nilai === '' ? null : $nilai;
+            }
+            $rekening['kode'] = $kode;
+            $rekening['uraian'] = $uraian;
+            $rekening['perlu_pemeriksaan'] = true;
+        }
+        unset($rekening);
+
+        $lama = json_decode((string) $impor['hasil_ekstraksi'], true) ?: [];
+        $lama['kandidat_rekening'] = $payload['kandidat_rekening'];
+        if (isset($payload['kegiatan']) && is_array($payload['kegiatan'])) {
+            $lama['kegiatan'] = $payload['kegiatan'];
+            $lama['kegiatan_terbaca'] = trim((string) ($payload['kegiatan']['kode'] ?? '') . ' - ' . (string) ($payload['kegiatan']['uraian'] ?? ''), ' -');
+        }
+        if (isset($payload['subkegiatan']) && is_array($payload['subkegiatan'])) {
+            $lama['subkegiatan'] = $payload['subkegiatan'];
+            $pertama = $payload['subkegiatan'][0] ?? null;
+            $lama['subkegiatan_terbaca'] = is_array($pertama)
+                ? trim((string) ($pertama['kode'] ?? '') . ' - ' . (string) ($pertama['uraian'] ?? ''), ' -')
+                : null;
+        }
+
+        $db->table('dpa_impor')->where('id', $id)->update([
+            'hasil_ekstraksi' => json_encode($lama, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR),
+            'hasil_validasi' => json_encode([
+                'status' => 'KOREKSI_HASIL_EKSTRAKSI',
+                'jumlah_kandidat_rekening' => count($lama['kandidat_rekening']),
+                'dikoreksi_oleh' => (int) session()->get('pengguna_id'),
+                'dikoreksi_pada' => date('Y-m-d H:i:s'),
+            ], JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR),
+            'diubah_pada' => date('Y-m-d H:i:s'),
+        ]);
+
+        if ($db->affectedRows() < 0) {
+            return $this->json(['berhasil' => false, 'pesan' => 'Koreksi hasil ekstraksi gagal disimpan.'], 500);
+        }
+
+        return $this->json(['berhasil' => true, 'pesan' => 'Koreksi hasil ekstraksi berhasil disimpan sebagai data staging.']);
+    }
+
 }
