@@ -16,6 +16,11 @@ body{background:#f3f6fa;color:#24364b}
 .filter-actions{display:flex;gap:10px;align-items:end}
 .filter-actions .btn{white-space:nowrap}
 #kalender-agenda-publik{min-height:420px}
+#kalender-agenda-publik .fc-day-sat,#kalender-agenda-publik .fc-day-sun{background-color:rgba(220,53,69,.045)}
+#kalender-agenda-publik .fc-day-sat .fc-daygrid-day-number,#kalender-agenda-publik .fc-day-sun .fc-daygrid-day-number,#kalender-agenda-publik .fc-col-header-cell.fc-day-sat .fc-col-header-cell-cushion,#kalender-agenda-publik .fc-col-header-cell.fc-day-sun .fc-col-header-cell-cushion{color:#dc3545!important;font-weight:700}
+#kalender-agenda-publik .fc-event.event-libur-nasional{background:#dc3545!important;border-color:#dc3545!important;color:#fff!important}
+#kalender-agenda-publik .fc-event.event-cuti-bersama{background:#e69a27!important;border-color:#e69a27!important;color:#30200a!important}
+#kalender-agenda-publik .fc-event.event-libur-nasional .fc-event-title,#kalender-agenda-publik .fc-event.event-cuti-bersama .fc-event-title{font-weight:650}
 .agenda-publik-list-item{display:flex;gap:14px;padding:14px;border:1px solid #e8edf3;border-radius:12px;background:#fff}
 .agenda-publik-date{flex:0 0 58px;text-align:center;border-radius:10px;background:#eef5fa;padding:8px;color:#24466d}
 .agenda-publik-date strong{display:block;font-size:1.35rem;line-height:1.3}
@@ -105,7 +110,7 @@ body{background:#f3f6fa;color:#24364b}
 <span class="badge text-bg-light"><?= count($daftarAgenda) ?> agenda</span>
 </div>
 </div>
-<div class="p-3 p-md-4"><div id="kalender-agenda-publik"></div></div>
+<div class="p-3 p-md-4"><div class="d-flex flex-wrap gap-3 small mb-3"><span><i class="bi bi-square-fill text-danger me-1"></i>Sabtu/Minggu dan Libur Nasional</span><span><i class="bi bi-square-fill me-1" style="color:#e69a27"></i>Cuti Bersama</span></div><div id="kalender-agenda-publik"></div></div>
 </section>
 
 <section class="public-card bg-white p-3 p-md-4">
@@ -148,7 +153,22 @@ document.addEventListener('DOMContentLoaded',function(){
  const kalender=new FullCalendar.Calendar(el,{
   initialView:'dayGridMonth',initialDate:<?= json_encode($tanggalKalenderAwal) ?>,locale:'id',height:'auto',firstDay:1,dayMaxEvents:3,
   headerToolbar:{left:'prev,next today',center:'title',right:'dayGridMonth,timeGridWeek,timeGridDay,listMonth'},
-  buttonText:{today:'Hari ini',month:'Bulan',week:'Minggu',day:'Hari',list:'Daftar'},events,
+  buttonText:{today:'Hari ini',month:'Bulan',week:'Minggu',day:'Hari',list:'Daftar'},
+events:async function(info,success,failure){
+ try{
+  const awal=info.start.toISOString().slice(0,10);
+  const akhir=new Date(info.end.getTime()-86400000).toISOString().slice(0,10);
+  const parameter=new URLSearchParams({start:awal,end:akhir});
+  const respons=await fetch("<?= site_url('agenda/hari-libur') ?>".replace(/^"|"$/g,'' )+'?'+parameter.toString(),{headers:{'Accept':'application/json'}});
+  const hasil=await respons.json();
+  if(!respons.ok||!hasil.berhasil)throw new Error(hasil.pesan||'Data hari libur gagal dimuat.');
+  const eventLibur=(hasil.data||[]).map((item,i)=>{
+   const nasional=item.jenis_libur==='LIBUR_NASIONAL';
+   return {id:'libur-'+item.tanggal_libur+'-'+i,title:item.keterangan,start:item.tanggal_libur,allDay:true,backgroundColor:nasional?'#dc3545':'#e69a27',borderColor:nasional?'#dc3545':'#e69a27',classNames:[nasional?'event-libur-nasional':'event-cuti-bersama'],extendedProps:{tipe_event:'HARI_LIBUR',jenis_libur:item.jenis_libur,keterangan:item.keterangan}};
+  });
+  success(events.concat(eventLibur));
+ }catch(error){console.warn('Hari libur publik gagal dimuat:',error);success(events);}
+},
   dateClick:function(info){
    if(!modeRentang)return;
    const tanggal=info.dateStr.slice(0,10);
@@ -160,6 +180,7 @@ document.addEventListener('DOMContentLoaded',function(){
   },
   eventClick:function(info){
    const a=info.event.extendedProps;
+   if(a.tipe_event==='HARI_LIBUR'){Swal.fire({title:a.jenis_libur==='CUTI_BERSAMA'?'Cuti Bersama':'Libur Nasional',text:a.keterangan,icon:'info',confirmButtonText:'Tutup',confirmButtonColor:'#24466d'});return;}
    const aman=s=>String(s??'').replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
    const tanggal=a.tanggal_mulai+(a.tanggal_selesai!==a.tanggal_mulai?' – '+a.tanggal_selesai:'');
    const waktu=a.sepanjang_hari?'Sepanjang hari':(a.waktu_mulai||'Waktu belum ditentukan')+(a.waktu_selesai?' – '+a.waktu_selesai:'');
