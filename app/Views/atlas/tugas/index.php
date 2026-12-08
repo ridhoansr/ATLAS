@@ -52,7 +52,7 @@
 .item-toolbar .btn{--bs-btn-padding-y:.2rem;--bs-btn-padding-x:.45rem}
 @media(max-width:575px){.item-anak{margin-left:10px;padding-left:9px}.item-toolbar{flex-wrap:wrap}}
 </style>
-<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.6/Sortable.min.js"></script>
+<script src="<?= base_url('assets/sortablejs/Sortable.min.js') ?>?v=1.15.6"></script>
 <script>
 document.addEventListener('DOMContentLoaded',()=>{
  const base='<?= site_url('office/tugas') ?>';
