@@ -38,10 +38,10 @@ function Install-FrontendAsset {
 }
 
 try {
-    Install-FrontendAsset -Name 'SweetAlert2 CSS 11.26.26' -Url 'https://cdn.jsdelivr.net/npm/sweetalert2@11.26.26/dist/sweetalert2.min.css' -RelativePath 'sweetalert2\sweetalert2.min.css' -ExpectedText 'sweetalert2'
+    Install-FrontendAsset -Name 'SweetAlert2 CSS 11.26.26' -Url 'https://cdn.jsdelivr.net/npm/sweetalert2@11.26.26/dist/sweetalert2.min.css' -RelativePath 'sweetalert2\sweetalert2.min.css' -ExpectedText 'swal2-popup'
     Install-FrontendAsset -Name 'SweetAlert2 JavaScript 11.26.26' -Url 'https://cdn.jsdelivr.net/npm/sweetalert2@11.26.26/dist/sweetalert2.all.min.js' -RelativePath 'sweetalert2\sweetalert2.all.min.js' -ExpectedText 'SweetAlert2'
     Install-FrontendAsset -Name 'FullCalendar 6.1.22' -Url 'https://cdn.jsdelivr.net/npm/fullcalendar@6.1.22/index.global.min.js' -RelativePath 'fullcalendar\index.global.min.js' -ExpectedText 'FullCalendar'
-    Install-FrontendAsset -Name 'FullCalendar Bahasa (locale id)' -Url 'https://cdn.jsdelivr.net/npm/@fullcalendar/core@6.1.22/locales-all.global.min.js' -RelativePath 'fullcalendar\locales-all.global.min.js' -ExpectedText 'locale'
+    Install-FrontendAsset -Name 'FullCalendar Bahasa (locale id)' -Url 'https://cdn.jsdelivr.net/npm/@fullcalendar/core@6.1.22/locales-all.global.min.js' -RelativePath 'fullcalendar\locales-all.global.min.js' -ExpectedText 'globalLocales'
     Install-FrontendAsset -Name 'SortableJS 1.15.6' -Url 'https://cdn.jsdelivr.net/npm/sortablejs@1.15.6/Sortable.min.js' -RelativePath 'sortablejs\Sortable.min.js' -ExpectedText 'Sortable'
 
     Write-Host ''
