@@ -131,9 +131,7 @@ body{background:#f3f6fa;color:#24364b}
 </ul>
 <div class="small text-secondary mb-3">Agenda tahun <?= esc($filterTahun) ?> yang belum ditandai selesai, termasuk agenda yang tanggalnya telah lewat.</div>
 <div id="agenda-publik-daftar-kosong" class="text-center text-secondary py-4 d-none">Tidak ada agenda pada kelompok ini untuk tahun <?= esc($filterTahun) ?>.</div>
-<?php if (empty($daftarAgenda)): ?>
-<div class="text-center text-secondary py-5"><i class="bi bi-calendar2-x fs-2 d-block mb-2"></i>Tidak ada agenda pada filter yang dipilih.</div>
-<?php else: ?>
+<?php if (!empty($daftarAgenda)): ?>
 <div class="d-grid gap-2">
 <?php foreach ($daftarAgenda as $agenda): $tanggal=strtotime($agenda['tanggal_mulai']); $kelompokAgenda=($agenda['status']==='SELESAI'?'SELESAI':($agenda['tanggal_mulai'] > date('Y-m-d')?'DATANG':'BERLANGSUNG')); $statusTampilan=$kelompokAgenda==='BERLANGSUNG'?'BERLANGSUNG':$agenda['status']; ?>
 <article class="agenda-publik-list-item" data-kelompok="<?= esc($kelompokAgenda) ?>">
