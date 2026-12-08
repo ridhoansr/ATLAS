@@ -67,5 +67,5 @@
         </div>
     </div>
 </div>
-<script src="<?= base_url('assets/js/dpa-impor.js') ?>?v=1.0.0"></script>
+<script src="<?= base_url('assets/js/dpa-impor.js') ?>?v=1.1.0"></script>
 <?= $this->endSection() ?>
