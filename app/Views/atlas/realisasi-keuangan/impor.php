@@ -6,6 +6,7 @@
      data-url-ekstrak="<?= site_url('office/realisasi-keuangan/impor') ?>"
      data-url-pratinjau="<?= site_url('office/realisasi-keuangan/impor') ?>"
      data-url-koreksi="<?= site_url('office/realisasi-keuangan/impor') ?>"
+     data-url-draft="<?= site_url('office/realisasi-keuangan/impor') ?>"
      data-url-kembali="<?= site_url('office/realisasi-keuangan') ?>">
     <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
         <div>
@@ -67,5 +68,5 @@
         </div>
     </div>
 </div>
-<script src="<?= base_url('assets/js/dpa-impor.js') ?>?v=1.1.0"></script>
+<script src="<?= base_url('assets/js/dpa-impor.js') ?>?v=1.2.0"></script>
 <?= $this->endSection() ?>
