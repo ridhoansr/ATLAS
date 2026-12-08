@@ -114,8 +114,26 @@ class LayananAgenda
             ->where('a.dihapus_pada', null);
 
         $this->terapkanFilterAgenda($builder, $filter);
+        if (!empty($filter['tahun']) && ctype_digit((string) $filter['tahun'])) {
+            $tahun = (int) $filter['tahun'];
+            $builder->where('a.tanggal_mulai <=', $tahun . '-12-31')
+                ->where('a.tanggal_selesai >=', $tahun . '-01-01');
+        }
         if (!empty($filter['tanggal_dari'])) $builder->where('a.tanggal_selesai >=', $filter['tanggal_dari']);
         if (!empty($filter['tanggal_sampai'])) $builder->where('a.tanggal_mulai <=', $filter['tanggal_sampai']);
+
+        $kelompok = strtoupper((string) ($filter['kelompok'] ?? ''));
+        $hariIni = date('Y-m-d');
+        if ($kelompok === 'SELESAI') {
+            $builder->where('a.status_agenda', 'SELESAI');
+        } elseif ($kelompok === 'DATANG') {
+            $builder->where('a.status_agenda !=', 'SELESAI')
+                ->where('a.tanggal_mulai >', $hariIni);
+        } elseif ($kelompok === 'BERLANGSUNG') {
+            // Agenda yang telah lewat tetap aktif sampai Admin menandainya selesai.
+            $builder->where('a.status_agenda !=', 'SELESAI')
+                ->where('a.tanggal_mulai <=', $hariIni);
+        }
 
         $total = (clone $builder)->countAllResults();
         $data = $builder->orderBy('a.tanggal_mulai', 'ASC')
@@ -218,6 +236,40 @@ class LayananAgenda
 
             if ($this->db->transStatus() === false) {
                 throw new RuntimeException('Agenda gagal dipulihkan.');
+            }
+            $this->db->transCommit();
+        } catch (Throwable $e) {
+            $this->db->transRollback();
+            throw $e;
+        }
+    }
+
+    /**
+     * Menandai seluruh agenda/seri sebagai selesai tanpa mengarsipkan atau menghapusnya.
+     */
+    public function tandaiSelesai(int $agendaId, int $workspaceId, int $penggunaId): void
+    {
+        $lama = $this->ambilAgenda($agendaId, $workspaceId);
+        if (($lama['status_agenda'] ?? '') === 'SELESAI') {
+            throw new RuntimeException('Agenda sudah ditandai selesai.');
+        }
+
+        $sekarang = date('Y-m-d H:i:s');
+        $this->db->transBegin();
+        try {
+            $this->db->table('agenda')->where('id', $agendaId)
+                ->where('workspace_id', $workspaceId)
+                ->update([
+                    'status_agenda' => 'SELESAI',
+                    'diubah_oleh' => $penggunaId,
+                    'diubah_pada' => $sekarang,
+                ]);
+            $this->catatRiwayat($agendaId, 'AGENDA_DITANDAI_SELESAI', $lama, [
+                'status_agenda' => 'SELESAI',
+            ], $penggunaId, $sekarang);
+
+            if ($this->db->transStatus() === false) {
+                throw new RuntimeException('Agenda gagal ditandai selesai.');
             }
             $this->db->transCommit();
         } catch (Throwable $e) {
