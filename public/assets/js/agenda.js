@@ -616,7 +616,10 @@ document.addEventListener('DOMContentLoaded', function () {
         tanggalAwalRentang = null;
         modeRentang = false;
         kataKunci.value = '';
-        if (filterTahun) filterTahun.value = String(new Date().getFullYear());
+        if (filterTahun) {
+            filterTahun.value = String(new Date().getFullYear());
+            kalender.gotoDate(new Date());
+        }
         kelompokDaftar = 'BERLANGSUNG';
         tabDaftar.querySelectorAll('[data-kelompok]').forEach(t => t.classList.toggle('active', t.dataset.kelompok === kelompokDaftar));
         filterStatus.value = '';
@@ -642,9 +645,18 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     kataKunci.addEventListener('input', filterBerubah);
-    [filterTahun, filterStatus, filterJenis, filterPJ, filterPeserta, filterPengulangan].filter(Boolean).forEach(function (filter) {
+    [filterStatus, filterJenis, filterPJ, filterPeserta, filterPengulangan].forEach(function (filter) {
         filter.addEventListener('change', filterBerubah);
     });
+    if (filterTahun) {
+        filterTahun.addEventListener('change', function () {
+            const tahunDipilih = Number(filterTahun.value);
+            if (tahunDipilih >= 1900 && tahunDipilih <= 2200) {
+                kalender.gotoDate(new Date(tahunDipilih, 0, 1));
+            }
+            filterBerubah();
+        });
+    }
 
     document.addEventListener('keydown', function (event) {
         if (event.key === 'Escape' && modeRentang) {
