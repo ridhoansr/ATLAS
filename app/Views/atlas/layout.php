@@ -8,9 +8,10 @@
     <meta name="csrf-name" content="<?= esc(csrf_token()) ?>">
     <meta name="csrf-hash" content="<?= esc(csrf_hash()) ?>">
     <title><?= esc($judul ?? 'ATLAS') ?> | ATLAS</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/admin-lte@4.0.0/dist/css/adminlte.min.css" rel="stylesheet">
+    <link href="<?= base_url('assets/adminlte/css/adminlte.min.css') ?>?v=4.10.4" rel="stylesheet">
+    <link href="<?= base_url('assets/bootstrap-icons/bootstrap-icons.min.css') ?>?v=1.13.2" rel="stylesheet">
+    <link href="<?= base_url('assets/overlayscrollbars/css/overlayscrollbars.min.css') ?>?v=2.17.1" rel="stylesheet">
+    <link href="<?= base_url('assets/sweetalert2/sweetalert2.min.css') ?>?v=11.26.26" rel="stylesheet">
     <style>
         :root{--atlas-navy:#172b4d;--atlas-blue:#24466d;--atlas-cyan:#32b8cf;--atlas-surface:#f3f6fa}
         body{background:var(--atlas-surface)}
@@ -129,9 +130,10 @@
     </div>
     <footer class="app-footer small text-secondary"><strong>ATLAS</strong> &copy; <?= date('Y') ?>. Adaptive Task, Life & Activity System.</footer>
 </div>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/admin-lte@4.0.0/dist/js/adminlte.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="<?= base_url('assets/bootstrap/js/bootstrap.bundle.min.js') ?>?v=5.3.9"></script>
+<script src="<?= base_url('assets/overlayscrollbars/js/overlayscrollbars.browser.es6.min.js') ?>?v=2.17.1"></script>
+<script src="<?= base_url('assets/adminlte/js/adminlte.min.js') ?>?v=4.10.4"></script>
+<script src="<?= base_url('assets/sweetalert2/sweetalert2.all.min.js') ?>?v=11.26.26"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function () {
     document.querySelectorAll('.toast').forEach(function (elemen) {
