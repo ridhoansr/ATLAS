@@ -175,8 +175,18 @@ events:async function(info,success,failure){
   dateClick:function(info){
    if(!modeRentang)return;
    const tanggal=info.dateStr.slice(0,10);
-   if(!tanggalAwal){tanggalAwal=tanggal;inputDari.value=tanggal;inputSampai.value='';return;}
+   if(!tanggalAwal){
+    tanggalAwal=tanggal;inputDari.value=tanggal;inputSampai.value='';
+    kalender.getEventById('agenda-publik-rentang')?.remove();
+    kalender.addEvent({id:'agenda-publik-rentang',start:tanggal,end:tanggal,display:'background',color:'rgba(65,145,220,.28)'});
+    return;
+   }
    let awal=tanggalAwal,akhir=tanggal;if(akhir<awal)[awal,akhir]=[akhir,awal];
+   kalender.getEventById('agenda-publik-rentang')?.remove();
+   const bagianAkhir=akhir.split('-').map(Number);
+   const hariBerikutnya=new Date(bagianAkhir[0],bagianAkhir[1]-1,bagianAkhir[2]+1);
+   const akhirEksklusif=hariBerikutnya.getFullYear()+'-'+String(hariBerikutnya.getMonth()+1).padStart(2,'0')+'-'+String(hariBerikutnya.getDate()).padStart(2,'0');
+   kalender.addEvent({id:'agenda-publik-rentang',start:awal,end:akhirEksklusif,display:'background',color:'rgba(65,145,220,.28)'});
    inputDari.value=awal;inputSampai.value=akhir;tanggalAwal=null;modeRentang=false;
    tombol.classList.remove('active');tombol.innerHTML='<i class="bi bi-calendar-range me-1"></i>Pilih Rentang';
    Swal.fire({toast:true,position:'top-end',icon:'success',title:'Rentang tanggal dipilih. Tekan Terapkan filter.',showConfirmButton:false,timer:2400});
@@ -192,7 +202,7 @@ events:async function(info,success,failure){
  });
  kalender.render();
  tombol.addEventListener('click',function(){
-  modeRentang=!modeRentang;tanggalAwal=null;this.classList.toggle('active',modeRentang);
+  modeRentang=!modeRentang;tanggalAwal=null;kalender.getEventById('agenda-publik-rentang')?.remove();this.classList.toggle('active',modeRentang);
   this.innerHTML=modeRentang?'<i class="bi bi-x-circle me-1"></i>Batal pilih rentang':'<i class="bi bi-calendar-range me-1"></i>Pilih Rentang';
   if(modeRentang)Swal.fire({toast:true,position:'top-end',icon:'info',title:'Klik tanggal awal, lalu tanggal akhir pada kalender.',showConfirmButton:false,timer:2600});
  });
