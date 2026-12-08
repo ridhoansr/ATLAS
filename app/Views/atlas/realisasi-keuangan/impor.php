@@ -3,6 +3,7 @@
 <div class="container-fluid py-3" id="halamanImporDpa"
      data-url-unggah="<?= site_url('office/realisasi-keuangan/impor/unggah') ?>"
      data-url-daftar="<?= site_url('office/realisasi-keuangan/impor/daftar') ?>"
+     data-url-ekstrak="<?= site_url('office/realisasi-keuangan/impor') ?>"
      data-url-kembali="<?= site_url('office/realisasi-keuangan') ?>">
     <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
         <div>
@@ -14,7 +15,7 @@
 
     <div class="alert alert-info border-0">
         <i class="bi bi-info-circle me-2"></i>
-        Pada tahap ini sistem menyimpan PDF dan metadata unggahan. Pembacaan PDF/OCR otomatis belum diaktifkan. Dokumen tidak menjadi pagu aktif sebelum hasil ekstraksi diperiksa dan versi disetujui.
+        Pada tahap ini sistem menyimpan PDF dan metadata unggahan. Ekstraksi teks PDF tersedia jika Poppler pdftotext terpasang. OCR untuk PDF hasil pindai dan pemetaan anggaran otomatis masih dalam pengembangan. Dokumen tidak menjadi pagu aktif sebelum hasil ekstraksi diperiksa dan versi disetujui.
     </div>
 
     <div class="card atlas-card mb-4">
