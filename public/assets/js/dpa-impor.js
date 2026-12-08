@@ -28,8 +28,8 @@
             const hasil = await request(root.dataset.urlDaftar);
             tbody.innerHTML = hasil.data.length ? hasil.data.map(item => {
                 const status = item.status_impor || 'DIUNGGAH';
-                const warna = status === 'DIUNGGAH' ? 'text-bg-info' : (status === 'EKSTRAKSI_GAGAL' ? 'text-bg-danger' : (status === 'HASIL_EKSTRAKSI' ? 'text-bg-success' : 'text-bg-secondary'));
-                const tombol = ['DIUNGGAH','EKSTRAKSI_GAGAL'].includes(status) ? '<button type="button" class="btn btn-sm btn-outline-primary" data-ekstrak="'+item.id+'"><i class="bi bi-file-earmark-text me-1"></i>Ekstrak</button>' : (status === 'HASIL_EKSTRAKSI' ? '<div class="d-flex flex-column gap-1"><button type="button" class="btn btn-sm btn-outline-success" data-pratinjau="'+item.id+'"><i class="bi bi-pencil-square me-1"></i>Periksa & Koreksi</button><button type="button" class="btn btn-sm btn-primary" data-simpan-draft="'+item.id+'"><i class="bi bi-check2-circle me-1"></i>Validasi & Simpan DRAFT</button></div>' : '<span class="text-secondary small">—</span>');
+                const warna = status === 'DIUNGGAH' ? 'text-bg-info' : (status === 'EKSTRAKSI_GAGAL' || status === 'DITOLAK' ? 'text-bg-danger' : (status === 'HASIL_EKSTRAKSI' ? 'text-bg-success' : (status === 'MENUNGGU_PEMERIKSAAN' ? 'text-bg-warning' : (status === 'DISETUJUI' ? 'text-bg-primary' : 'text-bg-secondary'))));
+                const tombol = ['DIUNGGAH','EKSTRAKSI_GAGAL'].includes(status) ? '<button type="button" class="btn btn-sm btn-outline-primary" data-ekstrak="'+item.id+'"><i class="bi bi-file-earmark-text me-1"></i>Ekstrak</button>' : (status === 'HASIL_EKSTRAKSI' ? '<div class="d-flex flex-column gap-1"><button type="button" class="btn btn-sm btn-outline-success" data-pratinjau="'+item.id+'"><i class="bi bi-pencil-square me-1"></i>Periksa & Koreksi</button><button type="button" class="btn btn-sm btn-primary" data-simpan-draft="'+item.id+'"><i class="bi bi-check2-circle me-1"></i>Validasi & Simpan DRAFT</button></div>' : (status === 'MENUNGGU_PEMERIKSAAN' ? '<button type="button" class="btn btn-sm btn-outline-primary" data-pemeriksaan="'+item.id+'"><i class="bi bi-clipboard-check me-1"></i>Periksa DPA DRAFT</button>' : '<span class="text-secondary small">—</span>'));
                 return '<tr><td>'+aman(item.nama_file_asli)+'</td><td>'+aman(item.nomor_dpa)+'</td><td>'+aman(item.tahun_anggaran)+'</td><td>'+aman(item.metode_ekstraksi || '-')+'</td><td><span class="badge '+warna+'">'+aman(status)+'</span></td><td>'+aman(item.dibuat_pada)+'</td><td>'+tombol+'</td></tr>';
             }).join('') : '<tr><td colspan="7" class="text-center text-secondary py-4">Belum ada dokumen yang diunggah.</td></tr>';
         } catch (error) {
@@ -178,6 +178,53 @@
             notifikasi(error.message, 'error');
             tombol.disabled = false;
             tombol.innerHTML = '<i class="bi bi-check2-circle me-1"></i>Validasi & Simpan DRAFT';
+        }
+    });
+
+    el('isiDaftar').addEventListener('click', async function(event) {
+        const tombol = event.target.closest('[data-pemeriksaan]');
+        if (!tombol) return;
+        tombol.disabled = true;
+        try {
+            const id = tombol.dataset.pemeriksaan;
+            const hasil = await request(root.dataset.urlPemeriksaan + '/' + id + '/pemeriksaan');
+            const d = hasil.data;
+            const im = d.impor || {};
+            const kegiatan = d.kegiatan || {};
+            const subMap = {};
+            (d.subkegiatan || []).forEach(s => { subMap[s.kode_subkegiatan] = s.uraian_subkegiatan; });
+            const baris = (d.rekening || []).map(r => '<tr><td>'+aman(r.kode_subkegiatan)+'</td><td>'+aman(r.kode_rekening)+'</td><td>'+aman(r.uraian_rekening)+'</td><td class="text-end">'+aman(Number(r.jumlah_anggaran).toLocaleString('id-ID',{minimumFractionDigits:2,maximumFractionDigits:2}))+'</td></tr>').join('');
+            const html = '<div class="text-start small mb-3"><div><b>Dokumen:</b> '+aman(im.nama_file_asli)+'</div><div><b>Nomor:</b> '+aman(im.nomor_dpa)+'</div><div><b>Tahun:</b> '+aman(im.tahun_anggaran)+'</div><div><b>Versi:</b> '+aman(im.jenis_versi)+' #'+aman(im.nomor_versi)+'</div><div><b>Kegiatan:</b> '+aman(kegiatan.kode_kegiatan)+' - '+aman(kegiatan.uraian_kegiatan)+'</div><div><b>Pagu kegiatan:</b> Rp '+aman(Number(kegiatan.pagu_kegiatan).toLocaleString('id-ID',{minimumFractionDigits:2,maximumFractionDigits:2}))+'</div><div><b>Jumlah rekening:</b> '+aman(d.jumlah_rekening)+'</div></div><div class="table-responsive text-start" style="max-height:48vh;overflow:auto"><table class="table table-sm table-bordered"><thead><tr><th>Subkegiatan</th><th>Kode rekening</th><th>Uraian rekening</th><th>Pagu</th></tr></thead><tbody>'+baris+'</tbody></table></div><label class="form-label mt-3">Catatan pemeriksaan / alasan penolakan</label><textarea id="catatanPemeriksaanDpa" class="form-control" rows="3" placeholder="Wajib diisi jika DPA ditolak"></textarea>';
+            const keputusan = await Swal.fire({
+                title:'Pemeriksaan DPA DRAFT',
+                html:html,
+                width:'95vw',
+                showCancelButton:true,
+                showDenyButton:true,
+                confirmButtonText:'Setujui DPA',
+                denyButtonText:'Tolak DPA',
+                cancelButtonText:'Tutup',
+                confirmButtonColor:'#198754',
+                denyButtonColor:'#dc3545',
+                preConfirm:()=>({keputusan:'DISETUJUI',catatan:document.getElementById('catatanPemeriksaanDpa')?.value?.trim()||''}),
+                preDeny:()=> {
+                    const catatan=document.getElementById('catatanPemeriksaanDpa')?.value?.trim()||'';
+                    if(!catatan){Swal.showValidationMessage('Alasan penolakan wajib diisi.');return false;}
+                    return {keputusan:'DITOLAK',catatan};
+                }
+            });
+            if (keputusan.isConfirmed || keputusan.isDenied) {
+                const form = new FormData();
+                form.append('keputusan', keputusan.isConfirmed ? 'DISETUJUI' : 'DITOLAK');
+                form.append('catatan', keputusan.value?.catatan || '');
+                const simpan = await request(root.dataset.urlPutusan + '/' + id + '/putusan',{method:'POST',body:form});
+                await Swal.fire({title:'Keputusan tersimpan',text:simpan.pesan,icon:'success'});
+                await muatDaftar();
+            }
+        } catch (error) {
+            notifikasi(error.message,'error');
+        } finally {
+            tombol.disabled = false;
         }
     });
 
