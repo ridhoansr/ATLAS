@@ -15,10 +15,6 @@ class AgendaPublikController extends BaseController
         $tanggalSampai = trim((string) $this->request->getGet('tanggal_sampai'));
         $kesalahanFilter = null;
 
-        if ($tahun === '') {
-            $tahun = (string) $tahunSekarang;
-        }
-
         if (($tanggalDari !== '' && $tanggalSampai === '') || ($tanggalDari === '' && $tanggalSampai !== '')) {
             $kesalahanFilter = 'Tanggal awal dan tanggal akhir harus diisi bersama-sama.';
         } elseif ($tanggalDari !== '' && $tanggalSampai !== '') {
@@ -37,10 +33,11 @@ class AgendaPublikController extends BaseController
             $kesalahanFilter = 'Tahun yang dipilih tidak valid.';
         }
 
+        $tahunEfektif = $tahun !== '' ? $tahun : (string) $tahunSekarang;
         $tanggalAwal = $tanggalDari !== '' && $tanggalSampai !== ''
-            ? $tanggalDari : $tahun . '-01-01';
+            ? $tanggalDari : $tahunEfektif . '-01-01';
         $tanggalAkhir = $tanggalDari !== '' && $tanggalSampai !== ''
-            ? $tanggalSampai : $tahun . '-12-31';
+            ? $tanggalSampai : $tahunEfektif . '-12-31';
 
         $agendaPublik = [];
         if ($kesalahanFilter === null) {
