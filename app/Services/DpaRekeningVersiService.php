@@ -223,7 +223,14 @@ class DpaRekeningVersiService
                 }
                 if (!empty($detail['identitas_tujuan'])
                     && (int) $detail['identitas_tujuan'] !== (int) $detail['identitas_asal']) {
-                    throw new RuntimeException('Rekening tujuan sudah memiliki identitas berbeda. Periksa pemetaannya terlebih dahulu.');
+                    // Identitas awal yang otomatis dibuat saat impor boleh diganti
+                    // hanya jika snapshot tujuan belum memiliki transaksi.
+                    $adaTransaksiTujuan = $this->db->table('realisasi_keuangan')
+                        ->where('dpa_rekening_id', (int) $detail['rekening_tujuan_id'])
+                        ->countAllResults();
+                    if ($adaTransaksiTujuan > 0) {
+                        throw new RuntimeException('Rekening tujuan sudah memiliki transaksi. Identitas tidak dapat diganti otomatis.');
+                    }
                 }
 
                 $duplikat = $this->db->table('dpa_rekening')
