@@ -329,7 +329,6 @@ class DpaImporService
                 ->join('dpa_versi v', 'v.id = i.dpa_versi_id')
                 ->where('i.id', $imporId)
                 ->where('d.workspace_id', $workspaceId)
-                ->forUpdate()
                 ->get()->getRowArray();
 
             if (!$impor) {
@@ -341,12 +340,15 @@ class DpaImporService
 
             $waktu = date('Y-m-d H:i:s');
             $statusVersi = $keputusan === 'DISETUJUI' ? 'DISETUJUI' : 'DITOLAK';
-            $this->db->table('dpa_versi')->where('id', (int) $impor['versi_id'])->update([
+            $ubahVersi = $this->db->table('dpa_versi')->where('id', (int) $impor['versi_id'])
+                ->where('status_versi', 'DRAFT')->update([
                 'status_versi' => $statusVersi,
                 'disetujui_oleh' => $keputusan === 'DISETUJUI' ? $penggunaId : null,
                 'disetujui_pada' => $keputusan === 'DISETUJUI' ? $waktu : null,
-                'catatan' => $catatan !== '' ? $catatan : $impor['catatan_kesalahan'],
             ]);
+            if (!$ubahVersi) {
+                throw new RuntimeException('Status versi sudah berubah. Muat ulang daftar pemeriksaan.');
+            }
 
             $validasiSebelumnya = json_decode((string) $impor['hasil_validasi'], true);
             if (!is_array($validasiSebelumnya)) $validasiSebelumnya = [];
