@@ -66,7 +66,12 @@
                 </li>
                 <?php endif ?>
                 <li class="nav-item">
-                    <a class="nav-link text-white" href="<?= site_url('workspace') ?>" title="Ganti workspace"><i class="bi bi-arrow-left-right"></i></a>
+                    <form action="<?= site_url('workspace/ganti') ?>" method="post" class="m-0">
+                        <?= csrf_field() ?>
+                        <button type="submit" class="btn nav-link text-white" title="Pindah ke workspace <?= session()->get('workspace_kode') === 'OFFICE' ? 'HOME' : 'OFFICE' ?>" aria-label="Pindah workspace">
+                            <i class="bi bi-arrow-left-right fs-5"></i>
+                        </button>
+                    </form>
                 </li>
                 <li class="nav-item">
                     <form action="<?= site_url('keluar') ?>" method="post" class="m-0">
@@ -87,21 +92,15 @@
                     <li class="nav-item">
                         <a href="<?= site_url('/') ?>" class="nav-link active"><i class="nav-icon bi bi-grid-1x2"></i><p>Beranda</p></a>
                     </li>
-                    <li class="nav-header">PENGELOLAAN</li>
-                    <li class="nav-item"><a href="<?= site_url('peran-hak-akses') ?>" class="nav-link"><i class="nav-icon bi bi-shield-lock"></i><p>Peran dan Hak Akses</p></a></li>
-                    <li class="nav-item"><a href="<?= site_url('pengguna') ?>" class="nav-link"><i class="nav-icon bi bi-people"></i><p>Manajemen Pengguna</p></a></li>
-                    <li class="nav-header">WORKSPACE</li>
-                    <li class="nav-item">
-                        <a href="<?= site_url('home') ?>" class="nav-link"><i class="nav-icon bi bi-house-door"></i><p>HOME</p></a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="<?= site_url('office') ?>" class="nav-link"><i class="nav-icon bi bi-briefcase"></i><p>OFFICE</p></a>
-                    </li>
                     <?php if (session()->get('workspace_kode') === 'OFFICE'): ?>
                     <li class="nav-header">MODUL OFFICE</li>
                     <li class="nav-item"><a href="<?= site_url('office/agenda') ?>" class="nav-link"><i class="nav-icon bi bi-calendar3"></i><p>Agenda</p></a></li>
                     <li class="nav-item"><a href="<?= site_url('office/tugas') ?>" class="nav-link"><i class="nav-icon bi bi-list-check"></i><p>Tugas</p></a></li>
+                    <?php endif ?>
                     <li class="nav-header">PENGATURAN</li>
+                    <li class="nav-item"><a href="<?= site_url('peran-hak-akses') ?>" class="nav-link"><i class="nav-icon bi bi-shield-lock"></i><p>Peran dan Hak Akses</p></a></li>
+                    <li class="nav-item"><a href="<?= site_url('pengguna') ?>" class="nav-link"><i class="nav-icon bi bi-people"></i><p>Manajemen Pengguna</p></a></li>
+                    <?php if (session()->get('workspace_kode') === 'OFFICE'): ?>
                     <li class="nav-item"><a href="<?= site_url('office/agenda/jenis') ?>" class="nav-link"><i class="nav-icon bi bi-tags"></i><p>Master Jenis Agenda</p></a></li>
                     <li class="nav-item"><a href="<?= site_url('office/petugas') ?>" class="nav-link"><i class="nav-icon bi bi-person-badge"></i><p>Master Petugas</p></a></li>
                     <?php endif ?>
