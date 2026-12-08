@@ -552,4 +552,29 @@ class DpaImporController extends BaseController
         }
     }
 
+    /** Memulihkan rekening anak pada versi DISETUJUI yang terdeteksi hanya memiliki satu rekening. */
+    public function pulihkanHierarki(int $id): ResponseInterface
+    {
+        if (!$this->boleh('impor')) {
+            return $this->json(['berhasil' => false, 'pesan' => 'Anda tidak memiliki izin memulihkan hierarki DPA.'], 403);
+        }
+        try {
+            $hasil = (new \\App\\Services\\DpaImporService())->pulihkanHierarkiDisetujui(
+                $id, $this->workspaceId(), (int) session()->get('pengguna_id')
+            );
+            return $this->json([
+                'berhasil' => true,
+                'pesan' => 'Hierarki rekening berhasil dipulihkan pada versi DPA yang sama.',
+                'data' => $hasil,
+            ]);
+        } catch (RuntimeException $e) {
+            return $this->json(['berhasil' => false, 'pesan' => $e->getMessage()], 422);
+        } catch (Throwable $e) {
+            log_message('error', 'Pemulihan hierarki DPA gagal (impor {id}): {pesan}', [
+                'id' => $id, 'pesan' => $e->getMessage(),
+            ]);
+            return $this->json(['berhasil' => false, 'pesan' => 'Pemulihan hierarki gagal. Periksa log aplikasi.'], 500);
+        }
+    }
+
 }
