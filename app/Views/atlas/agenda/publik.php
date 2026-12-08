@@ -202,7 +202,28 @@ events:async function(info,success,failure){
   }
  });
  kalender.render();
- tombol.addEventListener('click',function(){
+ // Kelompok daftar publik mengikuti status selesai dan tanggal agenda.
+  const daftarPublik=document.getElementById('agenda-publik-daftar-kosong');
+  const jumlahPublik=document.getElementById('agenda-publik-jumlah');
+  const tabPublik=document.getElementById('agenda-publik-tab');
+  const itemPublik=Array.from(document.querySelectorAll('.agenda-publik-list-item'));
+  function tampilkanKelompokPublik(kelompok){
+   let terlihat=0;
+   itemPublik.forEach(item=>{
+    const tampil=item.dataset.kelompok===kelompok;
+    item.hidden=!tampil;
+    if(tampil)terlihat++;
+   });
+   jumlahPublik.textContent=terlihat+' agenda';
+   daftarPublik.classList.toggle('d-none',terlihat>0);
+   tabPublik.querySelectorAll('[data-kelompok]').forEach(tab=>tab.classList.toggle('active',tab.dataset.kelompok===kelompok));
+  }
+  tabPublik.addEventListener('click',function(event){
+   const tab=event.target.closest('[data-kelompok]');
+   if(tab)tampilkanKelompokPublik(tab.dataset.kelompok);
+  });
+  tampilkanKelompokPublik('BERLANGSUNG');
+  tombol.addEventListener('click',function(){
   modeRentang=!modeRentang;tanggalAwal=null;kalender.getEventById('agenda-publik-rentang')?.remove();this.classList.toggle('active',modeRentang);
   this.innerHTML=modeRentang?'<i class="bi bi-x-circle me-1"></i>Batal pilih rentang':'<i class="bi bi-calendar-range me-1"></i>Pilih Rentang';
   if(modeRentang)Swal.fire({toast:true,position:'top-end',icon:'info',title:'Klik tanggal awal, lalu tanggal akhir pada kalender.',showConfirmButton:false,timer:2600});
