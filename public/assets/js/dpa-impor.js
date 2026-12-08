@@ -29,7 +29,7 @@
             tbody.innerHTML = hasil.data.length ? hasil.data.map(item => {
                 const status = item.status_impor || 'DIUNGGAH';
                 const warna = status === 'DIUNGGAH' ? 'text-bg-info' : (status === 'EKSTRAKSI_GAGAL' ? 'text-bg-danger' : (status === 'HASIL_EKSTRAKSI' ? 'text-bg-success' : 'text-bg-secondary'));
-                const tombol = ['DIUNGGAH','EKSTRAKSI_GAGAL'].includes(status) ? '<button type="button" class="btn btn-sm btn-outline-primary" data-ekstrak="'+item.id+'"><i class="bi bi-file-earmark-text me-1"></i>Ekstrak</button>' : '<span class="text-secondary small">—</span>';
+                const tombol = ['DIUNGGAH','EKSTRAKSI_GAGAL'].includes(status) ? '<button type="button" class="btn btn-sm btn-outline-primary" data-ekstrak="'+item.id+'"><i class="bi bi-file-earmark-text me-1"></i>Ekstrak</button>' : (status === 'HASIL_EKSTRAKSI' ? '<button type="button" class="btn btn-sm btn-outline-success" data-pratinjau="'+item.id+'"><i class="bi bi-eye me-1"></i>Pratinjau</button>' : '<span class="text-secondary small">—</span>');
                 return '<tr><td>'+aman(item.nama_file_asli)+'</td><td>'+aman(item.nomor_dpa)+'</td><td>'+aman(item.tahun_anggaran)+'</td><td>'+aman(item.metode_ekstraksi || '-')+'</td><td><span class="badge '+warna+'">'+aman(status)+'</span></td><td>'+aman(item.dibuat_pada)+'</td><td>'+tombol+'</td></tr>';
             }).join('') : '<tr><td colspan="7" class="text-center text-secondary py-4">Belum ada dokumen yang diunggah.</td></tr>';
         } catch (error) {
@@ -61,6 +61,25 @@
         }
     });
 
+
+
+    el('isiDaftar').addEventListener('click', async function(event) {
+        const tombol = event.target.closest('[data-pratinjau]');
+        if (!tombol) return;
+        tombol.disabled = true;
+        try {
+            const hasil = await request(root.dataset.urlPratinjau + '/' + tombol.dataset.pratinjau + '/pratinjau');
+            const d = hasil.data;
+            const baris = d.rekening.map(r => '<tr><td>'+aman(r.kode)+'</td><td>'+aman(r.uraian)+'</td><td class="text-end">'+aman(r.pagu_sebelum || r.pagu || '-')+'</td><td class="text-end">'+aman(r.pagu_sesudah || r.pagu || '-')+'</td><td class="text-end">'+aman(r.selisih || '-')+'</td></tr>').join('');
+            const html = '<div class="text-start small mb-2"><div><b>Nomor:</b> '+aman(d.nomor_dokumen || '-')+'</div><div><b>Tahun:</b> '+aman(d.tahun_anggaran || '-')+'</div><div><b>Kegiatan:</b> '+aman(d.kegiatan || '-')+'</div><div><b>Subkegiatan:</b> '+aman(d.subkegiatan || '-')+'</div></div><div class="table-responsive" style="max-height:55vh;overflow:auto"><table class="table table-sm table-bordered text-start"><thead><tr><th>Kode rekening</th><th>Uraian</th><th class="text-end">Sebelum / Pagu</th><th class="text-end">Sesudah</th><th class="text-end">Selisih</th></tr></thead><tbody>'+baris+'</tbody></table></div><p class="text-warning small mt-2 mb-0">Seluruh baris masih kandidat pembacaan. Periksa hierarki dan nominal sebelum penyimpanan.</p>';
+            if (window.Swal) await Swal.fire({title:'Pratinjau hasil ekstraksi',html,width:'96vw',showConfirmButton:true,confirmButtonText:'Tutup'});
+            else notifikasi('Pratinjau berhasil dimuat.', 'success');
+        } catch (error) {
+            notifikasi(error.message, 'error');
+        } finally {
+            tombol.disabled = false;
+        }
+    });
 
     el('isiDaftar').addEventListener('click', async function(event) {
         const tombol = event.target.closest('[data-ekstrak]');
