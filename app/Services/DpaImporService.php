@@ -301,6 +301,85 @@ class DpaImporService
         return $ringkasan;
     }
 
+    /**
+     * Mencatat keputusan pemeriksaan atas satu versi DPA DRAFT.
+     * Aktivasi terjadi hanya untuk keputusan DISETUJUI.
+     */
+    public function putuskanPemeriksaan(
+        int $imporId,
+        int $workspaceId,
+        int $penggunaId,
+        string $keputusan,
+        ?string $catatan
+    ): array {
+        $keputusan = strtoupper(trim($keputusan));
+        if (!in_array($keputusan, ['DISETUJUI', 'DITOLAK'], true)) {
+            throw new RuntimeException('Keputusan pemeriksaan tidak valid.');
+        }
+        $catatan = trim((string) $catatan);
+        if ($keputusan === 'DITOLAK' && $catatan === '') {
+            throw new RuntimeException('Catatan atau alasan penolakan wajib diisi.');
+        }
+
+        $this->db->transBegin();
+        try {
+            $impor = $this->db->table('dpa_impor i')
+                ->select('i.*, d.workspace_id, v.status_versi, v.id AS versi_id, v.nomor_versi')
+                ->join('dpa d', 'd.id = i.dpa_id')
+                ->join('dpa_versi v', 'v.id = i.dpa_versi_id')
+                ->where('i.id', $imporId)
+                ->where('d.workspace_id', $workspaceId)
+                ->forUpdate()
+                ->get()->getRowArray();
+
+            if (!$impor) {
+                throw new RuntimeException('DPA DRAFT tidak ditemukan pada workspace ini.');
+            }
+            if ($impor['status_impor'] !== 'MENUNGGU_PEMERIKSAAN' || $impor['status_versi'] !== 'DRAFT') {
+                throw new RuntimeException('Dokumen ini bukan DPA DRAFT yang sedang menunggu pemeriksaan.');
+            }
+
+            $waktu = date('Y-m-d H:i:s');
+            $statusVersi = $keputusan === 'DISETUJUI' ? 'DISETUJUI' : 'DITOLAK';
+            $this->db->table('dpa_versi')->where('id', (int) $impor['versi_id'])->update([
+                'status_versi' => $statusVersi,
+                'disetujui_oleh' => $keputusan === 'DISETUJUI' ? $penggunaId : null,
+                'disetujui_pada' => $keputusan === 'DISETUJUI' ? $waktu : null,
+                'catatan' => $catatan !== '' ? $catatan : $impor['catatan_kesalahan'],
+            ]);
+
+            $validasiSebelumnya = json_decode((string) $impor['hasil_validasi'], true);
+            if (!is_array($validasiSebelumnya)) $validasiSebelumnya = [];
+            $validasiSebelumnya['status_pemeriksaan'] = $statusVersi;
+            $validasiSebelumnya['catatan_pemeriksaan'] = $catatan !== '' ? $catatan : null;
+            $validasiSebelumnya['diperiksa_oleh'] = $penggunaId;
+            $validasiSebelumnya['diperiksa_pada'] = $waktu;
+
+            $this->db->table('dpa_impor')->where('id', $imporId)->update([
+                'status_impor' => $statusVersi,
+                'hasil_validasi' => json_encode($validasiSebelumnya, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR),
+                'catatan_kesalahan' => $keputusan === 'DITOLAK' ? $catatan : null,
+                'diperiksa_oleh' => $penggunaId,
+                'diperiksa_pada' => $waktu,
+                'diubah_pada' => $waktu,
+            ]);
+
+            if ($this->db->transStatus() === false) {
+                throw new RuntimeException('Keputusan pemeriksaan gagal disimpan.');
+            }
+            $this->db->transCommit();
+
+            return [
+                'dpa_versi_id' => (int) $impor['versi_id'],
+                'nomor_versi' => (int) $impor['nomor_versi'],
+                'status' => $statusVersi,
+            ];
+        } catch (\\Throwable $e) {
+            $this->db->transRollback();
+            throw $e;
+        }
+    }
+
     private function bangunPohonRekening(string $kode, array $baris, array $induk): array
     {
         $node = $baris[$kode];
