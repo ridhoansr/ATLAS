@@ -409,7 +409,7 @@ class DpaImporService
                 'nomor_versi' => (int) $impor['nomor_versi'],
                 'status' => $statusVersi,
             ];
-        } catch (\\Throwable $e) {
+        } catch (\Throwable $e) {
             $this->db->transRollback();
             throw $e;
         }
