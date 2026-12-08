@@ -51,6 +51,9 @@ class RealisasiKeuanganService
         $validasiImpor = json_decode((string) ($imporTerakhir['hasil_validasi'] ?? ''), true);
         $jumlahRekeningDiharapkan = isset($validasiImpor['jumlah_rekening'])
             ? (int) $validasiImpor['jumlah_rekening'] : null;
+        $hasilImpor = json_decode((string) ($imporTerakhir['hasil_ekstraksi'] ?? ''), true);
+        $jumlahKandidatImpor = isset($hasilImpor['kandidat_rekening']) && is_array($hasilImpor['kandidat_rekening'])
+            ? count($hasilImpor['kandidat_rekening']) : null;
 
         // Realisasi lintas versi hanya digabung jika snapshot memakai identitas
         // rekening permanen yang sama. Pemetaan perubahan/pecah/gabung tidak
@@ -107,6 +110,7 @@ class RealisasiKeuanganService
             'jumlah_rekening_tersimpan' => $jumlahRekeningTersimpan,
             'jumlah_rekening_akar' => $jumlahAkar,
             'jumlah_rekening_diharapkan' => $jumlahRekeningDiharapkan,
+            'jumlah_kandidat_impor' => $jumlahKandidatImpor,
         ];
     }
 
