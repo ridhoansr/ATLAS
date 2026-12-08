@@ -4,7 +4,8 @@ use CodeIgniter\Router\RouteCollection;
 
 /** @var RouteCollection $routes */
 
-// Halaman publik tanpa autentikasi.
+// Halaman publik baca-saja tanpa autentikasi.
+$routes->get('agenda', 'AgendaPublikController::index', ['as' => 'agenda-publik']);
 $routes->get('tugas', 'TugasPublikController::index', ['as' => 'tugas-publik']);
 
 // Halaman autentikasi.
