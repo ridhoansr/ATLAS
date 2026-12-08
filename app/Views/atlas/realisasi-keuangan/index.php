@@ -1,0 +1,38 @@
+<?= $this->extend('atlas/layout') ?>
+<?= $this->section('content') ?>
+<div class="container-fluid py-3" id="halamanRealisasi"
+     data-url-dpa="<?= site_url('office/realisasi-keuangan/dpa') ?>"
+     data-url-data="<?= site_url('office/realisasi-keuangan/data') ?>"
+     data-url-simpan="<?= site_url('office/realisasi-keuangan/simpan') ?>"
+     data-url-riwayat="<?= site_url('office/realisasi-keuangan/riwayat') ?>"
+     data-url-ubah="<?= site_url('office/realisasi-keuangan/ubah') ?>"
+     data-url-hapus="<?= site_url('office/realisasi-keuangan/hapus') ?>">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div><h1 class="h4 mb-1">Realisasi Keuangan</h1><div class="text-secondary small">Pencatatan pembayaran langsung pada rekening akhir</div></div>
+        <div class="d-flex align-items-center gap-2">
+            <label for="pilihDpa" class="small text-secondary">Dokumen DPA</label>
+            <select id="pilihDpa" class="form-select form-select-sm" style="min-width:240px"><option value="">Memuat DPA...</option></select>
+        </div>
+    </div>
+    <div class="row g-3 mb-3">
+        <div class="col-12 col-md-4"><div class="card atlas-card h-100"><div class="card-body"><div class="text-secondary small">Total Pagu</div><div class="fs-4 fw-bold" id="totalPagu">Rp0</div></div></div></div>
+        <div class="col-12 col-md-4"><div class="card atlas-card h-100"><div class="card-body"><div class="text-secondary small">Total Realisasi</div><div class="fs-4 fw-bold text-success" id="totalRealisasi">Rp0</div></div></div></div>
+        <div class="col-12 col-md-4"><div class="card atlas-card h-100"><div class="card-body"><div class="text-secondary small">Sisa Anggaran</div><div class="fs-4 fw-bold" id="totalSisa">Rp0</div></div></div></div>
+    </div>
+    <div class="card atlas-card">
+        <div class="card-header bg-transparent d-flex justify-content-between align-items-center"><div><strong id="judulDpa">Pilih dokumen DPA</strong><div class="small text-secondary" id="versiDpa"></div></div><button type="button" class="btn btn-sm btn-outline-secondary" id="muatUlang"><i class="bi bi-arrow-clockwise me-1"></i>Muat ulang</button></div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table atlas-table align-middle mb-0" id="tabelRealisasi">
+                    <thead><tr><th>Kode Rekening</th><th>Uraian</th><th class="text-end">Jumlah</th><th class="text-end">Realisasi Anggaran</th><th class="text-end">Sisa</th><th class="text-end">% Realisasi Anggaran</th></tr></thead>
+                    <tbody id="isiRealisasi"><tr><td colspan="6" class="text-center text-secondary py-5">Pilih DPA untuk menampilkan rekening.</td></tr></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="small text-secondary mt-2">Klik nilai realisasi pada rekening akhir untuk menambah pembayaran atau mengoreksi riwayat. Rekening induk dihitung otomatis.</div>
+</div>
+<?= $this->endSection() ?>
+<?= $this->section('scripts') ?>
+<script src="<?= base_url('assets/js/realisasi-keuangan.js') ?>?v=1.0.0"></script>
+<?= $this->endSection() ?>
