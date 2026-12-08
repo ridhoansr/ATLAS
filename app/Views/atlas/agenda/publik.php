@@ -4,9 +4,9 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#172b4d">
 <title><?= esc($judul) ?> | ATLAS</title>
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-<link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.css" rel="stylesheet">
+<link href="<?= base_url('assets/adminlte/css/adminlte.min.css') ?>?v=4.10.4" rel="stylesheet">
+<link href="<?= base_url('assets/bootstrap-icons/bootstrap-icons.min.css') ?>?v=1.13.2" rel="stylesheet">
+<link href="<?= base_url('assets/sweetalert2/sweetalert2.min.css') ?>?v=11.26.26" rel="stylesheet">
 <style>
 :root{--atlas-navy:#172b4d;--atlas-blue:#24466d;--atlas-cyan:#49b7c8}
 body{background:#f3f6fa;color:#24364b}
@@ -152,8 +152,9 @@ body{background:#f3f6fa;color:#24364b}
 </section>
 </main>
 <footer class="container text-center small text-secondary pb-4">ATLAS · Adaptive Task, Life &amp; Activity System</footer>
-<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="<?= base_url('assets/fullcalendar/index.global.min.js') ?>?v=6.1.22"></script>
+<script src="<?= base_url('assets/fullcalendar/locales-all.global.min.js') ?>?v=6.1.22"></script>
+<script src="<?= base_url('assets/sweetalert2/sweetalert2.all.min.js') ?>?v=11.26.26"></script>
 <script>
 document.addEventListener('DOMContentLoaded',function(){
  const data=<?= json_encode($daftarAgenda,JSON_UNESCAPED_UNICODE|JSON_HEX_TAG|JSON_HEX_APOS|JSON_HEX_AMP|JSON_HEX_QUOT) ?>;
