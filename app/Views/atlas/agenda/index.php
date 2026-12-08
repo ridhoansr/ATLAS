@@ -15,7 +15,7 @@
             <input type="search" class="form-control" id="agenda-kata-kunci" placeholder="Cari agenda...">
         </div>
         <select class="form-select form-select-sm agenda-filter" id="agenda-filter-tahun" aria-label="Filter tahun agenda">
-            <?php for ($tahun = (int) date('Y'); $tahun >= 2000; $tahun--): ?>
+            <?php for ($tahun = (int) date('Y'); $tahun >= 1900; $tahun--): ?>
                 <option value="<?= $tahun ?>" <?= $tahun === (int) date('Y') ? 'selected' : '' ?>><?= $tahun ?></option>
             <?php endfor ?>
         </select>
