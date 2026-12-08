@@ -335,6 +335,224 @@ class DpaImporService
     }
 
     /**
+     * Memulihkan hierarki rekening pada versi yang sudah disetujui tanpa
+     * menghapus rekening induk atau mengubah transaksi yang sudah ada.
+     */
+    public function pulihkanHierarkiDisetujui(int $imporId, int $workspaceId, int $penggunaId): array
+    {
+        $impor = $this->db->table('dpa_impor i')
+            ->select('i.*, d.workspace_id, v.status_versi, v.id AS versi_id')
+            ->join('dpa d', 'd.id = i.dpa_id')
+            ->join('dpa_versi v', 'v.id = i.dpa_versi_id')
+            ->where('i.id', $imporId)
+            ->where('d.workspace_id', $workspaceId)
+            ->get()->getRowArray();
+
+        if (!$impor || $impor['status_impor'] !== 'DISETUJUI' || $impor['status_versi'] !== 'DISETUJUI') {
+            throw new RuntimeException('Pemulihan hanya berlaku untuk DPA yang sudah disetujui.');
+        }
+
+        $hasil = json_decode((string) $impor['hasil_ekstraksi'], true);
+        if (!is_array($hasil) || empty($hasil['kandidat_rekening']) || empty($hasil['subkegiatan'])) {
+            throw new RuntimeException('Data kandidat rekening pada dokumen impor tidak lengkap.');
+        }
+
+        $kegiatan = $hasil['kegiatan'] ?? [];
+        if (empty($kegiatan['pagu'])) {
+            throw new RuntimeException('Pagu kegiatan tidak tersedia pada hasil ekstraksi.');
+        }
+
+        $subMaster = [];
+        foreach ($hasil['subkegiatan'] as $sub) {
+            $kodeSub = trim((string) ($sub['kode'] ?? ''));
+            if ($kodeSub === '' || isset($subMaster[$kodeSub])) {
+                throw new RuntimeException('Kode subkegiatan kosong atau duplikat pada sumber impor.');
+            }
+            $subMaster[$kodeSub] = ['kode' => $kodeSub, 'uraian' => trim((string) ($sub['uraian'] ?? ''))];
+        }
+
+        $kelompok = [];
+        foreach ($hasil['kandidat_rekening'] as $baris) {
+            $kode = trim((string) ($baris['kode'] ?? ''));
+            $uraian = trim((string) ($baris['uraian'] ?? ''));
+            $kodeSub = trim((string) ($baris['kode_subkegiatan'] ?? ''));
+            if ($kodeSub === '' && count($subMaster) === 1) $kodeSub = (string) array_key_first($subMaster);
+            if (!isset($subMaster[$kodeSub]) || !preg_match('/^\d+(?:\.\d+){0,8}$/', $kode) || $uraian === '') {
+                throw new RuntimeException('Kandidat rekening tidak valid atau tidak terhubung ke subkegiatan: ' . $kode);
+            }
+            if (isset($kelompok[$kodeSub][$kode])) {
+                throw new RuntimeException('Kode rekening duplikat pada sumber impor: ' . $kode);
+            }
+            $nominal = $baris['pagu_sesudah'] ?? $baris['pagu'] ?? null;
+            $nominalSen = $this->rupiahKeSen($nominal);
+            $kelompok[$kodeSub][$kode] = [
+                'kode' => $kode,
+                'uraian' => $uraian,
+                'pagu' => $this->formatRupiah($nominalSen),
+                'anak' => [],
+            ];
+        }
+
+        $pohonPerSub = [];
+        $jumlahAkhir = 0;
+        $jumlahAkar = 0;
+        foreach ($subMaster as $kodeSub => $sub) {
+            $barisSub = $kelompok[$kodeSub] ?? [];
+            if (!$barisSub) throw new RuntimeException('Tidak ada rekening untuk subkegiatan ' . $kodeSub . '.');
+            $induk = [];
+            foreach ($barisSub as $kode => $_) {
+                $induk[$kode] = null;
+                $panjangTerbaik = -1;
+                foreach ($barisSub as $calonKode => $_calon) {
+                    if ((string) $calonKode !== (string) $kode
+                        && str_starts_with((string) $kode, (string) $calonKode . '.')
+                        && strlen((string) $calonKode) > $panjangTerbaik) {
+                        $induk[$kode] = $calonKode;
+                        $panjangTerbaik = strlen((string) $calonKode);
+                    }
+                }
+            }
+            $akar = [];
+            foreach ($barisSub as $kode => $_) {
+                if ($induk[$kode] === null) $akar[] = $this->bangunPohonRekening((string) $kode, $barisSub, $induk);
+            }
+            if (count($akar) !== 1) {
+                throw new RuntimeException('Pemulihan dihentikan: subkegiatan ' . $kodeSub . ' memiliki ' . count($akar) . ' rekening akar; perlu pemeriksaan manual.');
+            }
+            $paguSub = $this->jumlahPaguAnak($akar);
+            $jumlahAkhir += $paguSub;
+            $jumlahAkar += $this->hitungNodeRekening($akar);
+            $pohonPerSub[$kodeSub] = $akar;
+        }
+
+        if ($jumlahAkhir !== $this->rupiahKeSen($kegiatan['pagu'])) {
+            throw new RuntimeException('Total pagu rekening akhir tidak sama dengan pagu kegiatan. Pemulihan dibatalkan.');
+        }
+
+        $this->db->transBegin();
+        try {
+            $kegiatanDb = $this->db->table('dpa_kegiatan')
+                ->where('dpa_versi_id', (int) $impor['versi_id'])->get()->getRowArray();
+            if (!$kegiatanDb) throw new RuntimeException('Kegiatan pada versi DPA tidak ditemukan.');
+
+            $subDb = $this->db->table('dpa_subkegiatan')
+                ->where('dpa_kegiatan_id', (int) $kegiatanDb['id'])->get()->getResultArray();
+            $subIdByCode = [];
+            foreach ($subDb as $s) $subIdByCode[(string) $s['kode_subkegiatan']] = (int) $s['id'];
+
+            $jumlahSaatIni = (int) $this->db->table('dpa_rekening r')
+                ->join('dpa_subkegiatan s', 's.id = r.dpa_subkegiatan_id')
+                ->where('s.dpa_kegiatan_id', (int) $kegiatanDb['id'])->countAllResults();
+
+            if ($jumlahSaatIni !== 1) {
+                throw new RuntimeException('Pemulihan otomatis dihentikan karena jumlah rekening saat ini bukan satu. Diperlukan pemeriksaan khusus agar tidak menggandakan data.');
+            }
+
+            $jumlahDitambahkan = 0;
+            foreach ($pohonPerSub as $kodeSub => $akar) {
+                if (!isset($subIdByCode[$kodeSub])) throw new RuntimeException('Subkegiatan ' . $kodeSub . ' tidak ditemukan pada versi yang disetujui.');
+                $akarNode = $akar[0];
+                $akarDb = $this->db->table('dpa_rekening')
+                    ->where('dpa_subkegiatan_id', $subIdByCode[$kodeSub])
+                    ->where('kode_rekening', (string) $akarNode['kode'])
+                    ->get()->getRowArray();
+                if (!$akarDb || $akarNode['anak'] === []) {
+                    throw new RuntimeException('Rekening akar yang sudah ada tidak cocok dengan sumber impor atau tidak memiliki turunan.');
+                }
+
+                // Pertahankan ID rekening akar agar seluruh referensi transaksi tetap utuh.
+                $this->db->table('dpa_rekening')->where('id', (int) $akarDb['id'])->update([
+                    'jumlah_anggaran' => $this->formatRupiah($this->rupiahKeSen($akarNode['pagu'])),
+                    'tingkat' => 1,
+                ]);
+                $jumlahDitambahkan += $this->simpanAnakPemulihan(
+                    $akarNode['anak'], $subIdByCode[$kodeSub], (int) $akarDb['id'],
+                    $workspaceId, date('Y-m-d H:i:s')
+                );
+            }
+
+            $jumlahSetelah = $jumlahSaatIni + $jumlahDitambahkan;
+            if ($jumlahSetelah !== $jumlahAkar) {
+                throw new RuntimeException('Jumlah rekening setelah pemulihan tidak sesuai jumlah kandidat. Transaksi dibatalkan.');
+            }
+            if ($this->db->transStatus() === false) throw new RuntimeException('Penyimpanan hierarki rekening gagal.');
+
+            $validasi = json_decode((string) $impor['hasil_validasi'], true);
+            if (!is_array($validasi)) $validasi = [];
+            $validasi['jumlah_rekening'] = $jumlahSetelah;
+            $validasi['jumlah_rekening_akhir'] = $jumlahSetelah;
+            $validasi['status_pemulihan_hierarki'] = 'BERHASIL';
+            $validasi['dipulihkan_oleh'] = $penggunaId;
+            $validasi['dipulihkan_pada'] = date('Y-m-d H:i:s');
+            $this->db->table('dpa_impor')->where('id', $imporId)->update([
+                'hasil_validasi' => json_encode($validasi, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR),
+                'diubah_pada' => date('Y-m-d H:i:s'),
+            ]);
+
+            if ($this->db->transStatus() === false) throw new RuntimeException('Catatan pemulihan gagal disimpan.');
+            $this->db->transCommit();
+
+            return [
+                'dpa_versi_id' => (int) $impor['versi_id'],
+                'jumlah_rekening' => $jumlahSetelah,
+                'jumlah_ditambahkan' => $jumlahDitambahkan,
+                'total_pagu' => $this->formatRupiah($jumlahAkhir),
+                'status' => 'DISETUJUI',
+            ];
+        } catch (\Throwable $e) {
+            $this->db->transRollback();
+            throw $e;
+        }
+    }
+
+    private function hitungNodeRekening(array $daftar): int
+    {
+        $jumlah = 0;
+        foreach ($daftar as $node) {
+            $jumlah++;
+            if (!empty($node['anak'])) $jumlah += $this->hitungNodeRekening($node['anak']);
+        }
+        return $jumlah;
+    }
+
+    private function simpanAnakPemulihan(
+        array $daftar, int $subkegiatanId, int $indukId, int $workspaceId, string $waktu
+    ): int {
+        $jumlah = 0;
+        foreach ($daftar as $urutan => $node) {
+            $kode = (string) $node['kode'];
+            $uraian = (string) $node['uraian'];
+            $nominalSen = $this->rupiahKeSen($node['pagu']);
+            $this->db->table('dpa_rekening')->insert([
+                'dpa_subkegiatan_id' => $subkegiatanId,
+                'rekening_induk_id' => $indukId,
+                'kode_rekening' => $kode,
+                'uraian_rekening' => $uraian,
+                'jumlah_anggaran' => $this->formatRupiah($nominalSen),
+                'tingkat' => $this->tingkatRekening($indukId) + 1,
+                'urutan' => $urutan + 1,
+                'dibuat_pada' => $waktu,
+            ]);
+            $id = (int) $this->db->insertID();
+            $this->db->table('dpa_rekening_identitas')->insert([
+                'workspace_id' => $workspaceId,
+                'kode_identitas' => 'RID-' . strtoupper(bin2hex(random_bytes(12))),
+                'kode_rekening_pertama' => $kode,
+                'uraian_pertama' => $uraian,
+                'dibuat_pada' => $waktu,
+            ]);
+            $this->db->table('dpa_rekening')->where('id', $id)->update([
+                'rekening_identitas_id' => (int) $this->db->insertID(),
+            ]);
+            $jumlah++;
+            if (!empty($node['anak'])) {
+                $jumlah += $this->simpanAnakPemulihan($node['anak'], $subkegiatanId, $id, $workspaceId, $waktu);
+            }
+        }
+        return $jumlah;
+    }
+
+    /**
      * Mencatat keputusan pemeriksaan atas satu versi DPA DRAFT.
      * Aktivasi terjadi hanya untuk keputusan DISETUJUI.
      */
@@ -420,7 +638,7 @@ class DpaImporService
         $node = $baris[$kode];
         $anak = [];
         foreach ($induk as $kodeAnak => $kodeInduk) {
-            if ($kodeInduk === $kode) {
+            if ((string) $kodeInduk === (string) $kode) {
                 $anak[] = $this->bangunPohonRekening($kodeAnak, $baris, $induk);
             }
         }
