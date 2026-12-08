@@ -170,6 +170,121 @@ class DpaImporController extends BaseController
             return $this->json(['berhasil' => false, 'pesan' => 'Dokumen gagal disimpan. Periksa log aplikasi.'], 500);
         }
     }
+    /** Membaca PDF dan membandingkan kandidat rekening dengan versi DPA terakhir. */
+    public function ekstrak(int $id): ResponseInterface
+    {
+        if (!$this->boleh('impor')) {
+            return $this->json(['berhasil' => false, 'pesan' => 'Anda tidak memiliki izin mengekstrak dokumen.'], 403);
+        }
+
+        $db = db_connect();
+        $impor = $db->table('dpa_impor i')
+            ->select('i.*, d.workspace_id, d.id AS dokumen_dpa_id')
+            ->join('dpa d', 'd.id = i.dpa_id')
+            ->where('i.id', $id)
+            ->where('d.workspace_id', $this->workspaceId())
+            ->get()->getRowArray();
+
+        if (!$impor) return $this->json(['berhasil' => false, 'pesan' => 'Dokumen impor tidak ditemukan.'], 404);
+        if (!in_array($impor['status_impor'], ['DIUNGGAH', 'EKSTRAKSI_GAGAL'], true)) {
+            return $this->json(['berhasil' => false, 'pesan' => 'Status dokumen tidak mengizinkan ekstraksi ulang.'], 409);
+        }
+
+        $metadata = json_decode((string) $impor['hasil_ekstraksi'], true) ?: [];
+        $jenis = strtoupper((string) ($metadata['jenis_versi'] ?? ''));
+        $lokasi = WRITEPATH . ltrim((string) $impor['lokasi_file'], '/\\\\');
+        try {
+            $hasil = (new \\App\\Services\\DpaPdfEkstraksiService())->ekstrak($lokasi, $jenis);
+            $hasil['perbandingan'] = [
+                'status' => 'TIDAK_DIBANDINGKAN',
+                'ringkasan' => ['tetap' => 0, 'berubah' => 0, 'baru' => 0, 'tidak_ditemukan' => 0],
+                'rekening' => [],
+            ];
+
+            if ($jenis !== 'MURNI') {
+                $versiDasar = $db->table('dpa_versi')
+                    ->where('dpa_id', (int) $impor['dokumen_dpa_id'])
+                    ->where('status_versi', 'DISETUJUI')
+                    ->orderBy('nomor_versi', 'DESC')->get()->getRowArray();
+
+                if ($versiDasar) {
+                    $kegiatan = $db->table('dpa_kegiatan')->where('dpa_versi_id', $versiDasar['id'])->get()->getRowArray();
+                    $lama = [];
+                    if ($kegiatan) {
+                        $sub = $db->table('dpa_subkegiatan')->where('dpa_kegiatan_id', $kegiatan['id'])->get()->getResultArray();
+                        foreach ($sub as $s) {
+                            $rows = $db->table('dpa_rekening')->where('dpa_subkegiatan_id', $s['id'])->get()->getResultArray();
+                            foreach ($rows as $r) $lama[$r['kode_rekening']] = $r;
+                        }
+                    }
+
+                    $baru = [];
+                    foreach ($hasil['kandidat_rekening'] as &$kandidat) {
+                        $kode = $kandidat['kode'];
+                        $lamaRow = $lama[$kode] ?? null;
+                        if (!$lamaRow) {
+                            $kandidat['status_perbandingan'] = 'BARU';
+                            $hasil['perbandingan']['ringkasan']['baru']++;
+                        } else {
+                            $nilaiLama = (float) $lamaRow['jumlah_anggaran'];
+                            $nilaiBaru = (float) str_replace(',', '.', str_replace('.', '', (string) $kandidat['pagu_sesudah']));
+                            if ($nilaiBaru === 0.0 && !empty($kandidat['pagu_sesudah'])) {
+                                $nilaiBaru = (float) $kandidat['pagu_sesudah'];
+                            }
+                            $kandidat['pagu_versi_sebelumnya'] = $lamaRow['jumlah_anggaran'];
+                            $kandidat['status_perbandingan'] = abs($nilaiLama - $nilaiBaru) < 0.005 ? 'TETAP' : 'BERUBAH';
+                            $hasil['perbandingan']['ringkasan'][strtolower($kandidat['status_perbandingan'])]++;
+                            unset($lama[$kode]);
+                        }
+                        $baru[] = $kode;
+                    }
+                    unset($kandidat);
+                    foreach ($lama as $rowLama) {
+                        $hasil['perbandingan']['rekening'][] = [
+                            'kode' => $rowLama['kode_rekening'],
+                            'uraian' => $rowLama['uraian_rekening'],
+                            'pagu_sebelumnya' => $rowLama['jumlah_anggaran'],
+                            'status_perbandingan' => 'TIDAK_DITEMUKAN',
+                        ];
+                        $hasil['perbandingan']['ringkasan']['tidak_ditemukan']++;
+                    }
+                    $hasil['perbandingan']['status'] = 'DIBANDINGKAN_BERDASARKAN_KODE';
+                } else {
+                    $hasil['perbandingan']['status'] = 'VERSI_DASAR_BELUM_DISETUJUI';
+                }
+            }
+
+            $db->table('dpa_impor')->where('id', $id)->update([
+                'metode_ekstraksi' => $hasil['metode'],
+                'status_impor' => 'HASIL_EKSTRAKSI',
+                'hasil_ekstraksi' => json_encode($hasil, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR),
+                'catatan_kesalahan' => null,
+                'diubah_pada' => date('Y-m-d H:i:s'),
+            ]);
+            if ($db->transStatus() === false) throw new RuntimeException('Hasil ekstraksi gagal disimpan.');
+
+            return $this->json([
+                'berhasil' => true,
+                'pesan' => 'PDF berhasil diekstrak. Hasil perbandingan masih perlu diverifikasi.',
+                'hasil' => [
+                    'jumlah_halaman' => $hasil['jumlah_halaman'],
+                    'jumlah_kandidat_rekening' => $hasil['jumlah_kandidat_rekening'],
+                    'nomor_dokumen' => $hasil['nomor_dokumen'],
+                    'kegiatan_terbaca' => $hasil['kegiatan_terbaca'],
+                    'perbandingan' => $hasil['perbandingan'],
+                ],
+            ]);
+        } catch (Throwable $e) {
+            $db->table('dpa_impor')->where('id', $id)->update([
+                'status_impor' => 'EKSTRAKSI_GAGAL',
+                'catatan_kesalahan' => $e->getMessage(),
+                'diubah_pada' => date('Y-m-d H:i:s'),
+            ]);
+            log_message('error', 'Ekstraksi DPA gagal: {pesan}', ['pesan' => $e->getMessage()]);
+            return $this->json(['berhasil' => false, 'pesan' => $e->getMessage()], 422);
+        }
+    }
+
     public function pratinjau(int $id): ResponseInterface
     {
         if (!$this->boleh('impor')) {
