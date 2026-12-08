@@ -120,7 +120,7 @@ class DpaImporService
                 'hash_file' => $input['hash_file'] ?? null,
                 'metode_ekstraksi' => $input['metode_ekstraksi'] ?? 'MANUAL',
                 'status_impor' => 'MENUNGGU_PEMERIKSAAN',
-                'hasil_ekstraksi' => json_encode($input, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR),
+                'hasil_ekstraksi' => json_encode($input['hasil_ekstraksi_asli'] ?? $input, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR),
                 'hasil_validasi' => json_encode([
                     'jumlah_subkegiatan' => $jumlahSub,
                     'jumlah_rekening' => $jumlahRekening,
@@ -288,6 +288,7 @@ class DpaImporService
             'mime_type' => $impor['mime_type'],
             'hash_file' => $impor['hash_file'],
             'metode_ekstraksi' => $impor['metode_ekstraksi'],
+            'hasil_ekstraksi_asli' => $hasil,
             'kegiatan' => [
                 'kode' => $kegiatan['kode'],
                 'uraian' => $kegiatan['uraian'],
