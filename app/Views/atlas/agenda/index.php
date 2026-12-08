@@ -111,7 +111,7 @@
                         <div class="col-md-6"><label class="form-label">Tautan Tugas OFFICE</label><select class="form-select" name="tugas[]" id="agenda-tugas" multiple size="4"></select></div>
                         <div class="col-md-6"><label class="form-label">Pengingat</label><select class="form-select" name="pengingat[]" id="agenda-pengingat" multiple size="4">
                             <option value="0">Saat dimulai</option><option value="5">5 menit sebelumnya</option><option value="15">15 menit sebelumnya</option><option value="30">30 menit sebelumnya</option><option value="60">1 jam sebelumnya</option><option value="1440">1 hari sebelumnya</option>
-                        </select><div class="form-text">Pengaturan tersimpan; pengiriman otomatis menunggu integrasi notifikasi.</div></div>
+                        </select><div class="form-text">Pengingat diproses melalui layanan notifikasi ATLAS. Penerima saat ini mengikuti peserta agenda.</div></div>
                         <div class="col-md-6"><label class="form-label">Pengulangan</label><select class="form-select" name="aturan_pengulangan"><option value="TIDAK">Tidak berulang</option><option value="HARIAN">Harian</option><option value="MINGGUAN">Mingguan</option><option value="BULANAN">Bulanan</option><option value="TAHUNAN">Tahunan</option></select></div>
                         <div class="col-md-6"><label class="form-label">Interval Pengulangan</label><input type="number" class="form-control" name="interval_pengulangan" min="1" value="1"></div>
                         <div class="col-md-6"><label class="form-label">Akhir Pengulangan</label><input type="date" class="form-control" name="tanggal_akhir_pengulangan"></div>
