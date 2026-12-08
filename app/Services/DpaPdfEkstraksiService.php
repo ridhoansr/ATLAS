@@ -85,9 +85,13 @@ class DpaPdfEkstraksiService
             }
 
             // Baris rekening dimulai kode akun; rincian belanja non-rekening diabaikan.
-            if (!preg_match('/^\s*(\d+(?:\.\d+){0,8})\s+(.+)$/u', $barisTeks, $awal)) continue;
-            $kode = $awal[1];
-            $sisa = trim($awal[2]);
+            if (!preg_match('/^(\s*)(\d+(?:\.\d+){0,8})\s+(.+)$/u', (string) $barisAsli, $awal)) continue;
+            $indentasi = strlen($awal[1]);
+            $kode = $awal[2];
+            // Kode satu digit hanya diterima sebagai rekening induk bila berada di kolom kiri.
+            // Baris rincian pengadaan seperti "4 Orang / Hari" biasanya jauh menjorok ke kanan.
+            if (strpos($kode, '.') === false && $indentasi > 8) continue;
+            $sisa = trim($awal[3]);
             preg_match_all('/(?:\(\s*)?Rp\s*([\d.]+,\d{2})(?:\s*\))?/u', $sisa, $nilai);
             $angka = $nilai[1] ?? [];
             $posisi = stripos($sisa, 'Rp');
@@ -137,6 +141,33 @@ class DpaPdfEkstraksiService
         $tahun = null;
         if (preg_match('/TAHUN\s+ANGGARAN\s+(\d{4})/iu', $teks, $m)) $tahun = (int) $m[1];
 
+        // Hitung pagu subkegiatan dari rekening daun, bukan dari rincian pengadaan.
+        foreach ($subkegiatan as $kodeSub => &$sub) {
+            $daftarSub = array_values(array_filter($akun, static fn(array $r): bool =>
+                (string) ($r['kode_subkegiatan'] ?? '') === (string) $kodeSub
+            ));
+            $totalSen = 0;
+            $lengkap = count($daftarSub) > 0;
+            foreach ($daftarSub as $rekening) {
+                $punyaAnak = false;
+                foreach ($daftarSub as $calonAnak) {
+                    if (str_starts_with($calonAnak['kode'], $rekening['kode'] . '.')) {
+                        $punyaAnak = true;
+                        break;
+                    }
+                }
+                if ($punyaAnak) continue;
+                $nominal = $rekening['pagu_sesudah'] ?? $rekening['pagu'] ?? null;
+                if ($nominal === null) {
+                    $lengkap = false;
+                    continue;
+                }
+                $totalSen += $this->rupiahKeSen($nominal);
+            }
+            $sub['pagu'] = $lengkap ? $this->formatRupiah($totalSen) : null;
+        }
+        unset($sub);
+
         $subkegiatanHasil = array_values($subkegiatan);
         $subPertama = $subkegiatanHasil[0] ?? null;
         $kegiatanTeks = trim(($kegiatan['kode'] ?? '') . ' - ' . ($kegiatan['uraian'] ?? ''), ' -');
@@ -163,5 +194,25 @@ class DpaPdfEkstraksiService
                 $jenis === 'MURNI' ? 'Nilai pagu dibaca dari kolom anggaran DPA.' : 'Nilai DPPA dipisahkan menjadi sebelum, sesudah, dan selisih jika ketiga kolom terbaca.',
             ],
         ];
+    }
+
+    private function rupiahKeSen(string $nilai): int
+    {
+        $teks = trim($nilai);
+        if (str_contains($teks, ',')) {
+            $teks = str_replace('.', '', $teks);
+            $teks = str_replace(',', '.', $teks);
+        }
+        $bagian = explode('.', $teks, 2);
+        $rupiah = (int) preg_replace('/\D/', '', $bagian[0]);
+        $sen = (int) substr(str_pad(preg_replace('/\D/', '', $bagian[1] ?? ''), 2, '0'), 0, 2);
+        return ($rupiah * 100) + $sen;
+    }
+
+    private function formatRupiah(int $sen): string
+    {
+        $negatif = $sen < 0;
+        $sen = abs($sen);
+        return ($negatif ? '-' : '') . number_format(intdiv($sen, 100), 0, ',', '.') . ',' . str_pad((string) ($sen % 100), 2, '0', STR_PAD_LEFT);
     }
 }
