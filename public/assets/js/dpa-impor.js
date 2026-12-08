@@ -23,17 +23,17 @@
 
     async function muatDaftar() {
         const tbody = el('isiDaftar');
-        tbody.innerHTML = '<tr><td colspan="6" class="text-center py-4"><span class="spinner-border spinner-border-sm me-2"></span>Memuat...</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="7" class="text-center py-4"><span class="spinner-border spinner-border-sm me-2"></span>Memuat...</td></tr>';
         try {
             const hasil = await request(root.dataset.urlDaftar);
             tbody.innerHTML = hasil.data.length ? hasil.data.map(item => {
                 const status = item.status_impor || 'DIUNGGAH';
-                const warna = status === 'DIUNGGAH' ? 'text-bg-info' : (status === 'GAGAL' ? 'text-bg-danger' : 'text-bg-secondary');
+                const warna = status === 'DIUNGGAH' ? 'text-bg-info' : (status === 'EKSTRAKSI_GAGAL' ? 'text-bg-danger' : (status === 'HASIL_EKSTRAKSI' ? 'text-bg-success' : 'text-bg-secondary'));
                 const tombol = ['DIUNGGAH','EKSTRAKSI_GAGAL'].includes(status) ? '<button type="button" class="btn btn-sm btn-outline-primary" data-ekstrak="'+item.id+'"><i class="bi bi-file-earmark-text me-1"></i>Ekstrak</button>' : '<span class="text-secondary small">—</span>';
                 return '<tr><td>'+aman(item.nama_file_asli)+'</td><td>'+aman(item.nomor_dpa)+'</td><td>'+aman(item.tahun_anggaran)+'</td><td>'+aman(item.metode_ekstraksi || '-')+'</td><td><span class="badge '+warna+'">'+aman(status)+'</span></td><td>'+aman(item.dibuat_pada)+'</td><td>'+tombol+'</td></tr>';
-            }).join('') : '<tr><td colspan="6" class="text-center text-secondary py-4">Belum ada dokumen yang diunggah.</td></tr>';
+            }).join('') : '<tr><td colspan="7" class="text-center text-secondary py-4">Belum ada dokumen yang diunggah.</td></tr>';
         } catch (error) {
-            tbody.innerHTML = '<tr><td colspan="6" class="text-center text-danger py-4">'+aman(error.message)+'</td></tr>';
+            tbody.innerHTML = '<tr><td colspan="7" class="text-center text-danger py-4">'+aman(error.message)+'</td></tr>';
         }
     }
 
