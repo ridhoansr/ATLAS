@@ -50,17 +50,37 @@
             el('totalPagu').textContent = uang(pagu);
             el('totalRealisasi').textContent = uang(real);
             el('totalSisa').textContent = uang(pagu - real);
-            el('isiRealisasi').innerHTML = rows.length ? rows.map(row => {
-                const akhir = row.rekening_akhir;
-                const indent = Math.max(0, Number(row.tingkat) - 1) * 18;
-                const persen = row.persentase === null ? '-' : Number(row.persentase).toLocaleString('id-ID', {maximumFractionDigits:2}) + '%';
-                return `<tr data-rekening="${row.id}" class="${akhir ? 'rekening-akhir' : 'rekening-induk'}">
-                    <td class="text-nowrap"><span style="padding-left:${indent}px" class="${akhir ? '' : 'fw-semibold'}">${aman(row.kode_rekening)}</span></td>
-                    <td class="${akhir ? '' : 'fw-semibold'}">${aman(row.uraian_rekening)}</td>
-                    <td class="text-end text-nowrap">${uang(row.jumlah_anggaran)}</td>
-                    <td class="text-end text-nowrap">${akhir ? `<button type="button" class="btn btn-link p-0 text-success fw-semibold btn-realisasi" data-id="${row.id}" data-total="${row.realisasi}" title="Kelola realisasi">${uang(row.realisasi)}</button>` : `<span class="fw-semibold">${uang(row.realisasi)}</span>`}</td>
-                    <td class="text-end text-nowrap">${uang(row.sisa)}</td><td class="text-end">${persen}</td></tr>`;
-            }).join('') : '<tr><td colspan="6" class="text-center text-secondary py-5">Belum ada rekening pada versi DPA ini.</td></tr>';
+            const subMap = new Map((data.subkegiatan || []).map(s => [String(s.id), s]));
+            const grup = new Map();
+            rows.forEach(row => {
+                const key = String(row.subkegiatan_id);
+                if (!grup.has(key)) grup.set(key, []);
+                grup.get(key).push(row);
+            });
+            const isiBaris = [];
+            grup.forEach((daftar, subId) => {
+                const sub = subMap.get(subId) || {};
+                isiBaris.push(`<tr class="table-light"><td colspan="6" class="fw-semibold py-2">
+                    <div>${aman(sub.kode_subkegiatan || daftar[0]?.kode_subkegiatan || '')} — ${aman(sub.uraian_subkegiatan || daftar[0]?.uraian_subkegiatan || 'Subkegiatan')}</div>
+                </td></tr>`);
+                daftar.forEach(row => {
+                    const akhir = Boolean(row.rekening_akhir);
+                    const indent = Math.max(0, Number(row.tingkat) - 1) * 18;
+                    const persen = row.persentase === null ? '-' : Number(row.persentase).toLocaleString('id-ID', {maximumFractionDigits:2}) + '%';
+                    isiBaris.push(`<tr data-rekening="${row.id}" class="${akhir ? 'rekening-akhir' : 'rekening-induk'}">
+                        <td class="text-nowrap"><span style="padding-left:${indent}px" class="${akhir ? '' : 'fw-semibold'}">${aman(row.kode_rekening)}</span></td>
+                        <td class="${akhir ? '' : 'fw-semibold'}">${aman(row.uraian_rekening)}</td>
+                        <td class="text-end text-nowrap">${uang(row.jumlah_anggaran)}</td>
+                        <td class="text-end text-nowrap">${akhir ? `<button type="button" class="btn btn-link p-0 text-success fw-semibold btn-realisasi" data-id="${row.id}" data-total="${row.realisasi}" title="Kelola realisasi">${uang(row.realisasi)}</button>` : `<span class="fw-semibold">${uang(row.realisasi)}</span>`}</td>
+                        <td class="text-end text-nowrap">${uang(row.sisa)}</td><td class="text-end">${persen}</td></tr>`);
+                });
+            });
+            el('isiRealisasi').innerHTML = rows.length
+                ? isiBaris.join('')
+                : '<tr><td colspan="6" class="text-center text-secondary py-5">Belum ada rekening pada versi DPA ini.</td></tr>';
+            if (rows.length && Number(data.jumlah_rekening_tersimpan) !== rows.length) {
+                pesan('Jumlah rekening yang diterima tidak konsisten. Periksa data DPA.', 'warning');
+            }
         } catch (e) {
             el('isiRealisasi').innerHTML = `<tr><td colspan="6" class="text-center text-danger py-4">${aman(e.message)}</td></tr>`;
         }
