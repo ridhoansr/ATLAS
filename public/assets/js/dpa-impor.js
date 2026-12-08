@@ -72,7 +72,7 @@
             const d = hasil.data;
             const baris = d.rekening.map(r => '<tr><td>'+aman(r.kode)+'</td><td>'+aman(r.uraian)+'</td><td class="text-end">'+aman(r.pagu_sebelum || r.pagu || '-')+'</td><td class="text-end">'+aman(r.pagu_sesudah || r.pagu || '-')+'</td><td class="text-end">'+aman(r.selisih || '-')+'</td></tr>').join('');
             const html = '<div class="text-start small mb-2"><div><b>Nomor:</b> '+aman(d.nomor_dokumen || '-')+'</div><div><b>Tahun:</b> '+aman(d.tahun_anggaran || '-')+'</div><div><b>Kegiatan:</b> '+aman(d.kegiatan || '-')+'</div><div><b>Subkegiatan:</b> '+aman(d.subkegiatan || '-')+'</div></div><div class="table-responsive" style="max-height:55vh;overflow:auto"><table class="table table-sm table-bordered text-start"><thead><tr><th>Kode rekening</th><th>Uraian</th><th class="text-end">Sebelum / Pagu</th><th class="text-end">Sesudah</th><th class="text-end">Selisih</th></tr></thead><tbody>'+baris+'</tbody></table></div><p class="text-warning small mt-2 mb-0">Seluruh baris masih kandidat pembacaan. Periksa hierarki dan nominal sebelum penyimpanan.</p>';
-            if (window.Swal) await Swal.fire({title:'Pratinjau hasil ekstraksi',html,width:'96vw',showConfirmButton:true,confirmButtonText:'Tutup'});
+            if (window.Swal) await Swal.fire({title:'Pratinjau hasil ekstraksi',html:html,width:'96vw',showConfirmButton:true,confirmButtonText:'Tutup'});
             else notifikasi('Pratinjau berhasil dimuat.', 'success');
         } catch (error) {
             notifikasi(error.message, 'error');
