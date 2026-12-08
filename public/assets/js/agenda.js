@@ -13,6 +13,8 @@ document.addEventListener('DOMContentLoaded', function () {
     const tombolBerikutnya = document.getElementById('agenda-halaman-berikutnya');
     const keterangan = document.getElementById('agenda-keterangan-daftar');
     const kataKunci = document.getElementById('agenda-kata-kunci');
+    const filterTahun = document.getElementById('agenda-filter-tahun');
+    const tabDaftar = document.getElementById('agenda-tab-daftar');
     const filterStatus = document.getElementById('agenda-filter-status');
     const filterJenis = document.getElementById('agenda-filter-jenis');
     const filterPJ = document.getElementById('agenda-filter-pj');
@@ -34,6 +36,7 @@ document.addEventListener('DOMContentLoaded', function () {
     let tanggalTerpilih = null;
     let dataKejadian = [];
     let halamanDaftar = 1;
+    let kelompokDaftar = 'BERLANGSUNG';
     let totalHalamanDaftar = 1;
     let penundaPencarian = null;
 
@@ -76,6 +79,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     function parameterFilter() {
         const parameter = new URLSearchParams();
+        if (filterTahun && filterTahun.value) parameter.set('tahun', filterTahun.value);
         if (kataKunci.value.trim()) parameter.set('q', kataKunci.value.trim());
         if (filterStatus.value) parameter.set('status', filterStatus.value);
         if (filterJenis.value) parameter.set('jenis_agenda_id', filterJenis.value);
@@ -157,6 +161,7 @@ document.addEventListener('DOMContentLoaded', function () {
         daftar.innerHTML = '<div class="text-center text-secondary py-5"><span class="spinner-border spinner-border-sm me-2"></span>Memuat seluruh agenda...</div>';
         try {
             const parameter = parameterFilter();
+            parameter.set('kelompok', kelompokDaftar);
             parameter.set('halaman', String(halamanDaftar));
             parameter.set('per_halaman', '20');
             const respons = await fetch(konfigurasi.urlDaftar + '?' + parameter.toString(), {
@@ -165,7 +170,8 @@ document.addEventListener('DOMContentLoaded', function () {
             const hasil = await bacaResponsJSON(respons, 'Memuat daftar agenda gagal');
             if (!respons.ok || !hasil.berhasil) throw new Error(hasil.pesan || 'Daftar agenda gagal dimuat.');
             const data = (hasil.data || []).map(item => ({...item, agenda_id:item.id, tanggal_mulai_asli:item.tanggal_mulai}));
-            muatDaftar(data, 'Seluruh agenda, diurutkan berdasarkan tanggal dan waktu');
+            const labelKelompok = kelompokDaftar === 'SELESAI' ? 'Agenda selesai' : (kelompokDaftar === 'DATANG' ? 'Agenda akan datang' : 'Agenda belum selesai, termasuk agenda yang tanggalnya telah lewat');
+            muatDaftar(data, labelKelompok + ' · Tahun ' + (filterTahun ? filterTahun.value : new Date().getFullYear()));
             const info = hasil.pagination || {};
             totalHalamanDaftar = Math.max(1, Number(info.total_halaman || 1));
             const total = Number(info.total_data || 0);
@@ -453,15 +459,25 @@ document.addEventListener('DOMContentLoaded', function () {
             });
             if (hasilDialog.isConfirmed) bukaEditAgenda(a);
             if (hasilDialog.isDenied) {
-                const konfirmasi = await Swal.fire({title:'Arsipkan agenda?',text:'Agenda akan disembunyikan dari daftar aktif. Riwayat tetap disimpan.',icon:'warning',showCancelButton:true,confirmButtonText:'Ya, arsipkan',cancelButtonText:'Batal'});
+                const konfirmasi = await Swal.fire({
+                    title:'Tandai agenda selesai?',
+                    text:'Agenda akan masuk ke tab Selesai dan tetap tersimpan. Agenda tidak dihapus atau dipindahkan ke arsip.',
+                    icon:'question', showCancelButton:true,
+                    confirmButtonText:'Ya, tandai selesai', cancelButtonText:'Batal'
+                });
                 if (konfirmasi.isConfirmed) {
                     const fd = new FormData();
-                    fd.append(formAgenda.querySelector('input[type=hidden]').name, formAgenda.querySelector('input[type=hidden]').value);
-                    const hapus = await fetch(konfigurasi.urlDetail + '/' + id + '/hapus', {method:'POST',body:fd,credentials:'same-origin'});
-                    const j = await bacaResponsJSON(hapus, 'Mengarsipkan agenda gagal');
-                    if (!hapus.ok || !j.berhasil) throw new Error(j.pesan || 'Agenda gagal diarsipkan.');
-                    kalender.refetchEvents(); perbaruiDaftar();
-                    Swal.fire({toast:true,position:'top-end',icon:'success',title:j.pesan,showConfirmButton:false,timer:1800});
+                    const token = formAgenda.querySelector('input[type=hidden]');
+                    fd.append(token.name, token.value);
+                    const responsSelesai = await fetch(konfigurasi.urlDetail + '/' + id + '/selesai', {
+                        method:'POST', body:fd, credentials:'same-origin',
+                        headers:{'X-Requested-With':'XMLHttpRequest','Accept':'application/json'}
+                    });
+                    const hasilSelesai = await bacaResponsJSON(responsSelesai, 'Menandai agenda selesai gagal');
+                    if (!responsSelesai.ok || !hasilSelesai.berhasil) throw new Error(hasilSelesai.pesan || 'Agenda gagal ditandai selesai.');
+                    kalender.refetchEvents();
+                    perbaruiDaftar();
+                    Swal.fire({toast:true,position:'top-end',icon:'success',title:hasilSelesai.pesan,showConfirmButton:false,timer:1800});
                 }
             }
         } catch (e) { Swal.fire('Gagal', e.message, 'error'); }
@@ -569,6 +585,15 @@ document.addEventListener('DOMContentLoaded', function () {
         console.warn('Pilihan filter agenda belum dapat dimuat:', kesalahan.message);
     });
 
+    tabDaftar.addEventListener('click', function (event) {
+        const tombol = event.target.closest('[data-kelompok]');
+        if (!tombol) return;
+        kelompokDaftar = tombol.dataset.kelompok;
+        tabDaftar.querySelectorAll('[data-kelompok]').forEach(t => t.classList.toggle('active', t === tombol));
+        halamanDaftar = 1;
+        perbaruiDaftar();
+    });
+
     tombolSebelumnya.addEventListener('click', function () {
         if (halamanDaftar > 1) muatSemuaAgenda(halamanDaftar - 1);
     });
@@ -591,6 +616,9 @@ document.addEventListener('DOMContentLoaded', function () {
         tanggalAwalRentang = null;
         modeRentang = false;
         kataKunci.value = '';
+        if (filterTahun) filterTahun.value = String(new Date().getFullYear());
+        kelompokDaftar = 'BERLANGSUNG';
+        tabDaftar.querySelectorAll('[data-kelompok]').forEach(t => t.classList.toggle('active', t.dataset.kelompok === kelompokDaftar));
         filterStatus.value = '';
         halamanDaftar = 1;
         filterJenis.value = '';
@@ -614,7 +642,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     kataKunci.addEventListener('input', filterBerubah);
-    [filterStatus, filterJenis, filterPJ, filterPeserta, filterPengulangan].forEach(function (filter) {
+    [filterTahun, filterStatus, filterJenis, filterPJ, filterPeserta, filterPengulangan].filter(Boolean).forEach(function (filter) {
         filter.addEventListener('change', filterBerubah);
     });
 
