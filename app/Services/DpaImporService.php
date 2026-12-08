@@ -294,6 +294,13 @@ class DpaImporService
             if (!$akar) {
                 throw new RuntimeException('Hierarki rekening tidak dapat dibentuk untuk ' . $kodeSub . '.');
             }
+            $jumlahNodeTerbentuk = $this->hitungNodeRekening($akar);
+            if ($jumlahNodeTerbentuk !== count($barisSub)) {
+                throw new RuntimeException(
+                    'Jumlah node hierarki (' . $jumlahNodeTerbentuk . ') tidak sama dengan kandidat rekening ('
+                    . count($barisSub) . ') pada subkegiatan ' . $kodeSub . '. DRAFT tidak dibuat.'
+                );
+            }
 
             $jumlahSubSen = $this->jumlahPaguAnak($akar);
             $sub['rekening'] = $akar;
