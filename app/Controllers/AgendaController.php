@@ -106,6 +106,16 @@ class AgendaController extends BaseController
 
         $dari = (string) $this->request->getGet('dari');
         $sampai = (string) $this->request->getGet('sampai');
+        $tahun = (string) $this->request->getGet('tahun');
+        if ($tahun !== '' && ctype_digit($tahun) && (int) $tahun >= 1900 && (int) $tahun <= 2200) {
+            $awalTahun = $tahun . '-01-01';
+            $akhirTahun = $tahun . '-12-31';
+            if ($sampai < $awalTahun || $dari > $akhirTahun) {
+                return $this->json(['berhasil' => true, 'data' => []]);
+            }
+            $dari = max($dari, $awalTahun);
+            $sampai = min($sampai, $akhirTahun);
+        }
         try {
             $data = (new LayananAgenda())->kejadianKalender(
                 $this->workspaceId(),
@@ -144,6 +154,8 @@ class AgendaController extends BaseController
                     'kata_kunci' => trim((string) $this->request->getGet('q')),
                     'tanggal_dari' => $this->request->getGet('dari'),
                     'tanggal_sampai' => $this->request->getGet('sampai'),
+                    'tahun' => $this->request->getGet('tahun') ?: date('Y'),
+                    'kelompok' => $this->request->getGet('kelompok') ?: 'BERLANGSUNG',
                 ],
                 (int) $this->request->getGet('halaman'),
                 (int) ($this->request->getGet('per_halaman') ?: 20)
@@ -274,6 +286,27 @@ class AgendaController extends BaseController
         } catch (Throwable $e) {
             log_message('error', 'Memisahkan rangkaian agenda gagal: {pesan}', ['pesan' => $e->getMessage()]);
             return $this->json(['berhasil' => false, 'pesan' => 'Rangkaian agenda gagal diperbarui.'], 500);
+        }
+    }
+
+    public function tandaiSelesai(int $id): ResponseInterface
+    {
+        if (!$this->boleh('ubah')) {
+            return $this->json(['berhasil' => false, 'pesan' => 'Anda tidak memiliki izin menyelesaikan agenda.'], 403);
+        }
+
+        try {
+            (new LayananAgenda())->tandaiSelesai(
+                $id,
+                $this->workspaceId(),
+                (int) session()->get('pengguna_id')
+            );
+            return $this->json(['berhasil' => true, 'pesan' => 'Agenda berhasil ditandai selesai.']);
+        } catch (RuntimeException $e) {
+            return $this->json(['berhasil' => false, 'pesan' => $e->getMessage()], 422);
+        } catch (Throwable $e) {
+            log_message('error', 'Menandai agenda selesai gagal: {pesan}', ['pesan' => $e->getMessage()]);
+            return $this->json(['berhasil' => false, 'pesan' => 'Agenda gagal ditandai selesai.'], 500);
         }
     }
 
