@@ -408,6 +408,19 @@ class DpaImporController extends BaseController
 
         $lama = json_decode((string) $impor['hasil_ekstraksi'], true) ?: [];
         $lama['kandidat_rekening'] = $payload['kandidat_rekening'];
+        foreach ($lama['kandidat_rekening'] as &$kandidat) {
+            unset($kandidat['status_perbandingan'], $kandidat['pagu_versi_sebelumnya']);
+            $kandidat['status_perbandingan'] = 'PERLU_DIPERIKSA_ULANG';
+        }
+        unset($kandidat);
+        if (isset($lama['perbandingan']) && is_array($lama['perbandingan'])) {
+            $lama['perbandingan']['status'] = 'KOREKSI_PERLU_DIBANDINGKAN_ULANG';
+            $lama['perbandingan']['ringkasan'] = [
+                'tetap' => 0, 'berubah' => 0, 'baru' => 0,
+                'tidak_ditemukan' => 0, 'perlu_diperiksa' => count($lama['kandidat_rekening'])
+            ];
+            $lama['perbandingan']['rekening'] = [];
+        }
         if (isset($payload['kegiatan']) && is_array($payload['kegiatan'])) {
             $lama['kegiatan'] = $payload['kegiatan'];
             $lama['kegiatan_terbaca'] = trim((string) ($payload['kegiatan']['kode'] ?? '') . ' - ' . (string) ($payload['kegiatan']['uraian'] ?? ''), ' -');
@@ -420,7 +433,7 @@ class DpaImporController extends BaseController
                 : null;
         }
 
-        $db->table('dpa_impor')->where('id', $id)->update([
+        $berhasil = $db->table('dpa_impor')->where('id', $id)->update([
             'hasil_ekstraksi' => json_encode($lama, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR),
             'hasil_validasi' => json_encode([
                 'status' => 'KOREKSI_HASIL_EKSTRAKSI',
@@ -431,7 +444,7 @@ class DpaImporController extends BaseController
             'diubah_pada' => date('Y-m-d H:i:s'),
         ]);
 
-        if ($db->affectedRows() < 0) {
+        if (!$berhasil) {
             return $this->json(['berhasil' => false, 'pesan' => 'Koreksi hasil ekstraksi gagal disimpan.'], 500);
         }
 
