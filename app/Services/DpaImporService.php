@@ -160,6 +160,39 @@ class DpaImporService
         }
     }
 
+    public function detailPemeriksaan(int $imporId, int $workspaceId): array
+    {
+        $impor = $this->db->table('dpa_impor i')
+            ->select('i.id, i.nama_file_asli, i.status_impor, i.hasil_validasi, d.nomor_dpa, d.tahun_anggaran, v.id AS versi_id, v.nomor_versi, v.jenis_versi, v.status_versi, v.dokumen_pdf')
+            ->join('dpa d', 'd.id = i.dpa_id')
+            ->join('dpa_versi v', 'v.id = i.dpa_versi_id')
+            ->where('i.id', $imporId)
+            ->where('d.workspace_id', $workspaceId)
+            ->get()->getRowArray();
+        if (!$impor) throw new RuntimeException('DPA tidak ditemukan pada workspace ini.');
+
+        $kegiatan = $this->db->table('dpa_kegiatan')
+            ->where('dpa_versi_id', $impor['versi_id'])->get()->getRowArray();
+        if (!$kegiatan) throw new RuntimeException('Data kegiatan pada DPA DRAFT tidak ditemukan.');
+
+        $sub = $this->db->table('dpa_subkegiatan')
+            ->where('dpa_kegiatan_id', $kegiatan['id'])->orderBy('urutan')->get()->getResultArray();
+        $rekening = $this->db->table('dpa_rekening r')
+            ->select('r.id, r.rekening_induk_id, r.kode_rekening, r.uraian_rekening, r.jumlah_anggaran, r.tingkat, r.urutan, s.kode_subkegiatan')
+            ->join('dpa_subkegiatan s', 's.id = r.dpa_subkegiatan_id')
+            ->where('s.dpa_kegiatan_id', $kegiatan['id'])
+            ->orderBy('s.urutan')->orderBy('r.urutan')->orderBy('r.id')
+            ->get()->getResultArray();
+
+        return [
+            'impor' => $impor,
+            'kegiatan' => $kegiatan,
+            'subkegiatan' => $sub,
+            'rekening' => $rekening,
+            'jumlah_rekening' => count($rekening),
+        ];
+    }
+
     /**
      * Membentuk struktur hierarki dan menyimpan hasil impor sebagai DPA DRAFT.
      * Seluruh pemeriksaan dilakukan ulang di server; data browser tidak dipercaya.
