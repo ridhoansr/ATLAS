@@ -17,7 +17,7 @@
 
     <div class="alert alert-info border-0">
         <i class="bi bi-info-circle me-2"></i>
-        Pada tahap ini sistem menyimpan PDF dan metadata unggahan. Ekstraksi teks PDF tersedia jika Poppler pdftotext terpasang. OCR untuk PDF hasil pindai dan pemetaan anggaran otomatis masih dalam pengembangan. Dokumen tidak menjadi pagu aktif sebelum hasil ekstraksi diperiksa dan versi disetujui.
+        Sistem mengekstrak kandidat rekening dari PDF yang memiliki teks. Hasil ekstraksi dapat diperiksa dan dikoreksi sebelum disiapkan sebagai DRAFT. OCR untuk PDF hasil pindai masih dalam pengembangan. Dokumen tidak menjadi pagu aktif sebelum pemeriksaan dan persetujuan versi.
     </div>
 
     <div class="card atlas-card mb-4">
