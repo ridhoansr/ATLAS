@@ -6,6 +6,7 @@ use CodeIgniter\Router\RouteCollection;
 
 // Halaman publik baca-saja tanpa autentikasi.
 $routes->get('agenda', 'AgendaPublikController::index', ['as' => 'agenda-publik']);
+$routes->get('agenda/hari-libur', 'AgendaPublikController::dataHariLibur', ['as' => 'agenda-publik-hari-libur']);
 $routes->get('tugas', 'TugasPublikController::index', ['as' => 'tugas-publik']);
 
 // Halaman autentikasi.
