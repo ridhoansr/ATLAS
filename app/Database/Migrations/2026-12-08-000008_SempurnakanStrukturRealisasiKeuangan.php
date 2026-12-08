@@ -23,8 +23,7 @@ class SempurnakanStrukturRealisasiKeuangan extends Migration
         $this->forge->addForeignKey('workspace_id', 'workspace', 'id', 'RESTRICT', 'CASCADE');
         $this->forge->createTable('dpa_rekening_identitas', true, ['ENGINE' => 'InnoDB']);
 
-        // Hubungan rekening versi lama dan baru. Satu rekening dapat dipetakan
-        // ke beberapa rekening tujuan saat terjadi pemecahan atau penggabungan.
+        // Hubungan rekening versi lama dan baru; pemecahan/penggabungan perlu validasi manual.
         $this->forge->addField([
             'id' => ['type' => 'BIGINT', 'unsigned' => true, 'auto_increment' => true],
             'rekening_asal_id' => ['type' => 'BIGINT', 'unsigned' => true],
@@ -47,7 +46,7 @@ class SempurnakanStrukturRealisasiKeuangan extends Migration
         $this->forge->addForeignKey('dibuat_oleh', 'pengguna', 'id', 'SET NULL', 'CASCADE');
         $this->forge->createTable('dpa_rekening_pemetaan', true, ['ENGINE' => 'InnoDB']);
 
-        // Catatan setiap proses unggah, ekstraksi PDF/OCR, validasi, dan persetujuan.
+        // Catatan unggah, ekstraksi PDF/OCR, validasi, dan persetujuan.
         $this->forge->addField([
             'id' => ['type' => 'BIGINT', 'unsigned' => true, 'auto_increment' => true],
             'dpa_id' => ['type' => 'BIGINT', 'unsigned' => true],
@@ -76,7 +75,8 @@ class SempurnakanStrukturRealisasiKeuangan extends Migration
         $this->forge->addForeignKey('diperiksa_oleh', 'pengguna', 'id', 'SET NULL', 'CASCADE');
         $this->forge->createTable('dpa_impor', true, ['ENGINE' => 'InnoDB']);
 
-        // Tambahkan identitas stabil pada snapshot rekening yang sudah ada.
+        // Tambahkan kolom snapshot. Foreign key dan indeks pada tabel yang sudah ada
+        // dibuat melalui ALTER TABLE eksplisit, bukan addForeignKey() Forge.
         $this->forge->addColumn('dpa_rekening', [
             'rekening_identitas_id' => ['type' => 'BIGINT', 'unsigned' => true, 'null' => true, 'after' => 'dpa_subkegiatan_id'],
             'pagu_sebelum' => ['type' => 'DECIMAL', 'constraint' => '20,2', 'null' => true],
@@ -84,24 +84,26 @@ class SempurnakanStrukturRealisasiKeuangan extends Migration
             'selisih_anggaran' => ['type' => 'DECIMAL', 'constraint' => '20,2', 'null' => true],
             'status_perubahan' => ['type' => 'VARCHAR', 'constraint' => 20, 'null' => true],
         ]);
-        $this->forge->addKey('rekening_identitas_id', false, false, 'idx_dpa_rekening_identitas');
-        $this->forge->addForeignKey('rekening_identitas_id', 'dpa_rekening_identitas', 'id', 'SET NULL', 'CASCADE');
+        $this->db->query('ALTER TABLE dpa_rekening ADD INDEX idx_dpa_rekening_identitas (rekening_identitas_id)');
+        $this->db->query('ALTER TABLE dpa_rekening ADD CONSTRAINT fk_dpa_rekening_identitas FOREIGN KEY (rekening_identitas_id) REFERENCES dpa_rekening_identitas(id) ON UPDATE CASCADE ON DELETE SET NULL');
 
-        // Metadata tanggal dan versi dasar untuk audit perubahan dokumen.
+        // Metadata dokumen dan versi dasar untuk penelusuran perubahan.
         $this->forge->addColumn('dpa_versi', [
             'tanggal_dokumen' => ['type' => 'DATE', 'null' => true],
             'tanggal_berlaku' => ['type' => 'DATE', 'null' => true],
             'versi_dasar_id' => ['type' => 'BIGINT', 'unsigned' => true, 'null' => true],
         ]);
-        $this->forge->addKey('versi_dasar_id', false, false, 'idx_dpa_versi_dasar');
-        $this->forge->addForeignKey('versi_dasar_id', 'dpa_versi', 'id', 'SET NULL', 'CASCADE');
+        $this->db->query('ALTER TABLE dpa_versi ADD INDEX idx_dpa_versi_dasar (versi_dasar_id)');
+        $this->db->query('ALTER TABLE dpa_versi ADD CONSTRAINT fk_dpa_versi_dasar FOREIGN KEY (versi_dasar_id) REFERENCES dpa_versi(id) ON UPDATE CASCADE ON DELETE SET NULL');
     }
 
     public function down()
     {
-        // Lepas relasi tambahan sebelum menghapus kolom pada tabel lama.
-        $this->db->query('ALTER TABLE dpa_versi DROP FOREIGN KEY dpa_versi_versi_dasar_id_foreign');
-        $this->db->query('ALTER TABLE dpa_rekening DROP FOREIGN KEY dpa_rekening_rekening_identitas_id_foreign');
+        // Rollback hanya untuk lingkungan yang datanya boleh dikembalikan.
+        $this->db->query('ALTER TABLE dpa_versi DROP FOREIGN KEY fk_dpa_versi_dasar');
+        $this->db->query('ALTER TABLE dpa_versi DROP INDEX idx_dpa_versi_dasar');
+        $this->db->query('ALTER TABLE dpa_rekening DROP FOREIGN KEY fk_dpa_rekening_identitas');
+        $this->db->query('ALTER TABLE dpa_rekening DROP INDEX idx_dpa_rekening_identitas');
 
         $this->forge->dropColumn('dpa_versi', ['tanggal_dokumen', 'tanggal_berlaku', 'versi_dasar_id']);
         $this->forge->dropColumn('dpa_rekening', [
