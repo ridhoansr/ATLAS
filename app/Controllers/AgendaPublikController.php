@@ -55,12 +55,21 @@ class AgendaPublikController extends BaseController
         if ($workspace && $kesalahanFilter === null) {
             try {
                 $filter = [];
-                if ($status !== '') $filter['status'] = $status;
+                // Status Berlangsung dihitung dari tanggal kejadian; agenda lewat yang belum selesai tetap aktif.
+                if ($status !== '' && $status !== 'BERLANGSUNG') $filter['status'] = $status;
                 if ($jenisId > 0) $filter['jenis_agenda_id'] = $jenisId;
 
                 $kejadian = (new LayananAgenda())->kejadianKalender(
                     (int) $workspace['id'], $dari, $sampai, $filter
                 );
+
+                if ($status === 'BERLANGSUNG') {
+                    $hariIni = date('Y-m-d');
+                    $kejadian = array_values(array_filter($kejadian, static fn(array $item): bool =>
+                        ($item['status_kejadian'] ?? $item['status_agenda'] ?? '') !== 'SELESAI'
+                        && ($item['tanggal_mulai'] ?? '') <= $hariIni
+                    ));
+                }
 
                 foreach ($kejadian as $item) {
                     if (($item['status_agenda'] ?? 'TERJADWAL') === 'DIBATALKAN') continue;

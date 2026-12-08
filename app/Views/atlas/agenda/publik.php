@@ -29,6 +29,12 @@ body{background:#f3f6fa;color:#24364b}
 .agenda-publik-date strong{display:block;font-size:1.35rem;line-height:1.3}
 .agenda-publik-meta{display:flex;flex-wrap:wrap;gap:12px;color:#6c7a89;font-size:.82rem}
 .agenda-publik-meta i{margin-right:4px}
+#agenda-publik-tab .nav-link{border-radius:999px;font-size:.875rem}
+#agenda-publik-tab .nav-link.active{background:#24466d}
+.agenda-publik-list-item[hidden]{display:none!important}
+#agenda-publik-tab .nav-link{border-radius:999px;font-size:.875rem}
+#agenda-publik-tab .nav-link.active{background:#24466d}
+.agenda-publik-list-item[hidden]{display:none!important}
 .fc .fc-toolbar-title{font-size:1.25rem;font-weight:650}
 .fc .fc-button-primary{background:#24466d;border-color:#24466d}
 .fc .fc-button-primary:hover,.fc .fc-button-primary:focus{background:#172b4d;border-color:#172b4d}
@@ -117,16 +123,21 @@ body{background:#f3f6fa;color:#24364b}
 </section>
 
 <section class="public-card bg-white p-3 p-md-4">
-<div class="d-flex justify-content-between align-items-center mb-3"><h2 class="h5 fw-bold mb-0">Daftar Agenda</h2><span class="small text-secondary"><?= count($daftarAgenda) ?> agenda</span></div>
-<?php if (empty($daftarAgenda)): ?>
-<div class="text-center text-secondary py-5"><i class="bi bi-calendar2-x fs-2 d-block mb-2"></i>Tidak ada agenda pada filter yang dipilih.</div>
-<?php else: ?>
+<div class="d-flex justify-content-between align-items-center mb-3"><h2 class="h5 fw-bold mb-0">Daftar Agenda</h2><span class="small text-secondary" id="agenda-publik-jumlah"><?= count($daftarAgenda) ?> agenda</span></div>
+<ul class="nav nav-pills nav-fill gap-2 mb-3" id="agenda-publik-tab" role="tablist">
+<li class="nav-item" role="presentation"><button class="nav-link active" type="button" data-kelompok="BERLANGSUNG">Berlangsung</button></li>
+<li class="nav-item" role="presentation"><button class="nav-link" type="button" data-kelompok="DATANG">Akan Datang</button></li>
+<li class="nav-item" role="presentation"><button class="nav-link" type="button" data-kelompok="SELESAI">Selesai</button></li>
+</ul>
+<div class="small text-secondary mb-3">Agenda tahun <?= esc($filterTahun) ?> yang belum ditandai selesai, termasuk agenda yang tanggalnya telah lewat.</div>
+<div id="agenda-publik-daftar-kosong" class="text-center text-secondary py-4 d-none">Tidak ada agenda pada kelompok ini untuk tahun <?= esc($filterTahun) ?>.</div>
+<?php if (!empty($daftarAgenda)): ?>
 <div class="d-grid gap-2">
-<?php foreach ($daftarAgenda as $agenda): $tanggal=strtotime($agenda['tanggal_mulai']); ?>
-<article class="agenda-publik-list-item">
+<?php foreach ($daftarAgenda as $agenda): $tanggal=strtotime($agenda['tanggal_mulai']); $kelompokAgenda=($agenda['status']==='SELESAI'?'SELESAI':($agenda['tanggal_mulai'] > date('Y-m-d')?'DATANG':'BERLANGSUNG')); $statusTampilan=$kelompokAgenda==='BERLANGSUNG'?'BERLANGSUNG':$agenda['status']; ?>
+<article class="agenda-publik-list-item" data-kelompok="<?= esc($kelompokAgenda) ?>">
 <div class="agenda-publik-date"><strong><?= esc(date('d',$tanggal)) ?></strong><span class="small text-uppercase"><?= esc(date('M Y',$tanggal)) ?></span></div>
 <div class="flex-grow-1 min-w-0">
-<div class="d-flex flex-wrap align-items-center gap-2 mb-1"><strong><?= esc($agenda['judul']) ?></strong><span class="badge text-bg-light"><?= esc($agenda['jenis']) ?></span><span class="badge text-bg-secondary"><?= esc(str_replace('_',' ',$agenda['status'])) ?></span></div>
+<div class="d-flex flex-wrap align-items-center gap-2 mb-1"><strong><?= esc($agenda['judul']) ?></strong><span class="badge text-bg-light"><?= esc($agenda['jenis']) ?></span><span class="badge text-bg-secondary"><?= esc(str_replace('_',' ',$statusTampilan)) ?></span></div>
 <?php if ($agenda['deskripsi'] !== ''): ?><p class="text-secondary small mb-2"><?= nl2br(esc($agenda['deskripsi'])) ?></p><?php endif ?>
 <div class="agenda-publik-meta">
 <span><i class="bi bi-calendar3"></i><?= esc(date('d/m/Y',strtotime($agenda['tanggal_mulai']))) ?><?= $agenda['tanggal_selesai'] !== $agenda['tanggal_mulai'] ? ' – '.esc(date('d/m/Y',strtotime($agenda['tanggal_selesai']))) : '' ?></span>
@@ -202,7 +213,28 @@ events:async function(info,success,failure){
   }
  });
  kalender.render();
- tombol.addEventListener('click',function(){
+ // Kelompok daftar publik mengikuti status selesai dan tanggal agenda.
+  const daftarPublik=document.getElementById('agenda-publik-daftar-kosong');
+  const jumlahPublik=document.getElementById('agenda-publik-jumlah');
+  const tabPublik=document.getElementById('agenda-publik-tab');
+  const itemPublik=Array.from(document.querySelectorAll('.agenda-publik-list-item'));
+  function tampilkanKelompokPublik(kelompok){
+   let terlihat=0;
+   itemPublik.forEach(item=>{
+    const tampil=item.dataset.kelompok===kelompok;
+    item.hidden=!tampil;
+    if(tampil)terlihat++;
+   });
+   jumlahPublik.textContent=terlihat+' agenda';
+   daftarPublik.classList.toggle('d-none',terlihat>0);
+   tabPublik.querySelectorAll('[data-kelompok]').forEach(tab=>tab.classList.toggle('active',tab.dataset.kelompok===kelompok));
+  }
+  tabPublik.addEventListener('click',function(event){
+   const tab=event.target.closest('[data-kelompok]');
+   if(tab)tampilkanKelompokPublik(tab.dataset.kelompok);
+  });
+  tampilkanKelompokPublik('BERLANGSUNG');
+  tombol.addEventListener('click',function(){
   modeRentang=!modeRentang;tanggalAwal=null;kalender.getEventById('agenda-publik-rentang')?.remove();this.classList.toggle('active',modeRentang);
   this.innerHTML=modeRentang?'<i class="bi bi-x-circle me-1"></i>Batal pilih rentang':'<i class="bi bi-calendar-range me-1"></i>Pilih Rentang';
   if(modeRentang)Swal.fire({toast:true,position:'top-end',icon:'info',title:'Klik tanggal awal, lalu tanggal akhir pada kalender.',showConfirmButton:false,timer:2600});
