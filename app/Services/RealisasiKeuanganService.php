@@ -133,7 +133,7 @@ class RealisasiKeuanganService
 
     public function riwayat(int $rekeningId, int $workspaceId): array
     {
-        $this->rekeningAkhir($rekeningId, $workspaceId);
+        $this->rekeningMilikWorkspace($rekeningId, $workspaceId);
         return $this->db->table('realisasi_keuangan')
             ->where('dpa_rekening_id', $rekeningId)->orderBy('tanggal_transaksi')->orderBy('id')
             ->get()->getResultArray();
@@ -151,6 +151,22 @@ class RealisasiKeuanganService
         if (!$row) throw new RuntimeException('Rekening tidak ditemukan pada workspace aktif.');
         $adaAnak = $this->db->table('dpa_rekening')->where('rekening_induk_id', $id)->countAllResults() > 0;
         if ($adaAnak) throw new RuntimeException('Realisasi hanya dapat dicatat pada kode rekening akhir.');
+        return $row;
+    }
+
+
+    private function rekeningMilikWorkspace(int $id, int $workspaceId): array
+    {
+        $row = $this->db->table('dpa_rekening r')
+            ->select('r.*')->join('dpa_subkegiatan s', 's.id=r.dpa_subkegiatan_id')
+            ->join('dpa_kegiatan k', 'k.id=s.dpa_kegiatan_id')
+            ->join('dpa_versi v', 'v.id=k.dpa_versi_id')
+            ->join('dpa d', 'd.id=v.dpa_id')
+            ->where('r.id', $id)->where('d.workspace_id', $workspaceId)->get()->getRowArray();
+        if (!$row) throw new RuntimeException('Rekening tidak ditemukan pada workspace ini.');
+        if ($this->db->table('dpa_rekening')->where('rekening_induk_id', $id)->countAllResults() > 0) {
+            throw new RuntimeException('Riwayat transaksi hanya tersedia pada rekening akhir.');
+        }
         return $row;
     }
 
