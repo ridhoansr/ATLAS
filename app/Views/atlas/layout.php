@@ -103,7 +103,6 @@
                     <li class="nav-item"><a href="<?= site_url('office/tugas') ?>" class="nav-link"><i class="nav-icon bi bi-list-check"></i><p>Tugas</p></a></li>
                     <li class="nav-header">PENGATURAN</li>
                     <li class="nav-item"><a href="<?= site_url('office/agenda/jenis') ?>" class="nav-link"><i class="nav-icon bi bi-tags"></i><p>Master Jenis Agenda</p></a></li>
-                    <li class="nav-item"><a href="<?= site_url('office/agenda/arsip') ?>" class="nav-link"><i class="nav-icon bi bi-archive"></i><p>Arsip Agenda</p></a></li>
                     <li class="nav-item"><a href="<?= site_url('office/petugas') ?>" class="nav-link"><i class="nav-icon bi bi-person-badge"></i><p>Master Petugas</p></a></li>
                     <?php endif ?>
                 </ul>
