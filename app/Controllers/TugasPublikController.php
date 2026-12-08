@@ -11,6 +11,7 @@ class TugasPublikController extends BaseController
     {
         $tahunSekarang = (int) date('Y');
         $tahun = trim((string) $this->request->getGet('tahun'));
+        $tahunDipilih = $tahun !== '' ? $tahun : (string) $tahunSekarang;
         $tanggalDari = trim((string) $this->request->getGet('tanggal_dari'));
         $tanggalSampai = trim((string) $this->request->getGet('tanggal_sampai'));
         $kesalahanFilter = null;
@@ -38,8 +39,7 @@ class TugasPublikController extends BaseController
             if ($tanggalDari !== '' && $tanggalSampai !== '') {
                 $filter = ['tanggal_dari' => $tanggalDari, 'tanggal_sampai' => $tanggalSampai];
             } else {
-                $tahunEfektif = $tahun !== '' ? $tahun : (string) $tahunSekarang;
-                $filter = ['tanggal_dari' => $tahunEfektif . '-01-01', 'tanggal_sampai' => $tahunEfektif . '-12-31'];
+                $filter = ['tanggal_dari' => $tahunDipilih . '-01-01', 'tanggal_sampai' => $tahunDipilih . '-12-31'];
             }
         }
 
@@ -69,7 +69,9 @@ class TugasPublikController extends BaseController
         return view('atlas/tugas/publik', [
             'judul' => 'Informasi Progres Tugas',
             'daftarTugas' => $data,
-            'filterTahun' => $tahun,
+            'filterTahun' => $tahunDipilih,
+            'tanggalDariTampilan' => $tanggalDari !== '' ? $tanggalDari : $tahunDipilih . '-01-01',
+            'tanggalSampaiTampilan' => $tanggalSampai !== '' ? $tanggalSampai : $tahunDipilih . '-12-31',
             'tanggalDari' => $tanggalDari,
             'tanggalSampai' => $tanggalSampai,
             'kesalahanFilter' => $kesalahanFilter,
