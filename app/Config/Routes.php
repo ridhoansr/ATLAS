@@ -91,6 +91,7 @@ $routes->group('', ['filter' => 'autentikasi'], static function (RouteCollection
         // Modul Realisasi Keuangan OFFICE.
         $routes->get('realisasi-keuangan', 'RealisasiKeuanganController::index', ['filter' => 'izin:realisasi.lihat']);
         $routes->get('realisasi-keuangan/dpa', 'RealisasiKeuanganController::daftarDpa', ['filter' => 'izin:realisasi.lihat']);
+        $routes->post('realisasi-keuangan/(:num)/tutup-buku', 'RealisasiKeuanganController::tutupBuku/$1', ['filter' => 'izin:realisasi.tutup_buku']);
         $routes->get('realisasi-keuangan/arsip', 'RealisasiKeuanganController::arsip', ['filter' => 'izin:realisasi.lihat']);
         $routes->get('realisasi-keuangan/arsip/daftar', 'RealisasiKeuanganController::daftarArsip', ['filter' => 'izin:realisasi.lihat']);
         $routes->get('realisasi-keuangan/arsip/(:num)/versi/(:num)', 'RealisasiKeuanganController::detailArsip/$1/$2', ['filter' => 'izin:realisasi.lihat']);

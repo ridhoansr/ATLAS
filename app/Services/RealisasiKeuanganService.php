@@ -20,6 +20,7 @@ class RealisasiKeuanganService
             'id' => $dpaId, 'workspace_id' => $workspaceId, 'status_aktif' => 1,
         ])->where('dihapus_pada', null)->get()->getRowArray();
         if (!$dpa) throw new RuntimeException('DPA tidak ditemukan.');
+        if (($dpa['status_siklus'] ?? 'BERJALAN') === 'TUTUP_BUKU') throw new RuntimeException('DPA sudah tutup buku dan hanya dapat dibuka melalui Arsip.');
 
         $versi = $this->db->table('dpa_versi')
             ->where('dpa_id', $dpaId)->where('status_versi', 'DISETUJUI')
@@ -124,6 +125,7 @@ class RealisasiKeuanganService
             ->join('dpa_versi v', 'v.dpa_id = d.id')
             ->where('d.workspace_id', $workspaceId)
             ->where('d.dihapus_pada', null)
+            ->where('d.status_siklus', 'TUTUP_BUKU')
             ->where('v.status_versi', 'DISETUJUI')
             ->orderBy('d.tahun_anggaran', 'DESC')
             ->orderBy('d.nomor_dpa')
@@ -250,9 +252,42 @@ class RealisasiKeuanganService
         ];
     }
 
+    public function tutupBuku(int $dpaId, string $alasan, int $workspaceId, int $penggunaId): void
+    {
+        if (trim($alasan) === '') throw new RuntimeException('Alasan tutup buku wajib diisi.');
+        $dpa = $this->db->table('dpa')->where('id', $dpaId)->where('workspace_id', $workspaceId)
+            ->where('dihapus_pada', null)->get()->getRowArray();
+        if (!$dpa) throw new RuntimeException('DPA tidak ditemukan.');
+        if (($dpa['status_siklus'] ?? 'BERJALAN') === 'TUTUP_BUKU') throw new RuntimeException('DPA sudah berstatus tutup buku.');
+        if ($this->db->table('dpa_versi')->where('dpa_id', $dpaId)->where('status_versi', 'DRAFT')->countAllResults() > 0) {
+            throw new RuntimeException('Masih ada versi DRAFT. Selesaikan pemeriksaan sebelum tutup buku.');
+        }
+        $waktu = date('Y-m-d H:i:s');
+        $this->db->transBegin();
+        try {
+            $this->db->table('dpa')->where('id', $dpaId)->where('workspace_id', $workspaceId)
+                ->where('status_siklus !=', 'TUTUP_BUKU')->update([
+                    'status_siklus' => 'TUTUP_BUKU', 'ditutup_oleh' => $penggunaId,
+                    'ditutup_pada' => $waktu, 'alasan_tutup_buku' => trim($alasan),
+                ]);
+            if ($this->db->affectedRows() !== 1) throw new RuntimeException('DPA sudah berubah atau telah ditutup. Muat ulang halaman.');
+            $this->db->table('dpa_siklus_riwayat')->insert([
+                'dpa_id' => $dpaId, 'status_sebelumnya' => $dpa['status_siklus'] ?? 'BERJALAN',
+                'status_baru' => 'TUTUP_BUKU', 'alasan' => trim($alasan),
+                'dilakukan_oleh' => $penggunaId, 'dibuat_pada' => $waktu,
+            ]);
+            if ($this->db->transStatus() === false) throw new RuntimeException('Catatan tutup buku gagal disimpan.');
+            $this->db->transCommit();
+        } catch (\Throwable $e) {
+            $this->db->transRollback();
+            throw $e;
+        }
+    }
+
     public function tambah(array $data, int $workspaceId, int $penggunaId): int
     {
         $rekening = $this->rekeningAkhir((int) $data['dpa_rekening_id'], $workspaceId);
+        if (($rekening['status_siklus'] ?? 'BERJALAN') === 'TUTUP_BUKU') throw new RuntimeException('DPA sudah tutup buku. Transaksi baru tidak dapat ditambahkan.');
         $nominal = (float) $data['nominal'];
         if ($nominal <= 0) throw new RuntimeException('Nominal harus lebih besar dari nol.');
         $sekarang = date('Y-m-d H:i:s');
@@ -280,6 +315,7 @@ class RealisasiKeuanganService
     {
         $lama = $this->transaksiMilikWorkspace($id, $workspaceId);
         if (!$lama) throw new RuntimeException('Transaksi tidak ditemukan.');
+        if (($lama['status_siklus'] ?? 'BERJALAN') === 'TUTUP_BUKU') throw new RuntimeException('DPA sudah tutup buku. Transaksi tidak dapat dikoreksi.');
         $nominal = (float) $data['nominal'];
         if ($nominal <= 0) throw new RuntimeException('Nominal harus lebih besar dari nol.');
         $baru = ['tanggal_transaksi' => $data['tanggal_transaksi'], 'uraian' => $data['uraian'] ?: null, 'nominal' => $nominal];
@@ -299,6 +335,7 @@ class RealisasiKeuanganService
     {
         $lama = $this->transaksiMilikWorkspace($id, $workspaceId);
         if (!$lama) throw new RuntimeException('Transaksi tidak ditemukan.');
+        if (($lama['status_siklus'] ?? 'BERJALAN') === 'TUTUP_BUKU') throw new RuntimeException('DPA sudah tutup buku. Transaksi tidak dapat dibatalkan.');
         if (trim($alasan) === '') throw new RuntimeException('Alasan pembatalan wajib diisi.');
         $sekarang = date('Y-m-d H:i:s');
         $this->db->transBegin();
@@ -339,7 +376,7 @@ class RealisasiKeuanganService
     private function rekeningAkhir(int $id, int $workspaceId): array
     {
         $row = $this->db->table('dpa_rekening r')
-            ->select('r.*, k.dpa_versi_id, v.dpa_id')->join('dpa_subkegiatan s', 's.id=r.dpa_subkegiatan_id')
+            ->select('r.*, k.dpa_versi_id, v.dpa_id, d.status_siklus')->join('dpa_subkegiatan s', 's.id=r.dpa_subkegiatan_id')
             ->join('dpa_kegiatan k', 'k.id=s.dpa_kegiatan_id')
             ->join('dpa_versi v', 'v.id=k.dpa_versi_id')
             ->join('dpa d', 'd.id=v.dpa_id')
@@ -375,7 +412,7 @@ class RealisasiKeuanganService
             ->join('dpa_kegiatan k', 'k.id=s.dpa_kegiatan_id')
             ->join('dpa_versi v', 'v.id=k.dpa_versi_id')
             ->join('dpa d', 'd.id=v.dpa_id')
-            ->where('t.id', $id)->where('d.workspace_id', $workspaceId)
+            ->select('d.status_siklus')->where('t.id', $id)->where('d.workspace_id', $workspaceId)
             ->get()->getRowArray() ?: null;
     }
 

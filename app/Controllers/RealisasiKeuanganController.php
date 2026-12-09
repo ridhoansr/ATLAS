@@ -30,11 +30,27 @@ class RealisasiKeuanganController extends BaseController
     {
         $workspaceId = $this->workspaceId();
         if (!$workspaceId) return $this->json(['berhasil' => false, 'pesan' => 'Workspace OFFICE tidak aktif.'], 403);
-        $data = db_connect()->table('dpa')
-            ->where('workspace_id', $workspaceId)->where('status_aktif', 1)->where('dihapus_pada', null)
-            ->orderBy('tahun_anggaran', 'DESC')->orderBy('nomor_dpa')
-            ->get()->getResultArray();
-        return $this->json(['berhasil' => true, 'data' => $data]);
+        $tahun = (int) date('Y');
+        $q = db_connect()->table('dpa')->where('workspace_id', $workspaceId)->where('status_aktif', 1)->where('dihapus_pada', null);
+        $berjalan = (clone $q)->where('tahun_anggaran', $tahun)->where('status_siklus', 'BERJALAN')->orderBy('nomor_dpa')->get()->getResultArray();
+        $belum = (clone $q)->where('tahun_anggaran <', $tahun)->where('status_siklus', 'BELUM_TUTUP_BUKU')->orderBy('tahun_anggaran', 'DESC')->orderBy('nomor_dpa')->get()->getResultArray();
+        return $this->json(['berhasil' => true, 'berjalan' => $berjalan, 'belum_tutup_buku' => $belum]);
+    }
+
+    public function tutupBuku(int $dpaId): ResponseInterface
+    {
+        $workspaceId = $this->workspaceId();
+        if (!$workspaceId) return $this->json(['berhasil' => false, 'pesan' => 'Workspace OFFICE tidak aktif.'], 403);
+        $alasan = trim((string) $this->request->getPost('alasan'));
+        try {
+            (new RealisasiKeuanganService())->tutupBuku($dpaId, $alasan, $workspaceId, (int) session()->get('pengguna_id'));
+            return $this->json(['berhasil' => true, 'pesan' => 'DPA berhasil ditutup buku.']);
+        } catch (RuntimeException $e) {
+            return $this->json(['berhasil' => false, 'pesan' => $e->getMessage()], 422);
+        } catch (Throwable $e) {
+            log_message('error', 'Tutup buku DPA gagal: {pesan}', ['pesan' => $e->getMessage()]);
+            return $this->json(['berhasil' => false, 'pesan' => 'DPA gagal ditutup buku.'], 500);
+        }
     }
 
     public function data(int $dpaId): ResponseInterface
