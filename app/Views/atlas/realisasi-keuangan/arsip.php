@@ -12,6 +12,16 @@
     </div>
 
     <div class="card atlas-card mb-3">
+        <div class="card-body">
+            <div class="row g-2 align-items-end">
+                <div class="col-12 col-md-2"><label for="filterTahunArsip" class="form-label small">Tahun anggaran</label><select id="filterTahunArsip" class="form-select"><option value="">Semua tahun</option></select></div>
+                <div class="col-12 col-md-4"><label for="filterSubkegiatanArsip" class="form-label small">Kode subkegiatan</label><select id="filterSubkegiatanArsip" class="form-select"><option value="">Semua subkegiatan</option></select></div>
+                <div class="col-12 col-md-4"><label for="cariArsip" class="form-label small">Cari dokumen / kegiatan</label><input id="cariArsip" class="form-control" type="search" placeholder="Nomor DPA atau uraian kegiatan"></div>
+                <div class="col-12 col-md-2"><button type="button" class="btn btn-outline-secondary w-100" id="resetFilterArsip"><i class="bi bi-arrow-counterclockwise me-1"></i>Reset filter</button></div>
+            </div>
+        </div>
+    </div>
+    <div class="card atlas-card mb-3">
         <div class="card-header bg-transparent d-flex justify-content-between align-items-center">
             <strong>Daftar arsip dokumen</strong>
             <button type="button" class="btn btn-sm btn-outline-secondary" id="muatUlangArsip"><i class="bi bi-arrow-clockwise me-1"></i>Muat ulang</button>
@@ -46,5 +56,5 @@
         </div>
     </div>
 </div>
-<script src="<?= base_url('assets/js/arsip-dpa.js') ?>?v=1.0.0"></script>
+<script src="<?= base_url('assets/js/arsip-dpa.js') ?>?v=1.1.0"></script>
 <?= $this->endSection() ?>
