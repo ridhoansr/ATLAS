@@ -21,14 +21,34 @@
         <div class="col-12 col-md-4"><div class="card atlas-card h-100"><div class="card-body"><div class="text-secondary small">Sisa Anggaran</div><div class="fs-4 fw-bold" id="totalSisa">Rp0</div></div></div></div>
     </div>
     <div class="card atlas-card">
-        <div class="card-header bg-transparent d-flex justify-content-between align-items-center"><div><strong id="judulDpa">Pilih dokumen DPA</strong><div class="small text-secondary" id="versiDpa"></div><span class="badge text-bg-info mt-1" id="statusSiklusDpa"></span>
-            <div class="small text-secondary mt-1" id="infoKegiatan"></div>
-            <div class="small text-secondary mt-1" id="infoJumlahRekening"></div>
-            <div class="small text-danger mt-1 d-none" id="peringatanRekening"></div></div><div class="d-flex gap-2"><button type="button" class="btn btn-sm btn-outline-danger d-none" id="tutupBukuDpa"><i class="bi bi-lock me-1"></i>Tutup Buku</button><button type="button" class="btn btn-sm btn-outline-secondary" id="muatUlang"><i class="bi bi-arrow-clockwise me-1"></i>Muat ulang</button></div>
+        <div class="card-header bg-transparent">
+            <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 w-100">
+                <div class="flex-grow-1" style="min-width:280px">
+                    <div class="d-flex flex-wrap align-items-center gap-2">
+                        <strong id="judulDpa">Pilih dokumen DPA</strong>
+                        <span class="badge text-bg-info" id="statusSiklusDpa"></span>
+                    </div>
+                    <div class="small text-secondary mt-1" id="versiDpa"></div>
+                    <div class="small text-secondary mt-1" id="infoKegiatan"></div>
+                    <div class="small text-secondary mt-1" id="infoJumlahRekening"></div>
+                    <div class="small text-danger mt-1 d-none" id="peringatanRekening"></div>
+                </div>
+                <div class="d-flex flex-wrap gap-2 flex-shrink-0">
+                    <button type="button" class="btn btn-sm btn-outline-danger d-none" id="tutupBukuDpa"><i class="bi bi-lock me-1"></i>Tutup Buku</button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" id="muatUlang"><i class="bi bi-arrow-clockwise me-1"></i>Muat ulang</button>
+                </div>
+            </div>
+        </div>
         <div class="card-body border-bottom">
-            <label for="cariRekeningRealisasi" class="form-label small mb-1">Cari kode atau uraian rekening</label>
-            <input type="search" id="cariRekeningRealisasi" class="form-control" placeholder="Ketik kode rekening atau uraian untuk menemukan rekening..." autocomplete="off">
-            <div class="form-text">Hasil difilter langsung. Rekening induk tetap ditampilkan untuk menjaga konteks hierarki.</div>
+            <div class="row g-3 align-items-end">
+                <div class="col-12 col-lg-5">
+                    <label for="cariRekeningRealisasi" class="form-label small mb-1">Cari kode atau uraian rekening</label>
+                    <input type="search" id="cariRekeningRealisasi" class="form-control" placeholder="Ketik kode rekening atau uraian untuk menemukan rekening..." autocomplete="off">
+                </div>
+                <div class="col-12 col-lg-7">
+                    <div class="form-text mb-2">Hasil difilter langsung. Rekening induk tetap ditampilkan untuk menjaga konteks hierarki.</div>
+                </div>
+            </div>
         </div>
         <div class="card-body p-0">
             <div class="table-responsive">
@@ -41,5 +61,5 @@
     </div>
     <div class="small text-secondary mt-2">Klik nilai realisasi pada rekening akhir untuk menambah pembayaran atau mengoreksi riwayat. Rekening induk dihitung otomatis.</div>
 </div>
-<script src="<?= base_url('assets/js/realisasi-keuangan.js') ?>?v=1.3.0"></script>
+<script src="<?= base_url('assets/js/realisasi-keuangan.js') ?>?v=1.3.1"></script>
 <?= $this->endSection() ?>
