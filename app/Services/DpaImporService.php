@@ -42,6 +42,7 @@ class DpaImporService
                 ->where('nomor_dpa', trim($input['nomor_dpa']))
                 ->where('tahun_anggaran', $tahun)
                 ->get()->getRowArray();
+            if ($dpa && ($dpa['status_siklus'] ?? 'BERJALAN') === 'TUTUP_BUKU') throw new RuntimeException('DPA sudah tutup buku dan tidak dapat menerima versi baru.');
 
             if (!$dpa) {
                 $this->db->table('dpa')->insert([
@@ -200,7 +201,7 @@ class DpaImporService
     public function buatDraftDariImpor(int $imporId, int $workspaceId, int $penggunaId): array
     {
         $impor = $this->db->table('dpa_impor i')
-            ->select('i.*, d.workspace_id, d.nomor_dpa, d.tahun_anggaran')
+            ->select('i.*, d.workspace_id, d.nomor_dpa, d.tahun_anggaran, d.status_siklus')
             ->join('dpa d', 'd.id = i.dpa_id')
             ->where('i.id', $imporId)
             ->where('d.workspace_id', $workspaceId)
@@ -209,6 +210,7 @@ class DpaImporService
         if (!$impor) {
             throw new RuntimeException('Dokumen impor tidak ditemukan pada workspace ini.');
         }
+        if (($impor['status_siklus'] ?? 'BERJALAN') === 'TUTUP_BUKU') throw new RuntimeException('DPA sudah tutup buku. DRAFT baru tidak dapat dibuat.');
         if ($impor['status_impor'] !== 'HASIL_EKSTRAKSI') {
             throw new RuntimeException('Hanya hasil ekstraksi yang sudah diperiksa yang dapat disimpan sebagai DRAFT.');
         }
@@ -348,14 +350,14 @@ class DpaImporService
     public function pulihkanHierarkiDisetujui(int $imporId, int $workspaceId, int $penggunaId): array
     {
         $impor = $this->db->table('dpa_impor i')
-            ->select('i.*, d.workspace_id, v.status_versi, v.id AS versi_id')
+            ->select('i.*, d.workspace_id, d.status_siklus, v.status_versi, v.id AS versi_id')
             ->join('dpa d', 'd.id = i.dpa_id')
             ->join('dpa_versi v', 'v.id = i.dpa_versi_id')
             ->where('i.id', $imporId)
             ->where('d.workspace_id', $workspaceId)
             ->get()->getRowArray();
 
-        if (!$impor || $impor['status_impor'] !== 'DISETUJUI' || $impor['status_versi'] !== 'DISETUJUI') {
+        if (!$impor || ($impor['status_siklus'] ?? 'BERJALAN') === 'TUTUP_BUKU' || $impor['status_impor'] !== 'DISETUJUI' || $impor['status_versi'] !== 'DISETUJUI') {
             throw new RuntimeException('Pemulihan hanya berlaku untuk DPA yang sudah disetujui.');
         }
 
@@ -582,7 +584,7 @@ class DpaImporService
         $this->db->transBegin();
         try {
             $impor = $this->db->table('dpa_impor i')
-                ->select('i.*, d.workspace_id, v.status_versi, v.id AS versi_id, v.nomor_versi')
+                ->select('i.*, d.workspace_id, d.status_siklus, v.status_versi, v.id AS versi_id, v.nomor_versi')
                 ->join('dpa d', 'd.id = i.dpa_id')
                 ->join('dpa_versi v', 'v.id = i.dpa_versi_id')
                 ->where('i.id', $imporId)
@@ -592,6 +594,7 @@ class DpaImporService
             if (!$impor) {
                 throw new RuntimeException('DPA DRAFT tidak ditemukan pada workspace ini.');
             }
+            if (($impor['status_siklus'] ?? 'BERJALAN') === 'TUTUP_BUKU') throw new RuntimeException('DPA sudah tutup buku. Pemeriksaan versi tidak dapat dilanjutkan.');
             if ($impor['status_impor'] !== 'MENUNGGU_PEMERIKSAAN' || $impor['status_versi'] !== 'DRAFT') {
                 throw new RuntimeException('Dokumen ini bukan DPA DRAFT yang sedang menunggu pemeriksaan.');
             }

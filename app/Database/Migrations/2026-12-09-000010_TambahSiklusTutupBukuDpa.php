@@ -40,6 +40,7 @@ class TambahSiklusTutupBukuDpa extends Migration
                 'deskripsi' => 'Menutup siklus DPA dan memindahkannya ke arsip baca-saja.',
                 'urutan' => 85, 'dibuat_pada' => date('Y-m-d H:i:s'),
             ]);
+            $this->db->query("INSERT INTO peran_hak_akses (peran_id, hak_akses_id, dibuat_pada) SELECT p.peran_id, h_baru.id, NOW() FROM peran_hak_akses p JOIN hak_akses h_lama ON h_lama.id = p.hak_akses_id JOIN hak_akses h_baru ON h_baru.workspace_id = h_lama.workspace_id AND h_baru.kode_hak_akses = 'realisasi.tutup_buku' WHERE h_lama.workspace_id = " . (int) $workspace['id'] . " AND h_lama.kode_hak_akses = 'realisasi.ubah' AND NOT EXISTS (SELECT 1 FROM peran_hak_akses x WHERE x.peran_id = p.peran_id AND x.hak_akses_id = h_baru.id)");
         }
     }
 

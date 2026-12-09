@@ -104,6 +104,7 @@ class DpaImporController extends BaseController
             ->get()->getRowArray();
 
         if ($dpa) {
+            if (($dpa['status_siklus'] ?? 'BERJALAN') === 'TUTUP_BUKU') return $this->json(['berhasil' => false, 'pesan' => 'DPA sudah tutup buku dan tidak menerima impor versi baru.'], 409);
             $versiTerakhir = $db->table('dpa_versi')->where('dpa_id', $dpa['id'])
                 ->orderBy('nomor_versi', 'DESC')->get()->getRowArray();
             if (!$versiTerakhir && $jenis !== 'MURNI') {
@@ -186,13 +187,14 @@ class DpaImporController extends BaseController
 
         $db = db_connect();
         $impor = $db->table('dpa_impor i')
-            ->select('i.*, d.workspace_id, d.id AS dokumen_dpa_id')
+            ->select('i.*, d.workspace_id, d.id AS dokumen_dpa_id, d.status_siklus')
             ->join('dpa d', 'd.id = i.dpa_id')
             ->where('i.id', $id)
             ->where('d.workspace_id', $this->workspaceId())
             ->get()->getRowArray();
 
         if (!$impor) return $this->json(['berhasil' => false, 'pesan' => 'Dokumen impor tidak ditemukan.'], 404);
+        if (($impor['status_siklus'] ?? 'BERJALAN') === 'TUTUP_BUKU') return $this->json(['berhasil' => false, 'pesan' => 'DPA sudah tutup buku. Ekstraksi baru tidak diizinkan.'], 409);
         if (!in_array($impor['status_impor'], ['DIUNGGAH', 'EKSTRAKSI_GAGAL'], true)) {
             return $this->json(['berhasil' => false, 'pesan' => 'Status dokumen tidak mengizinkan ekstraksi ulang.'], 409);
         }

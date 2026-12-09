@@ -263,6 +263,8 @@ class RealisasiKeuanganService
         if ($this->db->table('dpa_versi')->where('dpa_id', $dpaId)->where('status_versi', 'DRAFT')->countAllResults() > 0) {
             throw new RuntimeException('Masih ada versi DRAFT. Selesaikan pemeriksaan sebelum tutup buku.');
         }
+        $imporTertunda = $this->db->table('dpa_impor')->where('dpa_id', $dpaId)->whereIn('status_impor', ['DIUNGGAH', 'BELUM_DIEKSTRAK', 'HASIL_EKSTRAKSI', 'EKSTRAKSI_GAGAL', 'MENUNGGU_PEMERIKSAAN'])->countAllResults();
+        if ($imporTertunda > 0) throw new RuntimeException('Masih ada dokumen impor yang belum diselesaikan. Selesaikan atau batalkan proses impor sebelum tutup buku.');
         $waktu = date('Y-m-d H:i:s');
         $this->db->transBegin();
         try {
