@@ -26,5 +26,5 @@
   <table class="table atlas-table align-middle mb-0"><thead><tr><th>Asal</th><th>Tujuan</th><th>Jenis</th><th>Status</th><th>Catatan</th><th class="text-end">Tindakan</th></tr></thead><tbody id="daftarPemetaan"><tr><td colspan="6" class="text-center text-secondary py-4">Pilih DPA.</td></tr></tbody></table>
  </div></div></div>
 </div>
-<script src="<?= base_url('assets/js/dpa-pemetaan.js') ?>?v=1.0.0"></script>
+<script src="<?= base_url('assets/js/dpa-pemetaan.js') ?>?v=1.0.1"></script>
 <?= $this->endSection() ?>
