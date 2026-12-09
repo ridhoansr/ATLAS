@@ -8,6 +8,7 @@
     const aman = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c]));
     let rekeningAktif = 0;
     let dpaAktif = 0;
+    let rekeningUntukPencarian = [];
 
     async function request(url, options = {}) {
         const tokenName = document.querySelector('meta[name="csrf-name"]')?.content;
@@ -49,6 +50,7 @@
                 ? kegiatan.kode_kegiatan + ' — ' + kegiatan.uraian_kegiatan
                 : '';
             const rows = data.rekening || [];
+            rekeningUntukPencarian = rows;
             const expected = data.jumlah_rekening_diharapkan;
             const candidates = data.jumlah_kandidat_impor;
             el('infoJumlahRekening').textContent =
@@ -85,7 +87,7 @@
                     const akhir = Boolean(row.rekening_akhir);
                     const indent = Math.max(0, Number(row.tingkat) - 1) * 18;
                     const persen = row.persentase === null ? '-' : Number(row.persentase).toLocaleString('id-ID', {maximumFractionDigits:2}) + '%';
-                    isiBaris.push(`<tr data-rekening="${row.id}" class="${akhir ? 'rekening-akhir' : 'rekening-induk'}">
+                    isiBaris.push(`<tr data-rekening="${row.id}" data-induk="${row.rekening_induk_id || ''}" data-cari="${aman(row.kode_rekening + ' ' + row.uraian_rekening)}" class="${akhir ? 'rekening-akhir' : 'rekening-induk'}">
                         <td class="text-nowrap"><span style="padding-left:${indent}px" class="${akhir ? '' : 'fw-semibold'}">${aman(row.kode_rekening)}</span></td>
                         <td class="${akhir ? '' : 'fw-semibold'}">${aman(row.uraian_rekening)}</td>
                         <td class="text-end text-nowrap">${uang(row.jumlah_anggaran)}</td>
@@ -160,6 +162,37 @@
         }
     });
 
+    function terapkanPencarianRekening() {
+        const kata = el('cariRekeningRealisasi').value.trim().toLocaleLowerCase('id-ID');
+        const cocok = new Set();
+        const peta = new Map(rekeningUntukPencarian.map(r => [String(r.id), r]));
+        rekeningUntukPencarian.forEach(r => {
+            const teks = (String(r.kode_rekening || '') + ' ' + String(r.uraian_rekening || '')).toLocaleLowerCase('id-ID');
+            if (!kata || teks.includes(kata)) {
+                cocok.add(String(r.id));
+                let induk = r.rekening_induk_id;
+                while (induk && peta.has(String(induk))) {
+                    cocok.add(String(induk));
+                    induk = peta.get(String(induk)).rekening_induk_id;
+                }
+            }
+        });
+        document.querySelectorAll('#isiRealisasi tr[data-rekening]').forEach(tr => {
+            tr.classList.toggle('d-none', !cocok.has(tr.dataset.rekening));
+        });
+        // Header subkegiatan hanya terlihat bila masih memiliki rekening yang cocok.
+        document.querySelectorAll('#isiRealisasi tr.table-light').forEach(header => {
+            let next = header.nextElementSibling, tampil = false;
+            while (next && !next.classList.contains('table-light')) {
+                if (next.matches('tr[data-rekening]:not(.d-none)')) tampil = true;
+                next = next.nextElementSibling;
+            }
+            header.classList.toggle('d-none', !tampil);
+        });
+        document.querySelectorAll('#isiRealisasi tr.baris-riwayat').forEach(tr => tr.remove());
+    }
+
+    el('cariRekeningRealisasi').addEventListener('input', terapkanPencarianRekening);
     el('pilihDpa').addEventListener('change', muatTabel);
     el('muatUlang').addEventListener('click', muatTabel);
     muatDpa();
