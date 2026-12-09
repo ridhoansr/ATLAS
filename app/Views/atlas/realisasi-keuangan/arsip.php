@@ -6,7 +6,7 @@
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
         <div>
             <h1 class="h4 mb-1">Arsip DPA</h1>
-            <div class="text-secondary small">Dokumen DPA/DPPA yang telah disetujui beserta rincian rekening dan riwayat realisasi.</div>
+            <div class="text-secondary small">Dokumen DPA/DPPA yang telah ditutup buku beserta rincian rekening dan riwayat realisasi.</div>
         </div>
         <span class="badge text-bg-secondary"><i class="bi bi-lock me-1"></i>Hanya baca</span>
     </div>
@@ -56,5 +56,5 @@
         </div>
     </div>
 </div>
-<script src="<?= base_url('assets/js/arsip-dpa.js') ?>?v=1.1.0"></script>
+<script src="<?= base_url('assets/js/arsip-dpa.js') ?>?v=1.2.0"></script>
 <?= $this->endSection() ?>

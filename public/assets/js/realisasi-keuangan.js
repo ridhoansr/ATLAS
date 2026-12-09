@@ -9,6 +9,8 @@
     let rekeningAktif = 0;
     let dpaAktif = 0;
     let rekeningUntukPencarian = [];
+    let daftarDpaBerjalan = [];
+    let daftarDpaBelumTutup = [];
 
     async function request(url, options = {}) {
         const tokenName = document.querySelector('meta[name="csrf-name"]')?.content;
@@ -32,8 +34,14 @@
         try {
             const data = await request(root.dataset.urlDpa);
             const select = el('pilihDpa');
-            select.innerHTML = '<option value="">Pilih DPA...</option>' + data.data.map(d => `<option value="${d.id}">${aman(d.nomor_dpa)} — ${aman(d.tahun_anggaran)}</option>`).join('');
-            if (data.data.length === 1) { select.value = data.data[0].id; await muatTabel(); }
+            daftarDpaBerjalan = data.berjalan || [];
+            daftarDpaBelumTutup = data.belum_tutup_buku || [];
+            let opsi = '<option value="">Pilih DPA...</option>';
+            if (daftarDpaBerjalan.length) opsi += '<optgroup label="DPA Tahun Berjalan">' + daftarDpaBerjalan.map(d => `<option value="${d.id}">${aman(d.nomor_dpa)} — ${aman(d.tahun_anggaran)}</option>`).join('') + '</optgroup>';
+            if (daftarDpaBelumTutup.length) opsi += '<optgroup label="Tahun Sebelumnya — Belum Tutup Buku">' + daftarDpaBelumTutup.map(d => `<option value="${d.id}">${aman(d.nomor_dpa)} — ${aman(d.tahun_anggaran)}</option>`).join('') + '</optgroup>';
+            select.innerHTML = opsi;
+            const semua = [...daftarDpaBerjalan, ...daftarDpaBelumTutup];
+            if (semua.length === 1) { select.value = semua[0].id; await muatTabel(); }
         } catch (e) { el('isiRealisasi').innerHTML = `<tr><td colspan="6" class="text-center text-danger py-4">${aman(e.message)}</td></tr>`; }
     }
 
@@ -44,6 +52,9 @@
         try {
             const data = await request(root.dataset.urlData + '/' + dpaAktif);
             el('judulDpa').textContent = data.dpa.nomor_dpa + ' / ' + data.dpa.tahun_anggaran;
+            const siklus = data.dpa.status_siklus || 'BERJALAN';
+            el('statusSiklusDpa').textContent = siklus === 'BELUM_TUTUP_BUKU' ? 'Belum Tutup Buku' : 'Berjalan';
+            el('tutupBukuDpa').classList.toggle('d-none', siklus === 'TUTUP_BUKU');
             el('versiDpa').textContent = data.versi ? 'Versi ' + data.versi.nomor_versi + ' — ' + data.versi.jenis_versi : 'Belum ada versi DPA yang disetujui.';
             const kegiatan = data.kegiatan || {};
             el('infoKegiatan').textContent = kegiatan.kode_kegiatan
@@ -193,6 +204,19 @@
     }
 
     el('cariRekeningRealisasi').addEventListener('input', terapkanPencarianRekening);
+    el('tutupBukuDpa').addEventListener('click', async () => {
+        if (!dpaAktif || !window.Swal) return;
+        const konfirmasi = await Swal.fire({title:'Tutup Buku DPA?', text:'DPA akan dipindahkan ke Arsip. Setelah itu transaksi tidak dapat ditambah, dikoreksi, atau dibatalkan melalui menu normal.', input:'textarea', inputLabel:'Alasan tutup buku', inputPlaceholder:'Tuliskan alasan penutupan...', showCancelButton:true, confirmButtonText:'Ya, Tutup Buku', cancelButtonText:'Batal', confirmButtonColor:'#b02a37', inputValidator:value => !String(value || '').trim() ? 'Alasan tutup buku wajib diisi.' : undefined});
+        if (!konfirmasi.isConfirmed) return;
+        const fd = new FormData(); fd.append('alasan', konfirmasi.value);
+        try {
+            await request(root.dataset.urlTutupBuku + '/' + dpaAktif, {method:'POST', body:fd});
+            pesan('DPA berhasil ditutup buku.', 'success');
+            dpaAktif = 0; el('pilihDpa').value = '';
+            el('isiRealisasi').innerHTML = '<tr><td colspan="6" class="text-center text-secondary py-5">DPA telah dipindahkan ke Arsip.</td></tr>';
+            await muatDpa();
+        } catch (e) { pesan(e.message, 'error'); }
+    });
     el('pilihDpa').addEventListener('change', muatTabel);
     el('muatUlang').addEventListener('click', muatTabel);
     muatDpa();

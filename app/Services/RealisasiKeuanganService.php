@@ -174,6 +174,7 @@ class RealisasiKeuanganService
             ->join('dpa_versi v', 'v.dpa_id = d.id')
             ->where('d.id', $dpaId)->where('v.id', $versiId)
             ->where('d.workspace_id', $workspaceId)->where('d.dihapus_pada', null)
+            ->where('d.status_siklus', 'TUTUP_BUKU')
             ->where('v.status_versi', 'DISETUJUI')->get()->getRowArray();
         if (!$dokumen) throw new RuntimeException('Arsip DPA tidak ditemukan atau tidak dapat diakses.');
 
