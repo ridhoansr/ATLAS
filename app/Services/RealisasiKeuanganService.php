@@ -17,7 +17,7 @@ class RealisasiKeuanganService
     public function daftar(int $workspaceId, int $dpaId): array
     {
         $dpa = $this->db->table('dpa')->where([
-            'id' => $dpaId, 'workspace_id' => $workspaceId, 'status_aktif' => 1,
+            'id' => $dpaId, 'workspace_id' => $workspaceId,
         ])->where('dihapus_pada', null)->get()->getRowArray();
         if (!$dpa) throw new RuntimeException('DPA tidak ditemukan.');
         if (($dpa['status_siklus'] ?? 'BERJALAN') === 'TUTUP_BUKU') throw new RuntimeException('DPA sudah tutup buku dan hanya dapat dibuka melalui Arsip.');

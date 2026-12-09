@@ -48,6 +48,7 @@ class TambahSiklusTutupBukuDpa extends Migration
     {
         $workspace = $this->db->table('workspace')->select('id')->where('kode_workspace', 'OFFICE')->get()->getRowArray();
         if ($workspace) $this->db->table('hak_akses')->where('workspace_id', $workspace['id'])->where('kode_hak_akses', 'realisasi.tutup_buku')->delete();
+        $this->db->query("UPDATE dpa SET status_siklus = 'BERJALAN' WHERE status_siklus = 'BELUM_TUTUP_BUKU'");
         $this->forge->dropTable('dpa_siklus_riwayat', true);
         $this->db->query('ALTER TABLE dpa DROP FOREIGN KEY fk_dpa_ditutup_oleh');
         $this->db->query('ALTER TABLE dpa DROP INDEX idx_dpa_siklus_tahun');

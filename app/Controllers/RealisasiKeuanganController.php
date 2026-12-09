@@ -31,7 +31,7 @@ class RealisasiKeuanganController extends BaseController
         $workspaceId = $this->workspaceId();
         if (!$workspaceId) return $this->json(['berhasil' => false, 'pesan' => 'Workspace OFFICE tidak aktif.'], 403);
         $tahun = (int) date('Y');
-        $q = db_connect()->table('dpa')->where('workspace_id', $workspaceId)->where('status_aktif', 1)->where('dihapus_pada', null);
+        $q = db_connect()->table('dpa')->where('workspace_id', $workspaceId)->where('dihapus_pada', null);
         $berjalan = (clone $q)->where('tahun_anggaran', $tahun)->where('status_siklus', 'BERJALAN')->orderBy('nomor_dpa')->get()->getResultArray();
         $belum = (clone $q)->where('tahun_anggaran <', $tahun)->where('status_siklus', 'BELUM_TUTUP_BUKU')->orderBy('tahun_anggaran', 'DESC')->orderBy('nomor_dpa')->get()->getResultArray();
         return $this->json(['berhasil' => true, 'berjalan' => $berjalan, 'belum_tutup_buku' => $belum]);
