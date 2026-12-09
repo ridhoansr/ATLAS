@@ -24,6 +24,11 @@
             <div class="small text-secondary mt-1" id="infoKegiatan"></div>
             <div class="small text-secondary mt-1" id="infoJumlahRekening"></div>
             <div class="small text-danger mt-1 d-none" id="peringatanRekening"></div></div><button type="button" class="btn btn-sm btn-outline-secondary" id="muatUlang"><i class="bi bi-arrow-clockwise me-1"></i>Muat ulang</button></div>
+        <div class="card-body border-bottom">
+            <label for="cariRekeningRealisasi" class="form-label small mb-1">Cari kode atau uraian rekening</label>
+            <input type="search" id="cariRekeningRealisasi" class="form-control" placeholder="Ketik kode rekening atau uraian untuk menemukan rekening..." autocomplete="off">
+            <div class="form-text">Hasil difilter langsung. Rekening induk tetap ditampilkan untuk menjaga konteks hierarki.</div>
+        </div>
         <div class="card-body p-0">
             <div class="table-responsive">
                 <table class="table atlas-table align-middle mb-0" id="tabelRealisasi">
@@ -35,5 +40,5 @@
     </div>
     <div class="small text-secondary mt-2">Klik nilai realisasi pada rekening akhir untuk menambah pembayaran atau mengoreksi riwayat. Rekening induk dihitung otomatis.</div>
 </div>
-<script src="<?= base_url('assets/js/realisasi-keuangan.js') ?>?v=1.1.0"></script>
+<script src="<?= base_url('assets/js/realisasi-keuangan.js') ?>?v=1.2.0"></script>
 <?= $this->endSection() ?>
