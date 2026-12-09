@@ -59,6 +59,38 @@ class RealisasiKeuanganController extends BaseController
         }
     }
 
+    public function arsip()
+    {
+        if (!$this->workspaceId()) return redirect()->to(site_url('workspace'));
+        return view('atlas/realisasi-keuangan/arsip', ['judul' => 'Arsip DPA']);
+    }
+
+    public function daftarArsip(): ResponseInterface
+    {
+        $workspaceId = $this->workspaceId();
+        if (!$workspaceId) return $this->json(['berhasil' => false, 'pesan' => 'Workspace OFFICE tidak aktif.'], 403);
+        try {
+            return $this->json(['berhasil' => true, 'data' => (new RealisasiKeuanganService())->daftarArsip($workspaceId)]);
+        } catch (Throwable $e) {
+            log_message('error', 'Memuat arsip DPA gagal: {pesan}', ['pesan' => $e->getMessage()]);
+            return $this->json(['berhasil' => false, 'pesan' => 'Arsip DPA gagal dimuat.'], 500);
+        }
+    }
+
+    public function detailArsip(int $dpaId, int $versiId): ResponseInterface
+    {
+        $workspaceId = $this->workspaceId();
+        if (!$workspaceId) return $this->json(['berhasil' => false, 'pesan' => 'Workspace OFFICE tidak aktif.'], 403);
+        try {
+            return $this->json(['berhasil' => true] + (new RealisasiKeuanganService())->detailArsip($workspaceId, $dpaId, $versiId));
+        } catch (RuntimeException $e) {
+            return $this->json(['berhasil' => false, 'pesan' => $e->getMessage()], 404);
+        } catch (Throwable $e) {
+            log_message('error', 'Memuat detail arsip DPA gagal: {pesan}', ['pesan' => $e->getMessage()]);
+            return $this->json(['berhasil' => false, 'pesan' => 'Detail arsip DPA gagal dimuat.'], 500);
+        }
+    }
+
     public function simpan(): ResponseInterface
     {
         $workspaceId = $this->workspaceId();
