@@ -138,8 +138,14 @@ class RealisasiKeuanganService
             $item['jumlah_rekening'] = 0;
             $item['jumlah_transaksi'] = 0;
             $item['total_realisasi'] = 0.0;
+            $item['subkegiatan'] = [];
             if ($kegiatan) {
-                $subIds = array_column($this->db->table('dpa_subkegiatan')->select('id')->where('dpa_kegiatan_id', $kegiatan['id'])->get()->getResultArray(), 'id');
+                $daftarSubkegiatan = $this->db->table('dpa_subkegiatan')
+                    ->select('id,kode_subkegiatan,uraian_subkegiatan')
+                    ->where('dpa_kegiatan_id', $kegiatan['id'])
+                    ->orderBy('urutan')->orderBy('id')->get()->getResultArray();
+                $item['subkegiatan'] = $daftarSubkegiatan;
+                $subIds = array_column($daftarSubkegiatan, 'id');
                 if ($subIds) {
                     $item['jumlah_rekening'] = (int) $this->db->table('dpa_rekening')->whereIn('dpa_subkegiatan_id', $subIds)->countAllResults();
                     $transaksi = $this->db->table('realisasi_keuangan t')
