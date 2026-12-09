@@ -139,7 +139,18 @@
 
     el('isiRealisasi').addEventListener('click', async (event) => {
         const add = event.target.closest('.btn-realisasi');
-        if (add) await bukaRiwayat(Number(add.dataset.id));
+        if (add) {
+            const rekeningId = Number(add.dataset.id);
+            const barisTerbuka = add.closest('tr')?.nextElementSibling;
+            // Klik nominal pada rekening yang sama akan menutup riwayat yang sedang terbuka.
+            if (barisTerbuka?.classList.contains('baris-riwayat')) {
+                barisTerbuka.remove();
+                rekeningAktif = 0;
+                return;
+            }
+            await bukaRiwayat(rekeningId);
+            return;
+        }
         const tambah = event.target.closest('.tambah-transaksi');
         if (tambah) {
             const row = tambah.closest('.baris-riwayat');
