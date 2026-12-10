@@ -221,7 +221,7 @@
         if (!konfirmasi.isConfirmed) return;
         const fd = new FormData(); fd.append('alasan', konfirmasi.value);
         try {
-            await request(root.dataset.urlTutupBuku + '/' + dpaAktif, {method:'POST', body:fd});
+            await request(root.dataset.urlTutupBuku + '/' + dpaAktif + '/tutup-buku', {method:'POST', body:fd});
             pesan('DPA berhasil ditutup buku.', 'success');
             dpaAktif = 0; el('pilihDpa').value = '';
             el('isiRealisasi').innerHTML = '<tr><td colspan="6" class="text-center text-secondary py-5">DPA telah dipindahkan ke Arsip.</td></tr>';
