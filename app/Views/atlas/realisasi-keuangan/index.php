@@ -5,7 +5,7 @@
      data-url-data="<?= site_url('office/realisasi-keuangan/data') ?>"
      data-url-simpan="<?= site_url('office/realisasi-keuangan/simpan') ?>"
      data-url-riwayat="<?= site_url('office/realisasi-keuangan/riwayat') ?>"
-     data-url-tutup-buku="<?= site_url('office/realisasi-keuangan') ?>"
+     data-url-tutup-buku="<?= site_url('office/realisasi-keuangan/tutup-buku') ?>"
      data-url-ubah="<?= site_url('office/realisasi-keuangan/ubah') ?>"
      data-url-hapus="<?= site_url('office/realisasi-keuangan/hapus') ?>">
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
