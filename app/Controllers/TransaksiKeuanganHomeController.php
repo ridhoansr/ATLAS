@@ -45,6 +45,9 @@ class TransaksiKeuanganHomeController extends BaseController
         }
         $jenisLama = (string) $this->request->getGet('jenis');
         $jenis = $jenisLama === 'income' ? 'pemasukan' : ($jenisLama === 'expense' ? 'pengeluaran' : $jenisLama);
+        if (!in_array($jenis, ['pemasukan', 'pengeluaran'], true)) {
+            $jenis = 'pengeluaran';
+        }
         $master = $this->layanan()->dataForm((int) session()->get('pengguna_id'), (int) session()->get('workspace_id'), $jenis);
         return view('atlas/keuangan-home/transaksi/form', ['judul' => 'Transaksi Baru', 'transaksi' => null, 'rincian' => [], 'jenis' => $jenis, 'kategori' => $master['kategori'], 'subkategori' => $master['subkategori']]);
     }
