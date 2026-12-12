@@ -46,10 +46,30 @@ class SavingController extends BaseController
         if (!$this->boleh('lihat')) return $this->json(['berhasil' => false, 'pesan' => 'Anda tidak memiliki izin melihat Saving.'], 403);
         try {
             $tahun = (int) ($this->request->getGet('tahun') ?: date('Y'));
-            return $this->json(['berhasil' => true, 'data' => (new LayananSaving())->ringkasan($this->workspaceId(), $tahun)]);
+            return $this->json(['berhasil' => true, 'data' => (new LayananSaving())->ringkasan($this->workspaceId(), $tahun, false)]);
         } catch (Throwable $e) {
             log_message('error', 'Memuat Saving gagal: {pesan}', ['pesan' => $e->getMessage()]);
             return $this->json(['berhasil' => false, 'pesan' => 'Data Saving gagal dimuat.'], 500);
+        }
+    }
+
+    public function halamanTransaksi(int $kategoriId): ResponseInterface
+    {
+        if (!$this->boleh('lihat')) return $this->json(['berhasil'=>false,'pesan'=>'Anda tidak memiliki izin melihat transaksi.'],403);
+        try {
+            $tanggalDari=trim((string)$this->request->getGet('dari'));
+            $tanggalSampai=trim((string)$this->request->getGet('sampai'));
+            foreach ([$tanggalDari,$tanggalSampai] as $tanggal) {
+                if ($tanggal!=='' && !preg_match('/^\\d{4}-\\d{2}-\\d{2}$/',$tanggal)) throw new RuntimeException('Format tanggal filter tidak valid.');
+            }
+            $hasil=(new LayananSaving())->halamanTransaksi($kategoriId,max(1,(int)$this->request->getGet('halaman')),
+                (int)($this->request->getGet('per_halaman')?:25),trim((string)$this->request->getGet('cari')),$tanggalDari,$tanggalSampai);
+            return $this->json(['berhasil'=>true,'data'=>$hasil]);
+        } catch (RuntimeException $e) {
+            return $this->json(['berhasil'=>false,'pesan'=>$e->getMessage()],422);
+        } catch (Throwable $e) {
+            log_message('error','Memuat halaman transaksi Saving gagal: {pesan}',['pesan'=>$e->getMessage()]);
+            return $this->json(['berhasil'=>false,'pesan'=>'Transaksi gagal dimuat.'],500);
         }
     }
 
