@@ -104,7 +104,7 @@ $routes->group('', ['filter' => 'autentikasi'], static function (RouteCollection
         $routes->get('keuangan/data', 'KeuanganHomeController::data', ['filter' => 'izin:keuangan.lihat']);
         $routes->get('keuangan/transaksi', 'TransaksiKeuanganHomeController::index', ['filter' => 'izin:keuangan.lihat']);
         $routes->get('keuangan/transaksi/data', 'TransaksiKeuanganHomeController::data', ['filter' => 'izin:keuangan.lihat']);
-        $routes->get('keuangan/transaksi/formulir', 'TransaksiKeuanganHomeController::formulir', ['filter' => 'izin:keuangan.tambah']);
+        $routes->get('keuangan/transaksi/formulir', 'TransaksiKeuanganHomeController::formulir');
         $routes->get('keuangan/transaksi/detail/(:num)', 'TransaksiKeuanganHomeController::detail/$1', ['filter' => 'izin:keuangan.lihat']);
         $routes->post('keuangan/transaksi/simpan', 'TransaksiKeuanganHomeController::simpan');
         $routes->post('keuangan/transaksi/hapus/(:num)', 'TransaksiKeuanganHomeController::hapus/$1', ['filter' => 'izin:keuangan.hapus']);
