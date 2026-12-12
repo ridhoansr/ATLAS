@@ -1,5 +1,6 @@
 <?= $this->extend('atlas/layout') ?>
 <?= $this->section('konten') ?>
+<?php $namaBulan = [1=>'Januari',2=>'Februari',3=>'Maret',4=>'April',5=>'Mei',6=>'Juni',7=>'Juli',8=>'Agustus',9=>'September',10=>'Oktober',11=>'November',12=>'Desember']; ?>
 <link rel="stylesheet" href="<?= base_url('assets/css/daftar-belanja-home.css') ?>?v=20261212-1">
 
 <div class="belanja-halaman">
@@ -75,9 +76,26 @@
                 <button class="btn btn-primary btn-sm" type="button" id="belanjaKelolaProduk"><i class="bi bi-gear me-1"></i>Kelola Produk</button>
             </div>
         </div>
+            <button class="btn btn-outline-secondary btn-sm" type="button" data-bs-toggle="modal" data-bs-target="#modalRiwayatBelanja"><i class="bi bi-clock-history me-1"></i>Riwayat</button>
+        </div>
     </div>
     <div class="belanja-catatan mt-3"><i class="bi bi-cloud-check me-1"></i>Perubahan jumlah, harga, dan status pembelian tersimpan otomatis.</div>
     <div class="small text-secondary text-end mt-2" id="belanjaStatus"></div>
+</div>
+
+<div class="modal fade" id="modalRiwayatBelanja" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable"><div class="modal-content border-0 rounded-4 shadow">
+        <div class="modal-header border-0"><div><h5 class="modal-title fw-bold">Riwayat Daftar Belanja</h5><div class="small text-secondary">Pilih periode untuk melihat catatan belanja sebelumnya.</div></div><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button></div>
+        <div class="modal-body pt-0"><div class="list-group list-group-flush">
+            <?php foreach ($data['riwayat'] as $riwayat): $bagian = explode('-', $riwayat['periode']); ?>
+            <a class="list-group-item list-group-item-action d-flex align-items-center justify-content-between px-2 py-3 <?= $riwayat['periode'] === $periode ? 'active' : '' ?>" href="<?= site_url('home/daftar-belanja') ?>?periode=<?= esc($riwayat['periode']) ?>">
+                <span><i class="bi bi-calendar3 me-2"></i><?= esc($namaBulan[(int) $bagian[1]] . ' ' . $bagian[0]) ?></span>
+                <?php if ($riwayat['periode'] === $periode): ?><span class="badge text-bg-light text-primary">Sedang dibuka</span><?php else: ?><i class="bi bi-chevron-right"></i><?php endif ?>
+            </a>
+            <?php endforeach ?>
+        </div></div>
+        <div class="modal-footer border-0"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Tutup</button></div>
+    </div></div>
 </div>
 
 <div class="modal fade" id="modalProdukBelanja" tabindex="-1" aria-hidden="true">
