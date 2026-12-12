@@ -13,7 +13,7 @@
         </div>
     </div>
     <form class="filter-row mb-3" id="filterTransaksi">
-        <input class="form-control" type="month" name="periode" id="periodeTransaksi" value="<?= esc((string) $this->request->getGet('periode')) ?>">
+        <input class="form-control" type="month" name="periode" id="periodeTransaksi" value="<?= esc($periode ?? '') ?>">
         <button class="btn-soft" type="submit"><i class="bi bi-funnel"></i>Filter</button>
         <a class="btn-soft" href="<?= site_url('home/keuangan/transaksi') ?>">Reset</a>
     </form>
