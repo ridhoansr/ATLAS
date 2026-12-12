@@ -191,6 +191,30 @@ class LayananSaving
         if ($this->db->affectedRows() < 1) throw new RuntimeException('Transaksi tidak ditemukan.');
     }
 
+    /** Membuka kembali periode yang ditutup dengan pemeriksaan periode lanjutan. */
+    public function bukaBuku(int $periodeId, int $workspaceId): void
+    {
+        $periode = $this->db->table('saving_periode')->where('id', $periodeId)
+            ->where('workspace_id', $workspaceId)->get()->getRowArray();
+        if (!$periode || $periode['status'] !== 'DITUTUP') throw new RuntimeException('Periode tidak ditemukan atau masih berstatus terbuka.');
+        $lanjutan = $this->db->table('saving_periode')->where('workspace_id', $workspaceId)
+            ->where('tahun >', (int) $periode['tahun'])->orderBy('tahun', 'ASC')->get()->getRowArray();
+        if ($lanjutan) {
+            $jumlah = $this->db->table('saving_transaksi t')->join('saving_kategori k', 'k.id = t.kategori_id')
+                ->where('k.periode_id', $lanjutan['id'])->countAllResults();
+            if ($jumlah > 0) throw new RuntimeException('Periode tidak dapat dibuka kembali karena periode ' . $lanjutan['tahun'] . ' sudah memiliki transaksi.');
+            throw new RuntimeException('Periode tidak dapat dibuka kembali karena periode lanjutan ' . $lanjutan['tahun'] . ' sudah dibuat. Hubungi administrator untuk pemeriksaan periode lanjutan.');
+        }
+        $this->db->transStart();
+        $this->db->table('saving_tutup_buku_detail')->where('periode_id', $periodeId)->delete();
+        $this->db->table('saving_periode')->where('id', $periodeId)->update([
+            'status' => 'TERBUKA', 'ditutup_oleh' => null, 'ditutup_pada' => null,
+            'diperbarui_pada' => date('Y-m-d H:i:s'),
+        ]);
+        $this->db->transComplete();
+        if (!$this->db->transStatus()) throw new RuntimeException('Buka buku gagal. Tidak ada perubahan yang disimpan.');
+    }
+
     public function tutupBuku(int $periodeId, int $workspaceId, int $penggunaId): void
     {
         $periode = $this->db->table('saving_periode')->where('id', $periodeId)->where('workspace_id', $workspaceId)->get()->getRowArray();
