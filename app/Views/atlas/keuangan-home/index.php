@@ -8,7 +8,11 @@
         <h4 class="fw-semibold mb-1">Ringkasan Keuangan</h4>
         <div class="text-secondary small">Pantau pemasukan dan pengeluaran pribadi dalam satu tempat.</div>
     </div>
-    <input type="month" class="form-control form-control-sm keuangan-home-periode" id="keuanganHomePeriode" value="<?= date('Y-m') ?>" aria-label="Pilih periode">
+    <div class="d-flex flex-wrap gap-2 align-items-center">
+        <a href="<?= site_url('home/keuangan/transaksi') ?>" class="btn btn-primary btn-sm"><i class="bi bi-receipt me-1"></i> Daftar Transaksi</a>
+        <a href="<?= site_url('home/keuangan/kategori') ?>" class="btn btn-light border btn-sm"><i class="bi bi-tags me-1"></i> Kategori</a>
+        <input type="month" class="form-control form-control-sm keuangan-home-periode" id="keuanganHomePeriode" value="<?= date('Y-m') ?>" aria-label="Pilih periode">
+    </div>
 </div>
 
 <div class="row g-3 mb-3" id="keuanganHomeRingkasan">
