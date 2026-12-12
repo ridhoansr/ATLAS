@@ -44,6 +44,7 @@ window.ATLAS_TRANSAKSI_HOME = {
  formUrl: <?= json_encode(site_url('home/keuangan/transaksi/formulir')) ?>,
  simpanUrl: <?= json_encode(site_url('home/keuangan/transaksi/simpan')) ?>,
  detailUrl: <?= json_encode(site_url('home/keuangan/transaksi/detail')) ?>,
+ buktiUrl: <?= json_encode(site_url('home/keuangan/transaksi/bukti')) ?>,
  hapusUrl: <?= json_encode(site_url('home/keuangan/transaksi/hapus')) ?>,
  csrfName: <?= json_encode(csrf_token()) ?>
 };
