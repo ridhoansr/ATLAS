@@ -101,7 +101,7 @@ class LayananTransaksiKeuanganHome
     {
         $jenis = (string) ($input['jenis'] ?? (($input['type'] ?? '') === 'income' ? 'pemasukan' : (($input['type'] ?? '') === 'expense' ? 'pengeluaran' : '')));
         $tanggal = (string) ($input['tanggal_transaksi'] ?? $input['transaction_date'] ?? '');
-        $deskripsi = trim((string) ($input['deskripsi'] ?? ''));
+        $deskripsi = trim((string) ($input['deskripsi'] ?? $input['description'] ?? ''));
         $catatan = trim((string) ($input['catatan'] ?? $input['notes'] ?? ''));
         $rincian = $input['rincian'] ?? $input['items'] ?? [];
 
