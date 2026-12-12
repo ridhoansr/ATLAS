@@ -22,7 +22,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const subkategori = (row.nama_subkategori || '').split('|||').filter(Boolean);
             const jenis = row.jenis === 'pemasukan';
             const aksi = row.sumber === 'manual'
-                ? '<a class="btn-soft" href="'+cfg.detailUrl+'/'+row.id+'" title="Detail"><i class="bi bi-eye"></i></a> <a class="btn-soft" href="'+cfg.dataUrl.replace(/\\/data$/, '')+'/'+row.id+'/edit" title="Edit"><i class="bi bi-pencil"></i></a> <button type="button" class="btn-danger-soft" data-hapus="'+row.id+'" title="Hapus"><i class="bi bi-trash"></i></button>'
+                ? '<a class="btn-soft" href="'+cfg.detailUrl+'/'+row.id+'" title="Detail"><i class="bi bi-eye"></i></a> <a class="btn-soft" href="'+cfg.editUrl+'/'+row.id+'/edit" title="Edit"><i class="bi bi-pencil"></i></a> <button type="button" class="btn-danger-soft" data-hapus="'+row.id+'" title="Hapus"><i class="bi bi-trash"></i></button>'
                 : '<a class="btn-soft" href="'+cfg.detailUrl+'/'+row.id+'" title="Detail"><i class="bi bi-eye"></i></a>';
             return '<tr><td class="text-nowrap">'+tanggal(row.tanggal_transaksi)+'</td>'
                 +'<td><span class="badge-soft '+(jenis?'badge-income':'badge-expense')+'">'+(jenis?'Pemasukan':'Pengeluaran')+'</span></td>'
