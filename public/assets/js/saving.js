@@ -22,6 +22,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const k=state?.kategori?.find(x=>Number(x.id)===aktif);if(!k)return;
   halamanAdmin=page;
   const body=$('#savingBarisTransaksi');
+  // Simpan elemen saldo awal sebelum placeholder memuat mengganti isi tbody.
+  const saldoAwalHtml=area.querySelector('[data-saldo-awal]')?.outerHTML||'';
   if(!hanyaSaldo&&body)body.innerHTML='<tr><td colspan="6" class="text-center text-secondary py-4">Memuat transaksi...</td></tr>';
   const q=new URLSearchParams({halaman:String(page),per_halaman:String(perHalamanAdmin),cari:$('#savingCari')?.value||'',dari:$('#savingDari')?.value||'',sampai:$('#savingSampai')?.value||''});
   try{
@@ -32,7 +34,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const label=$('#savingInfoHalaman');if(label)label.textContent='Tersimpan · '+d.total_data+' transaksi';
     return;
    }
-   const saldoRow=area.querySelector('[data-saldo-awal]')?.outerHTML||'';
+   const saldoRow=saldoAwalHtml;
    const barisKosong=Array.from(area.querySelectorAll('tr[data-row="baru"]'));
    const rows=d.transaksi.map(t=>rowHtml(t,state.periode.status!=='TERBUKA')).join('');
    const target=$('#savingBarisTransaksi');
