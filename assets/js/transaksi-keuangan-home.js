@@ -4,7 +4,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const csrf = () => ({[cfg.csrfName]: cfg.csrfHash});
     const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c]));
     const rupiah = value => 'Rp ' + new Intl.NumberFormat('id-ID',{maximumFractionDigits:0}).format(Number(value || 0));
-    const tanggal = value => {const p=String(value||'').split('-');return p.length===3 ? p[2]+'/'+p[1]+'/'+p[0] : esc(value);};
+    const tanggal = value => {const p=String(value||'').split('-');return p.length===3 ? p[2]+'-'+p[1]+'-'+p[0] : esc(value);};
     async function request(url, options={}) {
         const response = await fetch(url, { ...options, headers: {'X-Requested-With':'XMLHttpRequest','Accept':'application/json',...(options.headers||{})} });
         const result = await response.json();
