@@ -15,6 +15,7 @@
             <input class="belanja-input-jumlah" type="number" min="0" step="1" value="<?= esc($item['kuantitas']) ?>" <?= $terbuka ? '' : 'disabled' ?> aria-label="Jumlah belanja">
             <button type="button" class="belanja-tambah" aria-label="Tambah jumlah" <?= $terbuka ? '' : 'disabled' ?>>+</button>
         </div>
+        <span class="belanja-satuan"><?= esc($item['satuan']) ?></span>
         <div class="belanja-nilai">
             <span class="belanja-harga-label">Harga satuan: Rp<?= number_format((float) $item['harga_estimasi'], 0, ',', '.') ?></span>
             <strong class="belanja-subtotal">Total: Rp<?= number_format((float) $item['kuantitas'] * (float) $item['harga_estimasi'], 0, ',', '.') ?></strong>
