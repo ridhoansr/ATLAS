@@ -51,7 +51,6 @@ class LayananKategoriKeuanganHome
             'nama' => $nama,
             'jenis' => $jenis,
             'keterangan' => trim((string) ($data['keterangan'] ?? '')) ?: null,
-            'status_aktif' => 1,
             'diperbarui_pada' => date('Y-m-d H:i:s'),
         ];
 
@@ -60,6 +59,16 @@ class LayananKategoriKeuanganHome
                 ->where('id', $id)->where('pengguna_id', $penggunaId)->where('workspace_id', $workspaceId)
                 ->get()->getRowArray();
             if (!$ada) throw new RuntimeException('Kategori tidak ditemukan.');
+
+            if ($ada['jenis'] !== $jenis) {
+                $terpakai = $this->db->table('home_keuangan_subkategori')
+                    ->where('kategori_id', $id)->where('pengguna_id', $penggunaId)
+                    ->where('workspace_id', $workspaceId)->countAllResults();
+                if ($terpakai > 0) {
+                    throw new RuntimeException('Jenis kategori tidak dapat diubah karena sudah memiliki subkategori. Buat kategori baru jika jenisnya berbeda.');
+                }
+            }
+
             $this->db->table('home_keuangan_kategori')->where('id', $id)->update($baris);
             return $id;
         }
@@ -67,6 +76,7 @@ class LayananKategoriKeuanganHome
         $baris += [
             'pengguna_id' => $penggunaId,
             'workspace_id' => $workspaceId,
+            'status_aktif' => 1,
             'urutan' => (int) ($data['urutan'] ?? 0),
             'dibuat_pada' => date('Y-m-d H:i:s'),
         ];
