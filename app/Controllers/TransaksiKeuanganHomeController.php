@@ -38,6 +38,42 @@ class TransaksiKeuanganHomeController extends BaseController
         return view('atlas/keuangan-home/transaksi/index', ['judul' => 'Transaksi Keuangan']);
     }
 
+    public function tambah()
+    {
+        if (!$this->boleh('keuangan.tambah')) {
+            return redirect()->to(site_url('home/keuangan/transaksi'))->with('pesan_gagal', 'Anda tidak memiliki izin menambah transaksi.');
+        }
+        $jenisLama = (string) $this->request->getGet('jenis');
+        $jenis = $jenisLama === 'income' ? 'pemasukan' : ($jenisLama === 'expense' ? 'pengeluaran' : $jenisLama);
+        $master = $this->layanan()->dataForm((int) session()->get('pengguna_id'), (int) session()->get('workspace_id'), $jenis);
+        return view('atlas/keuangan-home/transaksi/form', ['judul' => 'Transaksi Baru', 'transaksi' => null, 'rincian' => [], 'jenis' => $jenis, 'kategori' => $master['kategori'], 'subkategori' => $master['subkategori']]);
+    }
+
+    public function edit(int $id)
+    {
+        if (!$this->boleh('keuangan.ubah')) {
+            return redirect()->to(site_url('home/keuangan/transaksi'))->with('pesan_gagal', 'Anda tidak memiliki izin mengubah transaksi.');
+        }
+        $transaksi = $this->layanan()->detail((int) session()->get('pengguna_id'), (int) session()->get('workspace_id'), $id);
+        if (!$transaksi || $transaksi['sumber'] !== 'manual') {
+            return redirect()->to(site_url('home/keuangan/transaksi'))->with('pesan_gagal', 'Transaksi tidak ditemukan atau dikelola melalui transaksi berkala.');
+        }
+        $master = $this->layanan()->dataForm((int) session()->get('pengguna_id'), (int) session()->get('workspace_id'), $transaksi['jenis']);
+        return view('atlas/keuangan-home/transaksi/form', ['judul' => 'Edit Transaksi', 'transaksi' => $transaksi, 'rincian' => $transaksi['rincian'], 'jenis' => $transaksi['jenis'], 'kategori' => $master['kategori'], 'subkategori' => $master['subkategori']]);
+    }
+
+    public function halamanDetail(int $id)
+    {
+        if (!$this->boleh('keuangan.lihat')) {
+            return redirect()->to(site_url('home/keuangan/transaksi'))->with('pesan_gagal', 'Anda tidak memiliki izin melihat transaksi.');
+        }
+        $transaksi = $this->layanan()->detail((int) session()->get('pengguna_id'), (int) session()->get('workspace_id'), $id);
+        if (!$transaksi) {
+            return redirect()->to(site_url('home/keuangan/transaksi'))->with('pesan_gagal', 'Transaksi tidak ditemukan.');
+        }
+        return view('atlas/keuangan-home/transaksi/detail', ['judul' => 'Detail Transaksi', 'transaksi' => $transaksi]);
+    }
+
     public function data(): ResponseInterface
     {
         if (!$this->boleh('keuangan.lihat')) {
@@ -92,7 +128,7 @@ class TransaksiKeuanganHomeController extends BaseController
 
         try {
             $buktiData = [];
-            $file = $this->request->getFile('bukti');
+            $file = $this->request->getFile('bukti') ?? $this->request->getFile('receipt');
             if ($file && $file->getError() !== UPLOAD_ERR_NO_FILE) {
                 if (!$file->isValid() || $file->hasMoved()
                     || !in_array(strtolower($file->getExtension()), ['pdf', 'jpg', 'jpeg', 'png', 'webp'], true)
