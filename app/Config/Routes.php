@@ -102,6 +102,12 @@ $routes->group('', ['filter' => 'autentikasi'], static function (RouteCollection
     $routes->group('home', ['filter' => 'workspace:HOME'], static function (RouteCollection $routes): void {
         $routes->get('keuangan', 'KeuanganHomeController::index', ['filter' => 'izin:keuangan.lihat']);
         $routes->get('keuangan/data', 'KeuanganHomeController::data', ['filter' => 'izin:keuangan.lihat']);
+        $routes->get('keuangan/transaksi', 'TransaksiKeuanganHomeController::index', ['filter' => 'izin:keuangan.lihat']);
+        $routes->get('keuangan/transaksi/data', 'TransaksiKeuanganHomeController::data', ['filter' => 'izin:keuangan.lihat']);
+        $routes->get('keuangan/transaksi/formulir', 'TransaksiKeuanganHomeController::formulir', ['filter' => 'izin:keuangan.tambah']);
+        $routes->get('keuangan/transaksi/detail/(:num)', 'TransaksiKeuanganHomeController::detail/$1', ['filter' => 'izin:keuangan.lihat']);
+        $routes->post('keuangan/transaksi/simpan', 'TransaksiKeuanganHomeController::simpan');
+        $routes->post('keuangan/transaksi/hapus/(:num)', 'TransaksiKeuanganHomeController::hapus/$1', ['filter' => 'izin:keuangan.hapus']);
         $routes->get('keuangan/kategori', 'KategoriKeuanganHomeController::index', ['filter' => 'izin:keuangan.lihat']);
         $routes->get('keuangan/kategori/data', 'KategoriKeuanganHomeController::data', ['filter' => 'izin:keuangan.lihat']);
         $routes->post('keuangan/kategori/simpan', 'KategoriKeuanganHomeController::simpanKategori', ['filter' => 'izin:keuangan.ubah']);
