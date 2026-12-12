@@ -121,5 +121,6 @@ window.ATLAS_DAFTAR_BELANJA = {
     terbuka: false
 };
 </script>
-<script src="<?= base_url('assets/js/daftar-belanja-home.js') ?>?v=20261212-1"></script>
+<script src="<?= base_url('assets/sortablejs/Sortable.min.js') ?>?v=1.15.6"></script>
+<script src="<?= base_url('assets/js/daftar-belanja-home.js') ?>?v=20261212-2"></script>
 <?= $this->endSection() ?>
