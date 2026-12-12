@@ -12,7 +12,7 @@
     const modalEl = $('#modalProdukBelanja');
     const modal = window.bootstrap ? bootstrap.Modal.getOrCreateInstance(modalEl) : null;
     let terbuka = !!cfg.terbuka;
-    let timerSimpan = null;
+    const timerSimpan = new WeakMap();
 
     const rupiah = nilai => new Intl.NumberFormat('id-ID', {
         style: 'currency', currency: 'IDR', maximumFractionDigits: 0
@@ -103,8 +103,8 @@
 
     async function simpanItem(card) {
         if (!terbuka) return;
-        clearTimeout(timerSimpan);
-        timerSimpan = setTimeout(async () => {
+        clearTimeout(timerSimpan.get(card));
+        timerSimpan.set(card, setTimeout(async () => {
             const jumlah = $('.belanja-input-jumlah', card).value;
             const harga = $('.belanja-input-harga', card).value;
             try {
@@ -114,7 +114,7 @@
                 hitungRingkasan();
                 pesan('Perubahan tersimpan otomatis.');
             } catch (e) { pesan(e.message, true); }
-        }, 350);
+        }, 350));
     }
 
     async function ubahStatus(tombol) {
