@@ -109,6 +109,15 @@ $routes->group('', ['filter' => 'autentikasi'], static function (RouteCollection
         $routes->post('realisasi-keuangan/simpan', 'RealisasiKeuanganController::simpan', ['filter' => 'izin:realisasi.catat']);
         $routes->post('realisasi-keuangan/(:num)/ubah', 'RealisasiKeuanganController::ubah/$1', ['filter' => 'izin:realisasi.ubah']);
         $routes->post('realisasi-keuangan/(:num)/hapus', 'RealisasiKeuanganController::hapus/$1', ['filter' => 'izin:realisasi.batal']);
+        
+        // Modul Saving OFFICE: pencatatan kas, kategori, transaksi, dan tutup buku.
+        $routes->get('saving', 'SavingController::index', ['filter' => 'izin:saving.lihat']);
+        $routes->get('saving/data', 'SavingController::data', ['filter' => 'izin:saving.lihat']);
+        $routes->post('saving/kategori', 'SavingController::kategori', ['filter' => 'izin:saving.tambah']);
+        $routes->post('saving/kategori/(:num)/saldo-awal', 'SavingController::saldoAwal/$1', ['filter' => 'izin:saving.ubah']);
+        $routes->post('saving/transaksi', 'SavingController::transaksi', ['filter' => 'izin:saving.tambah']);
+        $routes->post('saving/transaksi/(:num)/hapus', 'SavingController::hapusTransaksi/$1', ['filter' => 'izin:saving.hapus']);
+        $routes->post('saving/tutup-buku', 'SavingController::tutupBuku', ['filter' => 'izin:saving.tutup_buku']);
     });
 
     // Setiap area memerlukan sesi workspace yang sesuai dan validasi keanggotaan.
