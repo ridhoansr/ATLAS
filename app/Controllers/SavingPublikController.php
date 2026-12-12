@@ -7,7 +7,7 @@ use Throwable;
 
 class SavingPublikController extends BaseController
 {
-    public function data(string $slug): \\CodeIgniter\\HTTP\\ResponseInterface
+    public function data(string $slug): \CodeIgniter\\HTTP\\ResponseInterface
     {
         try {
             $db=db_connect();
@@ -23,7 +23,7 @@ class SavingPublikController extends BaseController
             if(count($cocok)!==1)return $this->response->setStatusCode(404)->setJSON(['berhasil'=>false,'pesan'=>'Kategori Saving tidak ditemukan.']);
             $dari=trim((string)$this->request->getGet('dari'));$sampai=trim((string)$this->request->getGet('sampai'));
             foreach([$dari,$sampai] as $tanggal)if($tanggal!==''&&!preg_match('/^\\d{4}-\\d{2}-\\d{2}$/',$tanggal))return $this->response->setStatusCode(422)->setJSON(['berhasil'=>false,'pesan'=>'Format tanggal filter tidak valid.']);
-            $hasil=(new \\App\\Libraries\\LayananSaving())->halamanTransaksi((int)$cocok[0]['id'],
+            $hasil=(new \App\\Libraries\\LayananSaving())->halamanTransaksi((int)$cocok[0]['id'],
                 max(1,(int)$this->request->getGet('halaman')),(int)($this->request->getGet('per_halaman')?:25),
                 trim((string)$this->request->getGet('cari')),$dari,$sampai);
             return $this->response->setJSON(['berhasil'=>true,'data'=>$hasil]);
@@ -69,7 +69,7 @@ class SavingPublikController extends BaseController
         }
 
         $kategori = $cocok[0];
-        $halamanAwal = (new \\App\\Libraries\\LayananSaving())->halamanTransaksi((int)$kategori['id'],1,25);
+        $halamanAwal = (new \App\\Libraries\\LayananSaving())->halamanTransaksi((int)$kategori['id'],1,25);
         $saldoAkhir = $halamanAwal['saldo_akhir'];
 
         return view('atlas/saving/publik', [
