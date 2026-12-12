@@ -15,7 +15,7 @@ class LayananSaving
         $this->db = db_connect();
     }
 
-    public function ringkasan(int $workspaceId, int $tahun): array
+    public function ringkasan(int $workspaceId, int $tahun, bool $sertakanTransaksi = true): array
     {
         if ($workspaceId < 1 || $tahun < 2000 || $tahun > 2200) {
             throw new RuntimeException('Workspace atau tahun tidak valid.');
@@ -56,8 +56,8 @@ class LayananSaving
 
         $kategori = $this->db->table('saving_kategori')->where('periode_id', $periode['id'])->orderBy('urutan')->orderBy('id')->get()->getResultArray();
         foreach ($kategori as &$item) {
-            $item['transaksi'] = $this->transaksiKategori((int) $item['id']);
-            $item['saldo_akhir_hitung'] = $item['transaksi'] ? end($item['transaksi'])['saldo'] : (float) $item['saldo_awal'];
+            $item['transaksi'] = $sertakanTransaksi ? $this->transaksiKategori((int) $item['id']) : [];
+            $item['saldo_akhir_hitung'] = (float) $item['saldo_awal'] + $this->totalBersihKategori((int) $item['id']);
             $item['saldo_sebelumnya'] = $this->saldoKategoriSebelumnya($periode, $item['nama_kategori']);
         }
         unset($item);
@@ -78,6 +78,48 @@ class LayananSaving
         }
         unset($row);
         return $rows;
+    }
+
+    private function totalBersihKategori(int $kategoriId): float
+    {
+        $row = $this->db->table('saving_transaksi')->select('COALESCE(SUM(masuk - keluar), 0) AS total', false)
+            ->where('kategori_id', $kategoriId)->get()->getRowArray();
+        return (float) ($row['total'] ?? 0);
+    }
+
+    public function halamanTransaksi(int $kategoriId, int $halaman = 1, int $perHalaman = 25, string $cari = '', string $dari = '', string $sampai = ''): array
+    {
+        $kategori = $this->db->table('saving_kategori')->where('id', $kategoriId)->get()->getRowArray();
+        if (!$kategori) throw new RuntimeException('Kategori Saving tidak ditemukan.');
+        $halaman = max(1, $halaman);
+        $perHalaman = in_array($perHalaman, [25, 50, 100], true) ? $perHalaman : 25;
+        $cari = trim($cari);
+        $buatQuery = function () use ($kategoriId, $cari, $dari, $sampai) {
+            $q = $this->db->table('saving_transaksi')->where('kategori_id', $kategoriId);
+            if ($cari !== '') $q->like('item', $cari);
+            if ($dari !== '') $q->where('tanggal >=', $dari);
+            if ($sampai !== '') $q->where('tanggal <=', $sampai);
+            return $q;
+        };
+        $total = (int) $buatQuery()->countAllResults();
+        $maksHalaman = max(1, (int) ceil($total / $perHalaman));
+        $halaman = min($halaman, $maksHalaman);
+        $baris = $buatQuery()->orderBy('tanggal', 'ASC')->orderBy('urutan', 'ASC')->orderBy('id', 'ASC')
+            ->limit($perHalaman, ($halaman - 1) * $perHalaman)->get()->getResultArray();
+        foreach ($baris as &$item) {
+            $saldoRow = $this->db->table('saving_transaksi')->select('COALESCE(SUM(masuk - keluar), 0) AS total', false)
+                ->where('kategori_id', $kategoriId)
+                ->groupStart()->where('tanggal <', $item['tanggal'])
+                ->orGroupStart()->where('tanggal', $item['tanggal'])
+                ->groupStart()->where('urutan <', $item['urutan'])
+                ->orGroupStart()->where('urutan', $item['urutan'])->where('id <=', $item['id'])->groupEnd()
+                ->groupEnd()->groupEnd()->groupEnd()->get()->getRowArray();
+            $item['saldo'] = (float) $kategori['saldo_awal'] + (float) ($saldoRow['total'] ?? 0);
+        }
+        unset($item);
+        return ['transaksi'=>$baris,'halaman'=>$halaman,'per_halaman'=>$perHalaman,'total_data'=>$total,
+            'total_halaman'=>$maksHalaman,'saldo_awal'=>(float)$kategori['saldo_awal'],
+            'saldo_akhir'=>(float)$kategori['saldo_awal']+$this->totalBersihKategori($kategoriId)];
     }
 
     private function saldoKategoriSebelumnya(array $periode, string $nama): float
