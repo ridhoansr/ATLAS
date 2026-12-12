@@ -1,6 +1,6 @@
 <?= $this->extend('atlas/layout') ?>
 <?= $this->section('konten') ?>
-<link rel="stylesheet" href="<?= base_url('assets/css/saving.css') ?>?v=20261212-6">
+<link rel="stylesheet" href="<?= base_url('assets/css/saving.css') ?>?v=20261212-7">
 <div class="saving-toolbar atlas-card card mb-3"><div class="card-body d-flex flex-wrap align-items-center gap-2">
     <div class="me-auto"><div class="fw-semibold">Pengelolaan Kas Bidang</div><div class="small text-secondary">Pencatatan saldo per kategori dalam workspace OFFICE</div></div>
     <select class="form-select form-select-sm saving-tahun" id="savingTahun" aria-label="Periode Saving"><?php for ($t=(int)date('Y');$t>=2000;$t--): ?><option value="<?= $t ?>" <?= $t===(int)date('Y')?'selected':'' ?>>Tahun <?= $t ?></option><?php endfor ?></select>
@@ -18,5 +18,5 @@
 <script>
 window.ATLAS_SAVING={base:<?= json_encode(site_url('office/saving')) ?>,csrfName:<?= json_encode(csrf_token()) ?>,csrfHash:<?= json_encode(csrf_hash()) ?>};
 </script>
-<script src="<?= base_url('assets/js/saving.js') ?>?v=20261212-6"></script>
+<script src="<?= base_url('assets/js/saving.js') ?>?v=20261212-7"></script>
 <?= $this->endSection() ?>
