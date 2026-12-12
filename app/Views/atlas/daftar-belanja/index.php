@@ -1,125 +1,117 @@
 <?= $this->extend('atlas/layout') ?>
 <?= $this->section('konten') ?>
-<?php $namaBulan = [1=>'Januari',2=>'Februari',3=>'Maret',4=>'April',5=>'Mei',6=>'Juni',7=>'Juli',8=>'Agustus',9=>'September',10=>'Oktober',11=>'November',12=>'Desember']; ?>
-<link rel="stylesheet" href="<?= base_url('assets/css/daftar-belanja-home.css') ?>?v=20261212-1">
+<?php
+$namaBulan = [1=>'Januari',2=>'Februari',3=>'Maret',4=>'April',5=>'Mei',6=>'Juni',7=>'Juli',8=>'Agustus',9=>'September',10=>'Oktober',11=>'November',12=>'Desember'];
+$bagianPeriode = explode('-', $periode);
+$labelPeriode = $namaBulan[(int) ($bagianPeriode[1] ?? date('m'))] . ' ' . ($bagianPeriode[0] ?? date('Y'));
+$jumlahSudah = count(array_filter($data['items'], static fn($item) => (int) $item['sudah_dibeli'] === 1));
+$jumlahSemua = count($data['items']);
+$persen = $jumlahSemua > 0 ? (int) round($jumlahSudah / $jumlahSemua * 100) : 0;
+$totalEstimasi = array_sum(array_map(static fn($item) => (float) $item['kuantitas'] * (float) $item['harga_estimasi'], $data['items']));
+?>
+<link rel="stylesheet" href="<?= base_url('assets/css/daftar-belanja-home.css') ?>?v=20261212-3">
 
-<div class="belanja-halaman">
-    <div class="belanja-header d-flex flex-wrap align-items-center gap-3 mb-3">
-        <div class="belanja-header-copy me-auto">
-            <div class="belanja-eyebrow">HOME / KEBUTUHAN RUMAH TANGGA</div>
-            <h4 class="fw-bold mb-1">Daftar Belanja Bulanan</h4>
-            <div class="belanja-header-sub">Catat kebutuhan rumah tangga dan tandai produk saat selesai dibeli.</div>
+<div class="belanja-halaman" id="belanjaApp">
+    <section class="belanja-header">
+        <div class="belanja-header-ornamen"></div>
+        <div class="belanja-header-copy">
+            <div class="belanja-eyebrow"><i class="bi bi-house-door me-1"></i> HOME WORKSPACE <span>/</span> KEBUTUHAN RUMAH TANGGA</div>
+            <h1><i class="bi bi-cart3"></i> Daftar Belanja Bulanan</h1>
+            <p>Kelola kebutuhan rumah tangga, pantau progres, dan catat produk yang telah dibeli.</p>
         </div>
-        <div class="d-flex flex-wrap align-items-center gap-2">
-            <div class="input-group input-group-sm belanja-pilih-periode">
-                <span class="input-group-text bg-white"><i class="bi bi-calendar3"></i></span>
-                <input type="month" class="form-control" id="belanjaPeriode" value="<?= esc($periode) ?>" aria-label="Periode belanja">
-            </div>
-            <button class="btn btn-outline-secondary btn-sm" id="belanjaTombolKunci" type="button">
-                <i class="bi bi-lock-fill me-1"></i><span>Terkunci</span>
-            </button>
+        <div class="belanja-header-icon"><i class="bi bi-basket2-fill"></i></div>
+    </section>
+
+    <div class="belanja-toolbar">
+        <div class="belanja-periode-wrap">
+            <label for="belanjaPeriode"><i class="bi bi-calendar3"></i> Periode belanja</label>
+            <select id="belanjaPeriode" class="belanja-periode">
+                <?php foreach ($data['riwayat'] as $riwayat): $bagian = explode('-', $riwayat['periode']); ?>
+                    <option value="<?= esc($riwayat['periode']) ?>" <?= $riwayat['periode'] === $periode ? 'selected' : '' ?>><?= esc($namaBulan[(int) $bagian[1]] . ' ' . $bagian[0]) ?></option>
+                <?php endforeach ?>
+                <?php if (!in_array($periode, array_column($data['riwayat'], 'periode'), true)): ?>
+                    <option value="<?= esc($periode) ?>" selected><?= esc($labelPeriode) ?></option>
+                <?php endif ?>
+            </select>
+            <button type="button" class="belanja-btn-history" id="belanjaRiwayat"><i class="bi bi-clock-history"></i> Riwayat</button>
         </div>
+        <button type="button" class="belanja-lock locked" id="belanjaTombolKunci">
+            <span class="belanja-lock-icon"><i class="bi bi-lock-fill"></i></span>
+            <span><strong>Terkunci</strong><small>Buka mode pengeditan</small></span>
+            <i class="bi bi-chevron-right ms-auto"></i>
+        </button>
     </div>
 
-    <div class="belanja-ringkasan card atlas-card mb-3">
-        <div class="card-body d-flex align-items-center gap-3 flex-wrap">
-            <div class="belanja-ring-progress" id="belanjaLingkaran">
-                <div><strong id="belanjaPersen">0%</strong><small id="belanjaHitung">0/0</small></div>
-            </div>
-            <div class="vr d-none d-sm-block"></div>
-            <div class="flex-grow-1">
-                <div class="fw-bold" id="belanjaSudahRingkas">0 produk sudah dibeli</div>
-                <div class="small text-secondary" id="belanjaBelumRingkas">0 produk belum dibeli</div>
-                <div class="belanja-progress-track"><span id="belanjaProgressBar"></span></div>
-            </div>
-            <div class="belanja-ring-status"><span class="belanja-live-dot"></span><span>Progres periode berjalan</span></div>
+    <section class="belanja-ringkasan">
+        <div class="belanja-ring-progress" id="belanjaLingkaran" style="--persen:<?= $persen ?>%">
+            <div><strong id="belanjaPersen"><?= $persen ?>%</strong><small id="belanjaHitung"><?= $jumlahSudah ?>/<?= $jumlahSemua ?></small></div>
         </div>
-    </div>
+        <div class="belanja-ring-info">
+            <div class="belanja-ring-eyebrow">PROGRES BELANJA BULAN INI</div>
+            <strong id="belanjaSudahRingkas"><?= $jumlahSudah ?> produk sudah dibeli</strong>
+            <span id="belanjaBelumRingkas"><?= max(0, $jumlahSemua - $jumlahSudah) ?> produk belum dibeli · <?= $persen ?>% selesai</span>
+            <div class="belanja-progress-track"><span id="belanjaProgressBar" style="width:<?= $persen ?>%"></span></div>
+        </div>
+        <div class="belanja-ring-side"><span class="belanja-live-dot"></span> Periode aktif</div>
+    </section>
 
-    <div class="belanja-section card atlas-card mb-3">
-        <div class="card-header bg-white border-0 px-3 pt-3 pb-2 d-flex align-items-center justify-content-between gap-2">
-            <div><h5 class="fw-bold mb-1"><i class="bi bi-cart3 text-primary me-2"></i>Belum Dibeli</h5><div class="small text-secondary">Produk yang masih perlu dibeli.</div></div>
-            <span class="badge rounded-pill text-bg-primary" id="belanjaJumlahBelum">0</span>
+    <section class="belanja-section belum">
+        <header class="belanja-section-head">
+            <div class="belanja-section-icon"><i class="bi bi-cart3"></i></div>
+            <div><h2>Belum Dibeli</h2><p>Produk yang masih perlu dibeli.</p></div>
+            <span class="belanja-count" id="belanjaJumlahBelum"><?= $jumlahSemua - $jumlahSudah ?></span>
+        </header>
+        <div class="belanja-daftar" id="belanjaDaftarBelum">
+            <?php foreach ($data['items'] as $item): if ((int) $item['sudah_dibeli'] !== 1) echo view('atlas/daftar-belanja/_item', ['item' => $item, 'terbuka' => $terbuka]); endforeach ?>
+            <div class="belanja-kosong <?= ($jumlahSemua - $jumlahSudah) > 0 ? 'd-none' : '' ?>" id="belanjaKosongBelum"><i class="bi bi-bag-check"></i><strong>Semua kebutuhan sudah dibeli</strong><span>Tidak ada produk yang menunggu dibeli.</span></div>
         </div>
-        <div class="card-body pt-2">
-            <div class="belanja-daftar" id="belanjaDaftarBelum">
-                <?php foreach ($data['items'] as $item): if ((int) $item['sudah_dibeli'] !== 1) echo view('atlas/daftar-belanja/_item', ['item' => $item, 'terbuka' => $terbuka]); endforeach ?>
-                <div class="belanja-kosong <?= count(array_filter($data['items'], static fn($i) => (int) $i['sudah_dibeli'] === 0)) ? 'd-none' : '' ?>" id="belanjaKosongBelum">
-                    <i class="bi bi-bag"></i><div class="fw-semibold">Semua kebutuhan sudah dibeli</div><div class="small">Tidak ada produk yang menunggu dibeli.</div>
-                </div>
-            </div>
-        </div>
-    </div>
+    </section>
 
-    <div class="belanja-section card atlas-card mb-3">
-        <div class="card-header bg-white border-0 px-3 pt-3 pb-2 d-flex align-items-center justify-content-between gap-2">
-            <div><h5 class="fw-bold mb-1"><i class="bi bi-bag-check text-success me-2"></i>Sudah Dibeli</h5><div class="small text-secondary">Produk yang telah selesai dibeli pada periode ini.</div></div>
-            <span class="badge rounded-pill text-bg-success" id="belanjaJumlahSudah">0</span>
+    <section class="belanja-section sudah">
+        <header class="belanja-section-head">
+            <div class="belanja-section-icon"><i class="bi bi-bag-check"></i></div>
+            <div><h2>Sudah Dibeli</h2><p>Produk yang telah selesai dibeli pada periode ini.</p></div>
+            <span class="belanja-count" id="belanjaJumlahSudah"><?= $jumlahSudah ?></span>
+        </header>
+        <div class="belanja-daftar" id="belanjaDaftarSudah">
+            <?php foreach ($data['items'] as $item): if ((int) $item['sudah_dibeli'] === 1) echo view('atlas/daftar-belanja/_item', ['item' => $item, 'terbuka' => $terbuka]); endforeach ?>
+            <div class="belanja-kosong <?= $jumlahSudah > 0 ? 'd-none' : '' ?>" id="belanjaKosongSudah"><i class="bi bi-basket"></i><strong>Belum ada produk yang dibeli</strong><span>Produk yang ditandai sudah dibeli akan muncul di sini.</span></div>
         </div>
-        <div class="card-body pt-2">
-            <div class="belanja-daftar" id="belanjaDaftarSudah">
-                <?php foreach ($data['items'] as $item): if ((int) $item['sudah_dibeli'] === 1) echo view('atlas/daftar-belanja/_item', ['item' => $item, 'terbuka' => $terbuka]); endforeach ?>
-                <div class="belanja-kosong <?= count(array_filter($data['items'], static fn($i) => (int) $i['sudah_dibeli'] === 1)) ? 'd-none' : '' ?>" id="belanjaKosongSudah">
-                    <i class="bi bi-basket"></i><div class="fw-semibold">Belum ada produk yang dibeli</div><div class="small">Produk yang ditandai sudah dibeli akan muncul di sini.</div>
-                </div>
-            </div>
-        </div>
-    </div>
+    </section>
 
-    <div class="belanja-total card atlas-card">
-        <div class="belanja-total-utama">
-            <div><div class="belanja-total-label"><i class="bi bi-calculator me-2"></i>Total Estimasi Belanja</div><strong id="belanjaTotalBawah">Rp0</strong></div>
-            <div class="belanja-aksi-bawah" id="belanjaAksiPengelolaan">
-                <button class="belanja-btn-add" type="button" id="belanjaTambahProduk"><i class="bi bi-plus-lg me-2"></i>Tambah Produk</button>
-                <button class="belanja-btn-manage" type="button" id="belanjaKelolaProduk"><i class="bi bi-sliders me-2"></i>Kelola Produk</button>
-            </div>
+    <section class="belanja-footer-card">
+        <div class="belanja-total">
+            <div class="belanja-total-icon"><i class="bi bi-calculator"></i></div>
+            <div><span>Total Estimasi Belanja</span><strong id="belanjaTotalBawah">Rp<?= number_format($totalEstimasi, 0, ',', '.') ?></strong></div>
         </div>
-        <button class="belanja-btn-history" type="button" data-bs-toggle="modal" data-bs-target="#modalRiwayatBelanja"><i class="bi bi-clock-history me-2"></i>Riwayat</button>
-    </div>
-    <div class="belanja-catatan mt-3"><i class="bi bi-cloud-check me-1"></i>Perubahan jumlah, harga, dan status pembelian tersimpan otomatis.</div>
-    <div class="small text-secondary text-end mt-2" id="belanjaStatus"></div>
-</div>
-
-<div class="modal fade" id="modalRiwayatBelanja" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable"><div class="modal-content border-0 rounded-4 shadow">
-        <div class="modal-header border-0"><div><h5 class="modal-title fw-bold">Riwayat Daftar Belanja</h5><div class="small text-secondary">Pilih periode untuk melihat catatan belanja sebelumnya.</div></div><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button></div>
-        <div class="modal-body pt-0"><div class="list-group list-group-flush">
-            <?php foreach ($data['riwayat'] as $riwayat): $bagian = explode('-', $riwayat['periode']); ?>
-            <a class="list-group-item list-group-item-action d-flex align-items-center justify-content-between px-2 py-3 <?= $riwayat['periode'] === $periode ? 'active' : '' ?>" href="<?= site_url('home/daftar-belanja') ?>?periode=<?= esc($riwayat['periode']) ?>">
-                <span><i class="bi bi-calendar3 me-2"></i><?= esc($namaBulan[(int) $bagian[1]] . ' ' . $bagian[0]) ?></span>
-                <?php if ($riwayat['periode'] === $periode): ?><span class="badge text-bg-light text-primary">Sedang dibuka</span><?php else: ?><i class="bi bi-chevron-right"></i><?php endif ?>
-            </a>
-            <?php endforeach ?>
-        </div></div>
-        <div class="modal-footer border-0"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Tutup</button></div>
-    </div></div>
+        <div class="belanja-footer-actions">
+            <button type="button" class="belanja-btn-add" id="belanjaTambahProduk"><i class="bi bi-plus-lg"></i> Tambah Produk</button>
+        </div>
+        <div class="belanja-save-note"><i class="bi bi-cloud-check"></i> Perubahan jumlah, harga, dan status pembelian tersimpan otomatis.</div>
+        <div class="belanja-status" id="belanjaStatus" aria-live="polite"></div>
+    </section>
 </div>
 
 <div class="modal fade" id="modalProdukBelanja" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content border-0 rounded-4 shadow">
-            <form id="formProdukBelanja">
-                <div class="modal-header border-0"><div><h5 class="modal-title fw-bold">Kelola Produk</h5><div class="small text-secondary">Master produk untuk periode berikutnya.</div></div><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button></div>
-                <div class="modal-body pt-0">
-                    <input type="hidden" name="id" id="produkId">
-                    <div class="mb-3"><label class="form-label" for="produkNama">Nama Produk</label><input class="form-control" name="nama" id="produkNama" maxlength="100" required></div>
-                    <div class="row g-2">
-                        <div class="col-6"><label class="form-label" for="produkJumlah">Kebutuhan Default</label><input class="form-control" type="number" min="0" step="0.001" name="kuantitas_default" id="produkJumlah" required></div>
-                        <div class="col-6"><label class="form-label" for="produkSatuan">Satuan</label><input class="form-control" name="satuan" id="produkSatuan" maxlength="30" placeholder="kg, liter, buah..." required></div>
-                    </div>
-                    <div class="mt-3"><label class="form-label" for="produkHarga">Harga Default (Rp)</label><input class="form-control" type="number" min="0" step="0.01" name="harga_default" id="produkHarga" required></div>
-                    <hr>
-                    <div class="small fw-semibold mb-2">Daftar Master Produk</div>
-                    <div class="belanja-master-list" id="belanjaMasterList">
-                        <?php foreach ($data['produk'] as $produk): ?>
-                            <div class="belanja-master-row"><div class="min-w-0"><div class="fw-semibold"><?= esc($produk['nama']) ?></div><div class="small text-secondary"><?= esc($produk['kuantitas_default']) ?> <?= esc($produk['satuan']) ?> · Rp<?= number_format((float) $produk['harga_default'], 0, ',', '.') ?></div></div><div class="d-flex gap-1"><button type="button" class="btn btn-sm btn-light border" data-edit-produk="<?= (int) $produk['id'] ?>" title="Edit"><i class="bi bi-pencil"></i></button><?php if ((int) $produk['status_aktif'] === 1): ?><button type="button" class="btn btn-sm btn-outline-danger" data-hapus-produk="<?= (int) $produk['id'] ?>" title="Nonaktifkan"><i class="bi bi-x-lg"></i></button><?php else: ?><span class="badge text-bg-secondary">Nonaktif</span><?php endif ?></div></div>
-                        <?php endforeach ?>
-                    </div>
+    <div class="modal-dialog modal-dialog-centered"><div class="modal-content belanja-modal">
+        <form id="formProdukBelanja">
+            <div class="modal-header"><div><span class="belanja-modal-kicker">MASTER KEBUTUHAN</span><h5 class="modal-title" id="produkModalJudul">Tambah Produk</h5><p>Produk aktif akan disalin otomatis ke daftar bulan berikutnya.</p></div><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button></div>
+            <div class="modal-body">
+                <input type="hidden" name="id" id="produkId" value="">
+                <div class="mb-3"><label class="form-label" for="produkNama">Nama Produk</label><input class="form-control" name="nama" id="produkNama" maxlength="100" required placeholder="Contoh: Beras"></div>
+                <div class="row g-3">
+                    <div class="col-6"><label class="form-label" for="produkJumlah">Kebutuhan Default</label><input class="form-control" type="number" min="0" step="1" name="kuantitas_default" id="produkJumlah" required></div>
+                    <div class="col-6"><label class="form-label" for="produkSatuan">Satuan</label><input class="form-control" name="satuan" id="produkSatuan" maxlength="30" required placeholder="kg, liter, pcs"></div>
                 </div>
-                <div class="modal-footer border-0"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Tutup</button><button type="submit" class="btn btn-primary"><i class="bi bi-check2 me-1"></i>Simpan Produk</button></div>
-            </form>
-        </div>
-    </div>
+                <div class="mt-3"><label class="form-label" for="produkHarga">Harga Estimasi Default (Rp per Satuan)</label><input class="form-control" type="number" min="0" step="1" name="harga_default" id="produkHarga" required></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-danger me-auto d-none" id="produkNonaktifkan"><i class="bi bi-archive me-1"></i>Nonaktifkan</button>
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
+                <button type="submit" class="btn btn-primary"><i class="bi bi-check2 me-1"></i>Simpan Produk</button>
+            </div>
+        </form>
+    </div></div>
 </div>
 
 <script>
@@ -137,5 +129,5 @@ window.ATLAS_DAFTAR_BELANJA = {
 };
 </script>
 <script src="<?= base_url('assets/sortablejs/Sortable.min.js') ?>?v=1.15.6"></script>
-<script src="<?= base_url('assets/js/daftar-belanja-home.js') ?>?v=20261212-2"></script>
+<script src="<?= base_url('assets/js/daftar-belanja-home.js') ?>?v=20261212-3"></script>
 <?= $this->endSection() ?>
