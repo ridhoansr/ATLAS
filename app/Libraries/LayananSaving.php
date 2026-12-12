@@ -143,7 +143,7 @@ class LayananSaving
         if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $tanggal) || substr($tanggal, 0, 4) !== (string) $kategori['tahun']) throw new RuntimeException('Tanggal transaksi harus berada pada tahun periode.');
         if ($tanggal < $kategori['tanggal_saldo_awal']) throw new RuntimeException('Tanggal transaksi tidak boleh sebelum tanggal saldo awal.');
         if ($item === '' || mb_strlen($item) > 255) throw new RuntimeException('Item wajib diisi maksimal 255 karakter.');
-        if ($masuk < 0 || $keluar < 0 || ($masuk > 0 && $keluar > 0) || ($masuk == 0 && $keluar == 0) || !is_finite($masuk) || !is_finite($keluar)) throw new RuntimeException('Isi salah satu nominal Masuk atau Keluar dengan nilai lebih dari nol.');
+        if ($masuk < 0 || $keluar < 0 || ($masuk == 0 && $keluar == 0) || !is_finite($masuk) || !is_finite($keluar)) throw new RuntimeException('Isi minimal salah satu nominal Masuk atau Keluar dengan nilai lebih dari nol. Nominal keduanya boleh diisi bersamaan.');
         $waktu = date('Y-m-d H:i:s');
         $this->db->transStart();
         if ($id) {
