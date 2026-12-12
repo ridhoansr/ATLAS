@@ -98,6 +98,12 @@ $routes->group('', ['filter' => 'autentikasi'], static function (RouteCollection
         $routes->post('tugas/item/urutkan', 'TugasController::urutkanItem', ['filter' => 'izin:tugas.ubah']);
     });
 
+    // Modul HOME: keuangan pribadi dan rumah tangga.
+    $routes->group('home', ['filter' => 'workspace:HOME'], static function (RouteCollection $routes): void {
+        $routes->get('keuangan', 'KeuanganHomeController::index', ['filter' => 'izin:keuangan.lihat']);
+        $routes->get('keuangan/data', 'KeuanganHomeController::data', ['filter' => 'izin:keuangan.lihat']);
+    });
+
     // Setiap area memerlukan sesi workspace yang sesuai dan validasi keanggotaan.
     $routes->get('home', 'WorkspaceAreaController::home', ['filter' => ['workspace:HOME', 'izin:beranda.lihat']]);
     $routes->get('office', 'WorkspaceAreaController::office', ['filter' => ['workspace:OFFICE', 'izin:beranda.lihat']]);
