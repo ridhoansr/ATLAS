@@ -11,7 +11,11 @@
     const statusEl = $('#belanjaStatus');
     const tombolKunci = $('#belanjaTombolKunci');
     const modalEl = $('#modalProdukBelanja');
-    const modal = window.bootstrap ? bootstrap.Modal.getOrCreateInstance(modalEl) : null;
+    let modal = null;
+    function instanceModal() {
+        if (!modal && window.bootstrap && modalEl) modal = window.bootstrap.Modal.getOrCreateInstance(modalEl);
+        return modal;
+    }
     const form = $('#formProdukBelanja');
     const nonaktifBtn = $('#produkNonaktifkan');
     let terbuka = !!cfg.terbuka;
@@ -124,7 +128,9 @@
         $('#produkModalJudul').textContent=produk?'Edit Master Produk':'Tambah Produk';
         nonaktifBtn.classList.toggle('d-none',!produk);
         if (produk) nonaktifBtn.dataset.id=produk.id;
-        if (modal) modal.show();
+        const instance = instanceModal();
+        if (instance) instance.show();
+        else pesan('Komponen formulir belum siap. Muat ulang halaman dan coba kembali.', true);
     }
     async function nonaktifkanProduk() {
         const id=nonaktifBtn.dataset.id;
@@ -135,7 +141,8 @@
         nonaktifBtn.disabled=true;
         try {
             await kirim(cfg.hapusProdukUrl+'/'+id,{periode:cfg.periode});
-            if (modal) modal.hide();
+            const instance = instanceModal();
+            if (instance) instance.hide();
             pesan('Produk berhasil dinonaktifkan.');window.location.reload();
         } catch(e) {pesan(e.message,true);}
         finally {nonaktifBtn.disabled=false;}
@@ -178,7 +185,7 @@
         e.preventDefault();
         const submit=form.querySelector('[type=submit]');submit.disabled=true;
         const data=Object.fromEntries(new FormData(form).entries());data.periode=cfg.periode;
-        try {await kirim(cfg.produkUrl,data);if(modal)modal.hide();window.location.reload();}
+        try {await kirim(cfg.produkUrl,data);const instance=instanceModal();if(instance)instance.hide();window.location.reload();}
         catch(err){pesan(err.message,true);}
         finally {submit.disabled=false;}
     });
