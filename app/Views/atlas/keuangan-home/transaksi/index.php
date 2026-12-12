@@ -1,5 +1,6 @@
 <?= $this->extend('atlas/layout') ?>
 <?= $this->section('konten') ?>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="<?= base_url('assets/css/transaksi-saku-baiman.css') ?>?v=20261212-1">
 <div class="card-saku panel transaksi-saku">
     <div class="panel-head flex-wrap">
