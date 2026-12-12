@@ -98,7 +98,7 @@ class BuatModulKeuanganHome extends Migration
                 CONSTRAINT fk_home_rincian_workspace FOREIGN KEY (workspace_id) REFERENCES workspace(id) ON DELETE RESTRICT ON UPDATE CASCADE,
                 CONSTRAINT fk_home_rincian_transaksi FOREIGN KEY (transaksi_id) REFERENCES home_keuangan_transaksi(id) ON DELETE CASCADE ON UPDATE CASCADE,
                 CONSTRAINT fk_home_rincian_kategori FOREIGN KEY (kategori_id) REFERENCES home_keuangan_kategori(id) ON DELETE RESTRICT ON UPDATE CASCADE,
-                CONSTRAINT fk_home_rincian_subkategori FOREIGN KEY (subkategori_id) REFERENCES home_keuangan_subkategori(id) ON DELETE SET NULL ON UPDATE CASCADE
+                CONSTRAINT fk_home_rincian_subkategori FOREIGN KEY (subkategori_id) REFERENCES home_keuangan_subkategori(id) ON DELETE RESTRICT ON UPDATE CASCADE
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
 
             "CREATE TABLE home_keuangan_anggaran (
@@ -252,8 +252,8 @@ class BuatModulKeuanganHome extends Migration
                 KEY idx_home_jadwal_pengeluaran_pemilik (pengguna_id, workspace_id, periode),
                 CONSTRAINT fk_home_jadwal_pengeluaran_pengguna FOREIGN KEY (pengguna_id) REFERENCES pengguna(id) ON DELETE RESTRICT ON UPDATE CASCADE,
                 CONSTRAINT fk_home_jadwal_pengeluaran_workspace FOREIGN KEY (workspace_id) REFERENCES workspace(id) ON DELETE RESTRICT ON UPDATE CASCADE,
-                CONSTRAINT fk_home_jadwal_pengeluaran_master FOREIGN KEY (pengeluaran_berkala_id) REFERENCES home_keuangan_pengeluaran_berkala(id) ON DELETE CASCADE ON UPDATE CASCADE,
-                CONSTRAINT fk_home_jadwal_pengeluaran_transaksi FOREIGN KEY (transaksi_id) REFERENCES home_keuangan_transaksi(id) ON DELETE SET NULL ON UPDATE CASCADE
+                CONSTRAINT fk_home_jadwal_pengeluaran_master FOREIGN KEY (pengeluaran_berkala_id) REFERENCES home_keuangan_pengeluaran_berkala(id) ON DELETE RESTRICT ON UPDATE CASCADE,
+                CONSTRAINT fk_home_jadwal_pengeluaran_transaksi FOREIGN KEY (transaksi_id) REFERENCES home_keuangan_transaksi(id) ON DELETE RESTRICT ON UPDATE CASCADE
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
 
             "CREATE TABLE home_keuangan_jadwal_pemasukan (
@@ -274,8 +274,8 @@ class BuatModulKeuanganHome extends Migration
                 KEY idx_home_jadwal_pemasukan_pemilik (pengguna_id, workspace_id, periode),
                 CONSTRAINT fk_home_jadwal_pemasukan_pengguna FOREIGN KEY (pengguna_id) REFERENCES pengguna(id) ON DELETE RESTRICT ON UPDATE CASCADE,
                 CONSTRAINT fk_home_jadwal_pemasukan_workspace FOREIGN KEY (workspace_id) REFERENCES workspace(id) ON DELETE RESTRICT ON UPDATE CASCADE,
-                CONSTRAINT fk_home_jadwal_pemasukan_master FOREIGN KEY (pemasukan_berkala_id) REFERENCES home_keuangan_pemasukan_berkala(id) ON DELETE CASCADE ON UPDATE CASCADE,
-                CONSTRAINT fk_home_jadwal_pemasukan_transaksi FOREIGN KEY (transaksi_id) REFERENCES home_keuangan_transaksi(id) ON DELETE SET NULL ON UPDATE CASCADE
+                CONSTRAINT fk_home_jadwal_pemasukan_master FOREIGN KEY (pemasukan_berkala_id) REFERENCES home_keuangan_pemasukan_berkala(id) ON DELETE RESTRICT ON UPDATE CASCADE,
+                CONSTRAINT fk_home_jadwal_pemasukan_transaksi FOREIGN KEY (transaksi_id) REFERENCES home_keuangan_transaksi(id) ON DELETE RESTRICT ON UPDATE CASCADE
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
 
             "CREATE TABLE home_keuangan_penutupan_buku (
