@@ -30,6 +30,7 @@
             <div class="flex-grow-1">
                 <div class="fw-bold" id="belanjaSudahRingkas">0 produk sudah dibeli</div>
                 <div class="small text-secondary" id="belanjaBelumRingkas">0 produk belum dibeli</div>
+                <div class="belanja-progress-track"><span id="belanjaProgressBar"></span></div>
             </div>
             <div class="belanja-ring-status"><span class="belanja-live-dot"></span><span>Progres periode berjalan</span></div>
         </div>
