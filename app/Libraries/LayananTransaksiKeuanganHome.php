@@ -99,11 +99,11 @@ class LayananTransaksiKeuanganHome
 
     public function simpan(int $penggunaId, int $workspaceId, int $dibuatOleh, array $input, ?int $id = null, array $bukti = []): int
     {
-        $jenis = (string) ($input['jenis'] ?? '');
-        $tanggal = (string) ($input['tanggal_transaksi'] ?? '');
+        $jenis = (string) ($input['jenis'] ?? (($input['type'] ?? '') === 'income' ? 'pemasukan' : (($input['type'] ?? '') === 'expense' ? 'pengeluaran' : '')));
+        $tanggal = (string) ($input['tanggal_transaksi'] ?? $input['transaction_date'] ?? '');
         $deskripsi = trim((string) ($input['deskripsi'] ?? ''));
-        $catatan = trim((string) ($input['catatan'] ?? ''));
-        $rincian = $input['rincian'] ?? [];
+        $catatan = trim((string) ($input['catatan'] ?? $input['notes'] ?? ''));
+        $rincian = $input['rincian'] ?? $input['items'] ?? [];
 
         if (!in_array($jenis, ['pemasukan', 'pengeluaran'], true)
             || !preg_match('/^\\d{4}-\\d{2}-\\d{2}$/', $tanggal)
@@ -143,10 +143,10 @@ class LayananTransaksiKeuanganHome
                 throw new InvalidArgumentException('Format rincian transaksi tidak valid.');
             }
 
-            $namaItem = trim((string) ($baris['nama_item'] ?? ''));
-            $kategoriId = (int) ($baris['kategori_id'] ?? 0);
-            $subkategoriId = (int) ($baris['subkategori_id'] ?? 0);
-            $jumlahRaw = (string) ($baris['jumlah'] ?? '');
+            $namaItem = trim((string) ($baris['nama_item'] ?? $baris['item_name'] ?? ''));
+            $kategoriId = (int) ($baris['kategori_id'] ?? $baris['category_id'] ?? 0);
+            $subkategoriId = (int) ($baris['subkategori_id'] ?? $baris['subcategory_id'] ?? 0);
+            $jumlahRaw = (string) ($baris['jumlah'] ?? $baris['amount'] ?? '');
             if ($namaItem === '' || mb_strlen($namaItem) > 180 || !is_numeric($jumlahRaw) || (float) $jumlahRaw <= 0) {
                 throw new InvalidArgumentException('Setiap rincian wajib memiliki nama item dan nominal positif.');
             }
@@ -168,7 +168,7 @@ class LayananTransaksiKeuanganHome
                 }
             }
 
-            $nominal = round((float) $jumlahRaw, 2);
+            $nominal = round((float) $jumlahRaw, 0);
             $total += $nominal;
             $rincianBersih[] = [
                 'pengguna_id' => $penggunaId,
@@ -179,7 +179,7 @@ class LayananTransaksiKeuanganHome
                 'snapshot_nama_subkategori' => $subkategori['nama'] ?? null,
                 'nama_item' => $namaItem,
                 'jumlah' => number_format($nominal, 2, '.', ''),
-                'catatan' => trim((string) ($baris['catatan'] ?? '')) ?: null,
+                'catatan' => trim((string) ($baris['catatan'] ?? $baris['notes'] ?? '')) ?: null,
             ];
         }
 
