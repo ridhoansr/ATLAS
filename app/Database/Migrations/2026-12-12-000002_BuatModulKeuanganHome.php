@@ -231,7 +231,7 @@ class BuatModulKeuanganHome extends Migration
                 CONSTRAINT fk_home_pemasukan_berkala_pengguna FOREIGN KEY (pengguna_id) REFERENCES pengguna(id) ON DELETE RESTRICT ON UPDATE CASCADE,
                 CONSTRAINT fk_home_pemasukan_berkala_workspace FOREIGN KEY (workspace_id) REFERENCES workspace(id) ON DELETE RESTRICT ON UPDATE CASCADE,
                 CONSTRAINT fk_home_pemasukan_berkala_kategori FOREIGN KEY (kategori_id) REFERENCES home_keuangan_kategori(id) ON DELETE RESTRICT ON UPDATE CASCADE,
-                CONSTRAINT fk_home_pemasukan_berkala_subkategori FOREIGN KEY (subcategory_id) REFERENCES home_keuangan_subkategori(id) ON DELETE RESTRICT ON UPDATE CASCADE
+                CONSTRAINT fk_home_pemasukan_berkala_subkategori FOREIGN KEY (subkategori_id) REFERENCES home_keuangan_subkategori(id) ON DELETE RESTRICT ON UPDATE CASCADE
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
 
             "CREATE TABLE home_keuangan_jadwal_pengeluaran (
