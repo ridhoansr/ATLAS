@@ -92,7 +92,9 @@
         tombolKunci.innerHTML = terbuka
             ? '<i class="bi bi-unlock-fill me-1"></i><span>Mode Edit Aktif</span>'
             : '<i class="bi bi-lock-fill me-1"></i><span>Terkunci</span>';
-        $$('.belanja-input-jumlah, .belanja-input-harga, .belanja-kurang, .belanja-tambah').forEach(el => { el.disabled = !terbuka; });
+        $('.belanja-input-jumlah, .belanja-input-harga, .belanja-kurang, .belanja-tambah').forEach(el => { el.disabled = !terbuka; });
+        $('.belanja-harga-label').forEach(el => { el.hidden = terbuka; });
+        $('.belanja-input-harga').forEach(el => { el.hidden = !terbuka; });
         $('#belanjaAksiPengelolaan').classList.toggle('d-none', !terbuka);
         if (window.Sortable) {
             [daftarBelum, daftarSudah].forEach(list => {
@@ -109,7 +111,7 @@
             const harga = $('.belanja-input-harga', card).value;
             try {
                 await kirim(cfg.itemUrl + '/' + card.dataset.id, {kuantitas: jumlah, harga_estimasi: harga});
-                $('.belanja-item-harga', card).textContent = rupiah(harga) + '/' + card.dataset.unit;
+                $('.belanja-harga-label', card).textContent = 'Harga satuan: ' + rupiah(harga);
                 hitungItem(card);
                 hitungRingkasan();
                 pesan('Perubahan tersimpan otomatis.');
@@ -127,6 +129,9 @@
             card.classList.toggle('is-purchased', hasil.sudah_dibeli);
             $('.belanja-centang', card).innerHTML = hasil.sudah_dibeli ? '<i class="bi bi-check-lg"></i>' : '';
             $('.belanja-centang', card).setAttribute('aria-label', hasil.sudah_dibeli ? 'Sudah dibeli' : 'Belum dibeli');
+            const dibeli = $('.belanja-item-dibeli', card);
+            dibeli.hidden = !hasil.sudah_dibeli;
+            dibeli.textContent = 'Dibeli: ' + angka($('.belanja-input-jumlah', card).value) + ' ' + card.dataset.unit;
             tombol.innerHTML = hasil.sudah_dibeli
                 ? '<i class="bi bi-arrow-counterclockwise me-1"></i>Batalkan'
                 : '<i class="bi bi-check2 me-1"></i>Tandai Dibeli';
