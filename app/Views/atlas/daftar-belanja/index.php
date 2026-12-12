@@ -5,10 +5,10 @@
 
 <div class="belanja-halaman">
     <div class="belanja-header d-flex flex-wrap align-items-center gap-3 mb-3">
-        <div class="me-auto">
-            <div class="small text-secondary text-uppercase fw-semibold">HOME / KEBUTUHAN RUMAH TANGGA</div>
+        <div class="belanja-header-copy me-auto">
+            <div class="belanja-eyebrow">HOME / KEBUTUHAN RUMAH TANGGA</div>
             <h4 class="fw-bold mb-1">Daftar Belanja Bulanan</h4>
-            <div class="small text-secondary">Kelola kebutuhan rumah tangga dan pantau produk yang sudah dibeli.</div>
+            <div class="belanja-header-sub">Catat kebutuhan rumah tangga dan tandai produk saat selesai dibeli.</div>
         </div>
         <div class="d-flex flex-wrap align-items-center gap-2">
             <div class="input-group input-group-sm belanja-pilih-periode">
@@ -31,10 +31,7 @@
                 <div class="fw-bold" id="belanjaSudahRingkas">0 produk sudah dibeli</div>
                 <div class="small text-secondary" id="belanjaBelumRingkas">0 produk belum dibeli</div>
             </div>
-            <div class="text-end">
-                <div class="small text-secondary">Total estimasi belanja</div>
-                <div class="belanja-total-ringkas" id="belanjaTotalRingkas">Rp0</div>
-            </div>
+            <div class="belanja-ring-status"><span class="belanja-live-dot"></span><span>Progres periode berjalan</span></div>
         </div>
     </div>
 
@@ -69,15 +66,14 @@
     </div>
 
     <div class="belanja-total card atlas-card">
-        <div class="card-body d-flex align-items-center justify-content-between gap-3 flex-wrap">
-            <div><div class="small text-secondary"><i class="bi bi-calculator me-1"></i>Total Estimasi Belanja</div><strong id="belanjaTotalBawah">Rp0</strong></div>
-            <div class="d-flex flex-wrap gap-2" id="belanjaAksiPengelolaan">
-                <button class="btn btn-outline-primary btn-sm" type="button" id="belanjaTambahProduk"><i class="bi bi-plus-lg me-1"></i>Tambah Produk</button>
-                <button class="btn btn-primary btn-sm" type="button" id="belanjaKelolaProduk"><i class="bi bi-gear me-1"></i>Kelola Produk</button>
+        <div class="belanja-total-utama">
+            <div><div class="belanja-total-label"><i class="bi bi-calculator me-2"></i>Total Estimasi Belanja</div><strong id="belanjaTotalBawah">Rp0</strong></div>
+            <div class="belanja-aksi-bawah" id="belanjaAksiPengelolaan">
+                <button class="belanja-btn-add" type="button" id="belanjaTambahProduk"><i class="bi bi-plus-lg me-2"></i>Tambah Produk</button>
+                <button class="belanja-btn-manage" type="button" id="belanjaKelolaProduk"><i class="bi bi-sliders me-2"></i>Kelola Produk</button>
             </div>
         </div>
-            <button class="btn btn-outline-secondary btn-sm" type="button" data-bs-toggle="modal" data-bs-target="#modalRiwayatBelanja"><i class="bi bi-clock-history me-1"></i>Riwayat</button>
-        </div>
+        <button class="belanja-btn-history" type="button" data-bs-toggle="modal" data-bs-target="#modalRiwayatBelanja"><i class="bi bi-clock-history me-2"></i>Riwayat</button>
     </div>
     <div class="belanja-catatan mt-3"><i class="bi bi-cloud-check me-1"></i>Perubahan jumlah, harga, dan status pembelian tersimpan otomatis.</div>
     <div class="small text-secondary text-end mt-2" id="belanjaStatus"></div>
