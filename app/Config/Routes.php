@@ -117,6 +117,16 @@ $routes->group('', ['filter' => 'autentikasi'], static function (RouteCollection
         $routes->post('keuangan/kategori/simpan', 'KategoriKeuanganHomeController::simpanKategori', ['filter' => 'izin:keuangan.ubah']);
         $routes->post('keuangan/subkategori/simpan', 'KategoriKeuanganHomeController::simpanSubkategori', ['filter' => 'izin:keuangan.ubah']);
         $routes->post('keuangan/master/status/(:segment)/(:num)', 'KategoriKeuanganHomeController::status/$1/$2', ['filter' => 'izin:keuangan.ubah']);
+
+        // Modul Daftar Belanja Bulanan HOME hasil adaptasi Saku Baiman.
+        $routes->get('daftar-belanja', 'DaftarBelanjaHomeController::index', ['filter' => 'izin:belanja.lihat']);
+        $routes->post('daftar-belanja/buka-kunci', 'DaftarBelanjaHomeController::bukaKunci', ['filter' => 'izin:belanja.ubah']);
+        $routes->post('daftar-belanja/kunci', 'DaftarBelanjaHomeController::kunci', ['filter' => 'izin:belanja.lihat']);
+        $routes->post('daftar-belanja/status/(:num)', 'DaftarBelanjaHomeController::status/$1', ['filter' => 'izin:belanja.ubah']);
+        $routes->post('daftar-belanja/item/(:num)', 'DaftarBelanjaHomeController::ubahItem/$1', ['filter' => 'izin:belanja.ubah']);
+        $routes->post('daftar-belanja/produk/simpan', 'DaftarBelanjaHomeController::simpanProduk', ['filter' => 'izin:belanja.tambah']);
+        $routes->post('daftar-belanja/produk/(:num)', 'DaftarBelanjaHomeController::nonaktifkanProduk/$1', ['filter' => 'izin:belanja.hapus']);
+        $routes->post('daftar-belanja/urutkan', 'DaftarBelanjaHomeController::urutkan', ['filter' => 'izin:belanja.ubah']);
     });
 
     // Setiap area memerlukan sesi workspace yang sesuai dan validasi keanggotaan.
