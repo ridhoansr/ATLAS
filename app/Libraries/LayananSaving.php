@@ -30,6 +30,9 @@ class LayananSaving
             $sebelumnya = $this->db->table('saving_periode')
                 ->where('workspace_id', $workspaceId)->where('tahun', $tahun - 1)->where('status', 'DITUTUP')
                 ->get()->getRowArray();
+            if ($tahun !== (int) date('Y') && !$sebelumnya) {
+                throw new RuntimeException('Periode tahun baru hanya dapat dibuka setelah tahun sebelumnya ditutup. Arsip yang belum tersedia tidak dapat dibuat otomatis.');
+            }
             $periodeId = $this->db->table('saving_periode')->insert([
                 'workspace_id' => $workspaceId, 'tahun' => $tahun, 'status' => 'TERBUKA',
                 'periode_sebelumnya_id' => $sebelumnya['id'] ?? null,
