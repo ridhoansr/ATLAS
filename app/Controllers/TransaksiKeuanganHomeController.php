@@ -60,8 +60,8 @@ class TransaksiKeuanganHomeController extends BaseController
 
     public function formulir(): ResponseInterface
     {
-        if (!$this->boleh('keuangan.tambah')) {
-            return $this->json(['berhasil' => false, 'pesan' => 'Anda tidak memiliki izin menambah transaksi.'], 403);
+        if (!$this->boleh('keuangan.tambah') && !$this->boleh('keuangan.ubah')) {
+            return $this->json(['berhasil' => false, 'pesan' => 'Anda tidak memiliki izin mengelola transaksi.'], 403);
         }
         $jenis = (string) $this->request->getGet('jenis');
         return $this->json(['berhasil' => true, 'data' => $this->layanan()->dataForm(
