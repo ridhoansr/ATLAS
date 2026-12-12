@@ -112,11 +112,13 @@ class DaftarBelanjaHomeController extends BaseController
 
     public function simpanProduk(): ResponseInterface
     {
-        if (!$this->boleh('tambah') && !$this->boleh('ubah')) return $this->json(['berhasil' => false, 'pesan' => 'Anda tidak memiliki izin mengelola produk.'], 403);
+        $payload = $this->payload();
+        $idProduk = (int) ($payload['id'] ?? 0);
+        if ($idProduk > 0 && !$this->boleh('ubah')) return $this->json(['berhasil' => false, 'pesan' => 'Anda tidak memiliki izin mengubah produk.'], 403);
+        if ($idProduk === 0 && !$this->boleh('tambah')) return $this->json(['berhasil' => false, 'pesan' => 'Anda tidak memiliki izin menambah produk.'], 403);
         if ($blokir = $this->wajibTerbuka()) return $blokir;
         try {
             [$penggunaId, $workspaceId] = $this->identitas();
-            $payload = $this->payload();
             $id = (new LayananDaftarBelanjaHome())->simpanProduk(
                 $payload, (string) ($payload['periode'] ?? date('Y-m')), $penggunaId, $workspaceId
             );
