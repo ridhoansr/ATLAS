@@ -62,8 +62,9 @@ body{background:#f3f6fa;color:#24364b}.public-hero{background:radial-gradient(ci
 </div>
 <div class="table-responsive"><table class="table table-saving align-middle">
 <thead><tr><th>TANGGAL</th><th>ITEM / KETERANGAN</th><th class="text-end">MASUK (RP)</th><th class="text-end">KELUAR (RP)</th><th class="text-end">SALDO (RP)</th></tr></thead>
-<tbody>
+<tbody class="opening-group">
 <tr class="opening"><td><?= esc(date('d/m/Y',strtotime($kategori['tanggal_saldo_awal']))) ?></td><td>Saldo Awal</td><td class="num"><?= esc(number_format((float)$kategori['saldo_awal'],0,',','.')) ?></td><td class="num">—</td><td class="num"><?= esc(number_format((float)$kategori['saldo_awal'],0,',','.')) ?></td></tr>
+</tbody>
 <tbody id="savingPublikRows">
 <?php if (!$transaksi): ?><tr><td colspan="5" class="text-center text-secondary py-5">Belum ada transaksi.</td></tr><?php else: foreach ($transaksi as $baris): ?>
 <tr><td><?= esc(date('d/m/Y',strtotime($baris['tanggal']))) ?></td><td><?= esc($baris['item']) ?></td><td class="num amount-in"><?= (float)$baris['masuk'] > 0 ? esc(number_format((float)$baris['masuk'],0,',','.')) : '—' ?></td><td class="num amount-out"><?= (float)$baris['keluar'] > 0 ? esc(number_format((float)$baris['keluar'],0,',','.')) : '—' ?></td><td class="num fw-semibold"><?= esc(number_format((float)$baris['saldo'],0,',','.')) ?></td></tr>
