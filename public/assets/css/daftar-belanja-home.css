@@ -62,3 +62,41 @@
  .belanja-ring-info>strong{font-size:14px}
  .belanja-footer-actions{margin-top:12px;justify-content:flex-start}
 }
+
+
+/* Tata letak desktop: manfaatkan ruang kosong dan urutkan jumlah, satuan, total, aksi. */
+@media(min-width:992px){
+ .belanja-item{
+   grid-template-columns:32px minmax(190px,.85fr) minmax(610px,1.65fr);
+   gap:12px 16px;
+   min-height:82px;
+ }
+ .belanja-item-aksi{
+   display:grid;
+   grid-template-columns:minmax(112px,auto) 58px minmax(150px,1fr) auto 34px;
+   align-items:center;
+   justify-content:stretch;
+   gap:12px;
+   width:100%;
+ }
+ .belanja-kuantitas{display:flex;align-items:center;justify-content:flex-start;gap:5px}
+ .belanja-kuantitas input{width:54px;height:36px;font-size:14px}
+ .belanja-kuantitas button{width:32px;height:36px}
+ .belanja-satuan{
+   display:flex;align-items:center;justify-content:flex-start;
+   min-width:48px;color:#60758d;font-size:13px;font-weight:700;
+ }
+ .belanja-nilai{min-width:0;width:100%;text-align:right;align-items:flex-end}
+ .belanja-nilai strong{font-size:14px}
+ .belanja-tombol-status{min-width:126px;padding:10px 13px;font-size:12px}
+ .belanja-edit-produk{width:34px;height:34px}
+}
+@media(max-width:991.98px){
+ .belanja-satuan{display:inline-flex;align-items:center;padding:0 5px;color:#60758d;font-size:12px;font-weight:700}
+}
+@media(max-width:575.98px){
+ .belanja-satuan{grid-column:1;grid-row:1;margin-left:2px}
+ .belanja-nilai{grid-column:1;grid-row:2}
+ .belanja-kuantitas{grid-column:1;grid-row:1}
+ .belanja-tombol-status{grid-column:2;grid-row:1/span 2}
+}
