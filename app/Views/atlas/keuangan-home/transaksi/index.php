@@ -13,7 +13,7 @@
         </div>
     </div>
     <form class="filter-row mb-3" id="filterTransaksi">
-        <input class="form-control" type="month" name="periode" id="periodeTransaksi" value="<?= esc(date('Y-m')) ?>">
+        <input class="form-control" type="month" name="periode" id="periodeTransaksi" value="<?= esc((string) $this->request->getGet('periode')) ?>">
         <button class="btn-soft" type="submit"><i class="bi bi-funnel"></i>Filter</button>
         <a class="btn-soft" href="<?= site_url('home/keuangan/transaksi') ?>">Reset</a>
     </form>
@@ -28,6 +28,7 @@
 window.ATLAS_TRANSAKSI_HOME = {
  dataUrl: <?= json_encode(site_url('home/keuangan/transaksi/data')) ?>,
  detailUrl: <?= json_encode(site_url('home/keuangan/transaksi/rincian')) ?>,
+ editUrl: <?= json_encode(site_url('home/keuangan/transaksi')) ?>,
  hapusUrl: <?= json_encode(site_url('home/keuangan/transaksi/hapus')) ?>,
  csrfName: <?= json_encode(csrf_token()) ?>,
  csrfHash: <?= json_encode(csrf_hash()) ?>
