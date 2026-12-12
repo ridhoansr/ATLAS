@@ -35,7 +35,7 @@ class TransaksiKeuanganHomeController extends BaseController
         if (!$this->boleh('keuangan.lihat')) {
             return redirect()->to(site_url('home'))->with('pesan_gagal', 'Anda tidak memiliki izin melihat transaksi keuangan.');
         }
-        return view('atlas/keuangan-home/transaksi/index', ['judul' => 'Transaksi Keuangan']);
+        return view('atlas/keuangan-home/transaksi/index', ['judul' => 'Transaksi Keuangan', 'periode' => (string) $this->request->getGet('periode')]);
     }
 
     public function tambah()
