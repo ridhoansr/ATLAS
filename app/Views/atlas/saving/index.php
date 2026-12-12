@@ -1,6 +1,6 @@
 <?= $this->extend('atlas/layout') ?>
 <?= $this->section('konten') ?>
-<link rel="stylesheet" href="<?= base_url('assets/css/saving.css') ?>?v=20261212-8">
+<link rel="stylesheet" href="<?= base_url('assets/css/saving.css') ?>?v=20261212-9">
 <div class="saving-toolbar atlas-card card mb-3"><div class="card-body d-flex flex-wrap align-items-center gap-2">
     <div class="me-auto"><div class="fw-semibold">Pengelolaan Kas Bidang</div><div class="small text-secondary">Pencatatan saldo per kategori dalam workspace OFFICE</div></div>
     <select class="form-select form-select-sm saving-tahun" id="savingTahun" aria-label="Periode Saving"><?php for ($t=(int)date('Y');$t>=2000;$t--): ?><option value="<?= $t ?>" <?= $t===(int)date('Y')?'selected':'' ?>>Tahun <?= $t ?></option><?php endfor ?></select>
@@ -16,7 +16,7 @@
 <div class="modal fade" id="modalSavingPdf" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content border-0 rounded-4"><div class="modal-header border-0"><div><h5 class="modal-title">Download PDF Saving</h5><div class="small text-secondary">Pilih kategori yang akan dimasukkan ke dalam satu file PDF.</div></div><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="d-flex justify-content-between mb-2"><span class="small fw-semibold">Kategori</span><button type="button" class="btn btn-sm btn-link p-0" id="savingPdfSemua">Pilih semua</button></div><div id="savingPdfKategori" class="d-grid gap-2"></div></div><div class="modal-footer border-0"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button><button type="button" class="btn btn-primary" id="savingPdfUnduh"><i class="bi bi-download me-1"></i>Unduh PDF</button></div></div></div></div>
 <div class="modal fade" id="modalSavingArsip" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content border-0 rounded-4"><div class="modal-header border-0"><h5 class="modal-title">Arsip Saving</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><p class="small text-secondary">Pilih tahun melalui pemilih periode di halaman utama. Periode yang telah ditutup ditampilkan dalam mode baca-saja.</p><div id="savingInfoArsip" class="small"></div></div><div class="modal-footer border-0"><button class="btn btn-light" data-bs-dismiss="modal">Tutup</button></div></div></div></div>
 <script>
-window.ATLAS_SAVING={base:<?= json_encode(site_url('office/saving')) ?>,csrfName:<?= json_encode(csrf_token()) ?>,csrfHash:<?= json_encode(csrf_hash()) ?>};
+window.ATLAS_SAVING={base:<?= json_encode(site_url('office/saving')) ?>,publicBase:<?= json_encode(site_url('saving')) ?>,csrfName:<?= json_encode(csrf_token()) ?>,csrfHash:<?= json_encode(csrf_hash()) ?>};
 </script>
-<script src="<?= base_url('assets/js/saving.js') ?>?v=20261212-8"></script>
+<script src="<?= base_url('assets/js/saving.js') ?>?v=20261212-9"></script>
 <?= $this->endSection() ?>
