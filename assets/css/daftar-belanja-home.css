@@ -15,3 +15,50 @@
 @media(max-width:575.98px){.belanja-header{min-height:115px;padding:17px;border-radius:16px}.belanja-header-icon{width:49px;height:49px;border-radius:15px;font-size:22px}.belanja-header h1{font-size:18px}.belanja-header p{max-width:260px;font-size:10px}.belanja-eyebrow{font-size:8px}.belanja-toolbar{align-items:stretch;flex-direction:column}.belanja-periode-wrap{display:grid;grid-template-columns:1fr auto}.belanja-periode-wrap label{grid-column:1/-1}.belanja-periode{min-width:0;width:100%}.belanja-lock{width:100%}.belanja-ringkasan{gap:11px;padding:12px}.belanja-ring-progress{width:62px;height:62px;flex-basis:62px}.belanja-ring-progress strong{font-size:16px}.belanja-ring-side{display:none}.belanja-ring-info>strong{font-size:12px}.belanja-ring-info>span{font-size:9px}.belanja-section-head{padding:12px}.belanja-daftar{padding:9px;gap:7px}.belanja-item{grid-template-columns:28px minmax(0,1fr);gap:8px 9px;padding:10px;border-radius:12px;align-items:start}.belanja-centang{width:27px;height:27px;grid-column:1;grid-row:1;margin-top:1px}.belanja-item-info{grid-column:2;grid-row:1}.belanja-item-nama{font-size:12px}.belanja-item-meta{font-size:9px}.belanja-item-aksi{grid-column:2;grid-row:2;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;gap:5px 7px;width:100%;padding-top:7px;border-top:1px solid #edf1f6}.belanja-kuantitas{grid-column:1;grid-row:1;gap:4px}.belanja-kuantitas button{width:27px;height:28px}.belanja-kuantitas input{width:43px;height:28px;font-size:11px}.belanja-nilai{grid-column:1;grid-row:2;min-width:0;text-align:left;align-items:flex-start}.belanja-harga-label{font-size:8px}.belanja-nilai strong{font-size:10px}.belanja-input-harga{margin:2px 0 0;max-width:105px}.belanja-tombol-status{grid-column:2;grid-row:1/span 2;align-self:center;justify-self:end;min-width:108px;padding:8px 8px;font-size:9px}.belanja-edit-produk{grid-column:2;grid-row:3;justify-self:end}.belanja-footer-card{padding:12px}.belanja-total-icon{width:33px;height:33px}.belanja-total strong{font-size:18px}.belanja-footer-actions{margin-top:10px}.belanja-btn-add{width:100%}.belanja-save-note{font-size:9px;line-height:1.4}}
 @media(max-width:380px){.belanja-item{padding:9px 8px;column-gap:7px}.belanja-tombol-status{min-width:101px;padding:8px 6px;font-size:8px}.belanja-nilai strong{font-size:9px}.belanja-total strong{font-size:17px}}
 [data-bs-theme="dark"] .belanja-ringkasan,[data-bs-theme="dark"] .belanja-section,[data-bs-theme="dark"] .belanja-footer-card{background:#202d3d;border-color:#34465c}[data-bs-theme="dark"] .belanja-section-head{background:#202d3d;border-color:#34465c}[data-bs-theme="dark"] .belanja-section-head h2,[data-bs-theme="dark"] .belanja-item-nama,[data-bs-theme="dark"] .belanja-total strong{color:#e5edf7}[data-bs-theme="dark"] .belanja-item{background:#263548;border-color:#3a4b60}[data-bs-theme="dark"] .belanja-item.is-purchased{background:#203a31;border-color:#315b48}[data-bs-theme="dark"] .belanja-ring-progress:before{background:#202d3d}[data-bs-theme="dark"] .belanja-ring-progress strong{color:#e5edf7}[data-bs-theme="dark"] .belanja-kuantitas input,[data-bs-theme="dark"] .belanja-input-harga{background:#1b2735;border-color:#40546b;color:#e5edf7}[data-bs-theme="dark"] .belanja-periode{background:#202d3d;border-color:#40546b;color:#e5edf7}
+
+/* Penyesuaian keterbacaan: ukuran teks dibuat lebih nyaman tanpa mengubah struktur visual. */
+.belanja-halaman{font-size:14px}
+.belanja-eyebrow{font-size:11px;letter-spacing:1.2px}
+.belanja-header h1{font-size:27px}
+.belanja-header p{font-size:14px}
+.belanja-periode-wrap label{font-size:12px}
+.belanja-periode,.belanja-btn-history{font-size:13px}
+.belanja-lock strong{font-size:13px}
+.belanja-lock small{font-size:11px}
+.belanja-ring-eyebrow{font-size:10px}
+.belanja-ring-info>strong{font-size:16px}
+.belanja-ring-info>span{font-size:12px}
+.belanja-ring-side{font-size:11px}
+.belanja-section-head h2{font-size:17px}
+.belanja-section-head p{font-size:12px}
+.belanja-count{font-size:12px}
+.belanja-item-nama{font-size:15px}
+.belanja-item-meta{font-size:12px}
+.belanja-item-dibeli{font-size:11px}
+.belanja-kuantitas button{font-size:17px}
+.belanja-kuantitas input{font-size:14px}
+.belanja-harga-label{font-size:11px}
+.belanja-nilai strong{font-size:13px}
+.belanja-input-harga{font-size:12px}
+.belanja-tombol-status{font-size:12px}
+.belanja-total span{font-size:12px}
+.belanja-total strong{font-size:23px}
+.belanja-btn-add{font-size:13px}
+.belanja-save-note{font-size:12px}
+.belanja-status{font-size:12px}
+.belanja-kosong strong{font-size:13px}
+.belanja-kosong span{font-size:12px}
+.belanja-modal-kicker{font-size:10px}
+.belanja-modal .modal-title{font-size:19px}
+.belanja-modal .modal-header p{font-size:12px}
+.belanja-modal .form-label{font-size:12px}
+.belanja-modal .form-control{font-size:14px}
+.belanja-modal .btn{font-size:13px}
+@media(max-width:575.98px){
+ .belanja-header{padding:19px 17px}
+ .belanja-header h1{font-size:22px}
+ .belanja-item-nama{font-size:14px}
+ .belanja-section-head h2{font-size:16px}
+ .belanja-ring-info>strong{font-size:14px}
+ .belanja-footer-actions{margin-top:12px;justify-content:flex-start}
+}
