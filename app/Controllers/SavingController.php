@@ -97,6 +97,20 @@ class SavingController extends BaseController
         }
     }
 
+    public function hapusKategori(int $id): ResponseInterface
+    {
+        if (!$this->boleh('hapus')) return $this->json(['berhasil' => false, 'pesan' => 'Anda tidak memiliki izin menghapus kategori.'], 403);
+        try {
+            (new LayananSaving())->hapusKategori($id, $this->workspaceId());
+            return $this->json(['berhasil' => true, 'pesan' => 'Kategori berhasil dihapus.']);
+        } catch (RuntimeException $e) {
+            return $this->json(['berhasil' => false, 'pesan' => $e->getMessage()], 422);
+        } catch (Throwable $e) {
+            log_message('error', 'Menghapus kategori Saving gagal: {pesan}', ['pesan' => $e->getMessage()]);
+            return $this->json(['berhasil' => false, 'pesan' => 'Kategori gagal dihapus.'], 500);
+        }
+    }
+
     public function hapusTransaksi(int $id): ResponseInterface
     {
         if (!$this->boleh('hapus')) return $this->json(['berhasil' => false, 'pesan' => 'Anda tidak memiliki izin menghapus transaksi.'], 403);
