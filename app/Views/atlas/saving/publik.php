@@ -64,45 +64,40 @@ body{background:#f3f6fa;color:#24364b}.public-hero{background:radial-gradient(ci
 <thead><tr><th>TANGGAL</th><th>ITEM / KETERANGAN</th><th class="text-end">MASUK (RP)</th><th class="text-end">KELUAR (RP)</th><th class="text-end">SALDO (RP)</th></tr></thead>
 <tbody>
 <tr class="opening"><td><?= esc(date('d/m/Y',strtotime($kategori['tanggal_saldo_awal']))) ?></td><td>Saldo Awal</td><td class="num"><?= esc(number_format((float)$kategori['saldo_awal'],0,',','.')) ?></td><td class="num">—</td><td class="num"><?= esc(number_format((float)$kategori['saldo_awal'],0,',','.')) ?></td></tr>
+<tbody id="savingPublikRows">
 <?php if (!$transaksi): ?><tr><td colspan="5" class="text-center text-secondary py-5">Belum ada transaksi.</td></tr><?php else: foreach ($transaksi as $baris): ?>
-<tr class="transaction-row" data-date="<?= esc($baris['tanggal']) ?>" data-description="<?= esc(mb_strtolower($baris['item'], 'UTF-8')) ?>"><td><?= esc(date('d/m/Y',strtotime($baris['tanggal']))) ?></td><td><?= esc($baris['item']) ?></td><td class="num amount-in"><?= (float)$baris['masuk'] > 0 ? esc(number_format((float)$baris['masuk'],0,',','.')) : '—' ?></td><td class="num amount-out"><?= (float)$baris['keluar'] > 0 ? esc(number_format((float)$baris['keluar'],0,',','.')) : '—' ?></td><td class="num fw-semibold"><?= esc(number_format((float)$baris['saldo'],0,',','.')) ?></td></tr>
+<tr><td><?= esc(date('d/m/Y',strtotime($baris['tanggal']))) ?></td><td><?= esc($baris['item']) ?></td><td class="num amount-in"><?= (float)$baris['masuk'] > 0 ? esc(number_format((float)$baris['masuk'],0,',','.')) : '—' ?></td><td class="num amount-out"><?= (float)$baris['keluar'] > 0 ? esc(number_format((float)$baris['keluar'],0,',','.')) : '—' ?></td><td class="num fw-semibold"><?= esc(number_format((float)$baris['saldo'],0,',','.')) ?></td></tr>
 <?php endforeach; endif; ?>
-<tr id="filterKosong" hidden><td colspan="5" class="text-center text-secondary py-5"><i class="bi bi-search fs-4 d-block mb-2"></i>Tidak ada transaksi yang cocok dengan filter.</td></tr>
-</tbody></table></div>
+</tbody>
+</table></div>
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-3"><span class="filter-meta" id="filterInfo"></span><div class="d-flex align-items-center gap-2"><select id="savingPublikPerHalaman" class="form-select form-select-sm" style="width:auto"><option value="25">25 baris</option><option value="50">50 baris</option><option value="100">100 baris</option></select><div class="btn-group btn-group-sm"><button class="btn btn-outline-secondary" id="savingPublikPrev">‹ Sebelumnya</button><button class="btn btn-outline-secondary" id="savingPublikNext">Berikutnya ›</button></div></div></div>
 </section>
 <p class="footer-note text-center mt-3 mb-0">Informasi ini ditampilkan untuk umum dalam mode baca-saja. ATLAS · OFFICE</p>
 <script>
 (() => {
- const cari=document.getElementById('filterKeterangan');
- const dari=document.getElementById('filterDari');
- const sampai=document.getElementById('filterSampai');
- const reset=document.getElementById('resetFilter');
- const info=document.getElementById('filterInfo');
- const baris=Array.from(document.querySelectorAll('.transaction-row'));
- const saldoAwal=document.querySelector('.table-saving .opening');
- const kosong=document.getElementById('filterKosong');
- const normalisasi=v=>String(v||'').toLocaleLowerCase('id-ID').trim();
- function terapkanFilter(){
-   const kata=normalisasi(cari.value), awal=dari.value, akhir=sampai.value;
-   let tampil=0;
-   baris.forEach(row=>{
-     const tanggal=row.dataset.date||'', keterangan=normalisasi(row.dataset.description);
-     const cocokKata=!kata||keterangan.includes(kata);
-     const cocokAwal=!awal||tanggal>=awal;
-     const cocokAkhir=!akhir||tanggal<=akhir;
-     const terlihat=cocokKata&&cocokAwal&&cocokAkhir;
-     row.hidden=!terlihat;
-     if(terlihat)tampil++;
-   });
-   if(saldoAwal)saldoAwal.hidden=false;
-   info.innerHTML='<i class="bi bi-funnel me-1"></i>Menampilkan <strong>'+tampil+'</strong> dari <strong>'+baris.length+'</strong> transaksi';
-   if(kosong)kosong.hidden=tampil!==0;
+ const cari=document.getElementById('filterKeterangan'),dari=document.getElementById('filterDari'),sampai=document.getElementById('filterSampai'),reset=document.getElementById('resetFilter');
+ const info=document.getElementById('filterInfo'),tbody=document.getElementById('savingPublikRows'),per=document.getElementById('savingPublikPerHalaman'),prev=document.getElementById('savingPublikPrev'),next=document.getElementById('savingPublikNext');
+ let halaman=1,totalHalaman=<?= (int)$pagination['total_halaman'] ?>,debounce=null;
+ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c]));
+ const angka=v=>new Intl.NumberFormat('id-ID',{maximumFractionDigits:0}).format(Number(v||0));
+ async function muat(hal=1){
+  halaman=hal;tbody.innerHTML='<tr><td colspan="5" class="text-center text-secondary py-5">Memuat transaksi...</td></tr>';
+  const q=new URLSearchParams({halaman:String(halaman),per_halaman:per.value,cari:cari.value,dari:dari.value,sampai:sampai.value});
+  try{
+   const r=await fetch(location.pathname+'/data?'+q.toString(),{headers:{'X-Requested-With':'XMLHttpRequest'}});
+   const j=await r.json();if(!r.ok||!j.berhasil)throw new Error(j.pesan||'Transaksi gagal dimuat.');
+   const d=j.data;totalHalaman=d.total_halaman;
+   tbody.innerHTML=d.transaksi.length?d.transaksi.map(t=>'<tr><td>'+esc(t.tanggal.split('-').reverse().join('/'))+'</td><td>'+esc(t.item)+'</td><td class="num amount-in">'+(Number(t.masuk)>0?angka(t.masuk):'—')+'</td><td class="num amount-out">'+(Number(t.keluar)>0?angka(t.keluar):'—')+'</td><td class="num fw-semibold">'+angka(t.saldo)+'</td></tr>').join(''):'<tr><td colspan="5" class="text-center text-secondary py-5">Tidak ada transaksi yang cocok.</td></tr>';
+   const mulai=d.total_data?(d.halaman-1)*d.per_halaman+1:0,akhir=Math.min(d.halaman*d.per_halaman,d.total_data);
+   info.textContent='Menampilkan '+mulai+'–'+akhir+' dari '+d.total_data+' transaksi · Halaman '+d.halaman+' / '+d.total_halaman;
+   prev.disabled=d.halaman<=1;next.disabled=d.halaman>=d.total_halaman;
+  }catch(e){tbody.innerHTML='<tr><td colspan="5" class="text-center text-danger py-5">'+esc(e.message)+'</td></tr>';info.textContent='Gagal memuat data';}
  }
- [cari,dari,sampai].forEach(el=>{el.addEventListener(el===cari?'input':'change',terapkanFilter);});
- reset.addEventListener('click',()=>{cari.value='';dari.value='';sampai.value='';terapkanFilter();});
- dari.addEventListener('change',()=>{if(dari.value&&sampai.value&&dari.value>sampai.value){sampai.value=dari.value;}});
- sampai.addEventListener('change',()=>{if(dari.value&&sampai.value&&sampai.value<dari.value){dari.value=sampai.value;}});
- terapkanFilter();
+ cari.addEventListener('input',()=>{clearTimeout(debounce);debounce=setTimeout(()=>muat(1),350);});
+ [dari,sampai].forEach(el=>el.addEventListener('change',()=>muat(1)));
+ reset.addEventListener('click',()=>{cari.value='';dari.value='';sampai.value='';muat(1);});
+ per.addEventListener('change',()=>muat(1));prev.addEventListener('click',()=>muat(Math.max(1,halaman-1)));next.addEventListener('click',()=>muat(Math.min(totalHalaman,halaman+1)));
+ muat(1);
 })();
 </script>
 </main>
