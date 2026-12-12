@@ -1,0 +1,12 @@
+.keuangan-home-periode{width:170px;border-radius:10px;padding:.55rem .75rem}
+.keuangan-home-kartu{border:0;border-radius:1rem;box-shadow:0 8px 28px rgba(23,43,77,.06)}
+.keuangan-home-ikon{width:48px;height:48px;flex:0 0 48px;display:grid;place-items:center;border-radius:14px;font-size:1.35rem}
+.keuangan-home-ikon.is-income{background:#e8f7ef;color:#198754}
+.keuangan-home-ikon.is-expense{background:#fff4e5;color:#b7791f}
+.keuangan-home-ikon.is-balance{background:#e8f4fb;color:#24618b}
+.keuangan-home-ikon.is-count{background:#f0edfb;color:#6951a5}
+[data-bs-theme="dark"] .keuangan-home-ikon.is-income{background:#183d30;color:#79d6a7}
+[data-bs-theme="dark"] .keuangan-home-ikon.is-expense{background:#49391f;color:#f2c879}
+[data-bs-theme="dark"] .keuangan-home-ikon.is-balance{background:#1d3c52;color:#8cc8ed}
+[data-bs-theme="dark"] .keuangan-home-ikon.is-count{background:#342b4d;color:#c0a9f5}
+@media(max-width:575.98px){.keuangan-home-periode{width:100%}}
