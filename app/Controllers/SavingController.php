@@ -1,0 +1,128 @@
+<?php
+
+namespace App\Controllers;
+
+use App\Libraries\LayananHakAkses;
+use App\Libraries\LayananSaving;
+use CodeIgniter\HTTP\ResponseInterface;
+use RuntimeException;
+use Throwable;
+
+class SavingController extends BaseController
+{
+    private function workspaceId(): int
+    {
+        return strtoupper((string) session()->get('workspace_kode')) === 'OFFICE'
+            ? (int) session()->get('workspace_id') : 0;
+    }
+
+    private function boleh(string $aksi): bool
+    {
+        return (new LayananHakAkses())->boleh(
+            (int) session()->get('pengguna_id'), $this->workspaceId(), 'saving.' . $aksi
+        );
+    }
+
+    private function json(array $data, int $status = 200): ResponseInterface
+    {
+        return $this->response->setStatusCode($status)->setJSON($data + ['csrf_hash' => csrf_hash()]);
+    }
+
+    private function payload(): array
+    {
+        $jenis = strtolower((string) $this->request->getHeaderLine('Content-Type'));
+        if (str_contains($jenis, 'application/json')) return $this->request->getJSON(true) ?? [];
+        return $this->request->getPost() ?? [];
+    }
+
+    public function index()
+    {
+        if (!$this->boleh('lihat')) return redirect()->to(site_url('office'))->with('pesan_gagal', 'Anda tidak memiliki izin melihat Saving.');
+        return view('atlas/saving/index', ['judul' => 'Saving']);
+    }
+
+    public function data(): ResponseInterface
+    {
+        if (!$this->boleh('lihat')) return $this->json(['berhasil' => false, 'pesan' => 'Anda tidak memiliki izin melihat Saving.'], 403);
+        try {
+            $tahun = (int) ($this->request->getGet('tahun') ?: date('Y'));
+            return $this->json(['berhasil' => true, 'data' => (new LayananSaving())->ringkasan($this->workspaceId(), $tahun)]);
+        } catch (Throwable $e) {
+            log_message('error', 'Memuat Saving gagal: {pesan}', ['pesan' => $e->getMessage()]);
+            return $this->json(['berhasil' => false, 'pesan' => 'Data Saving gagal dimuat.'], 500);
+        }
+    }
+
+    public function kategori(): ResponseInterface
+    {
+        if (!$this->boleh('tambah')) return $this->json(['berhasil' => false, 'pesan' => 'Anda tidak memiliki izin menambah kategori.'], 403);
+        try {
+            $id = (new LayananSaving())->simpanKategori($this->payload(), $this->workspaceId(), (int) session()->get('pengguna_id'));
+            return $this->json(['berhasil' => true, 'id' => $id, 'pesan' => 'Kategori berhasil ditambahkan.'], 201);
+        } catch (RuntimeException $e) {
+            return $this->json(['berhasil' => false, 'pesan' => $e->getMessage()], 422);
+        } catch (Throwable $e) {
+            log_message('error', 'Menyimpan kategori Saving gagal: {pesan}', ['pesan' => $e->getMessage()]);
+            return $this->json(['berhasil' => false, 'pesan' => 'Kategori gagal disimpan.'], 500);
+        }
+    }
+
+    public function saldoAwal(int $id): ResponseInterface
+    {
+        if (!$this->boleh('ubah')) return $this->json(['berhasil' => false, 'pesan' => 'Anda tidak memiliki izin mengubah saldo awal.'], 403);
+        try {
+            (new LayananSaving())->ubahSaldoAwal($id, $this->payload(), $this->workspaceId());
+            return $this->json(['berhasil' => true, 'pesan' => 'Saldo awal berhasil diperbarui.']);
+        } catch (RuntimeException $e) {
+            return $this->json(['berhasil' => false, 'pesan' => $e->getMessage()], 422);
+        } catch (Throwable $e) {
+            log_message('error', 'Mengubah saldo awal Saving gagal: {pesan}', ['pesan' => $e->getMessage()]);
+            return $this->json(['berhasil' => false, 'pesan' => 'Saldo awal gagal diperbarui.'], 500);
+        }
+    }
+
+    public function transaksi(): ResponseInterface
+    {
+        $data = $this->payload();
+        $id = (int) ($data['id'] ?? 0);
+        if (!$this->boleh($id ? 'ubah' : 'tambah')) return $this->json(['berhasil' => false, 'pesan' => 'Anda tidak memiliki izin mengelola transaksi.'], 403);
+        try {
+            $id = (new LayananSaving())->simpanTransaksi($data, $this->workspaceId(), (int) session()->get('pengguna_id'));
+            return $this->json(['berhasil' => true, 'id' => $id, 'pesan' => 'Transaksi berhasil disimpan.']);
+        } catch (RuntimeException $e) {
+            return $this->json(['berhasil' => false, 'pesan' => $e->getMessage()], 422);
+        } catch (Throwable $e) {
+            log_message('error', 'Menyimpan transaksi Saving gagal: {pesan}', ['pesan' => $e->getMessage()]);
+            return $this->json(['berhasil' => false, 'pesan' => 'Transaksi gagal disimpan.'], 500);
+        }
+    }
+
+    public function hapusTransaksi(int $id): ResponseInterface
+    {
+        if (!$this->boleh('hapus')) return $this->json(['berhasil' => false, 'pesan' => 'Anda tidak memiliki izin menghapus transaksi.'], 403);
+        try {
+            $kategoriId = (int) $this->request->getPost('kategori_id');
+            (new LayananSaving())->hapusTransaksi($id, $kategoriId, $this->workspaceId());
+            return $this->json(['berhasil' => true, 'pesan' => 'Transaksi berhasil dihapus.']);
+        } catch (RuntimeException $e) {
+            return $this->json(['berhasil' => false, 'pesan' => $e->getMessage()], 422);
+        } catch (Throwable $e) {
+            log_message('error', 'Menghapus transaksi Saving gagal: {pesan}', ['pesan' => $e->getMessage()]);
+            return $this->json(['berhasil' => false, 'pesan' => 'Transaksi gagal dihapus.'], 500);
+        }
+    }
+
+    public function tutupBuku(): ResponseInterface
+    {
+        if (!$this->boleh('tutup_buku')) return $this->json(['berhasil' => false, 'pesan' => 'Anda tidak memiliki izin melakukan tutup buku.'], 403);
+        try {
+            (new LayananSaving())->tutupBuku((int) $this->request->getPost('periode_id'), $this->workspaceId(), (int) session()->get('pengguna_id'));
+            return $this->json(['berhasil' => true, 'pesan' => 'Tutup buku berhasil. Periode berikutnya dapat dibuka.']);
+        } catch (RuntimeException $e) {
+            return $this->json(['berhasil' => false, 'pesan' => $e->getMessage()], 422);
+        } catch (Throwable $e) {
+            log_message('error', 'Tutup buku Saving gagal: {pesan}', ['pesan' => $e->getMessage()]);
+            return $this->json(['berhasil' => false, 'pesan' => 'Tutup buku gagal diproses.'], 500);
+        }
+    }
+}
