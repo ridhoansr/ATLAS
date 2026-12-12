@@ -114,6 +114,7 @@ $routes->group('', ['filter' => 'autentikasi'], static function (RouteCollection
         $routes->get('saving', 'SavingController::index', ['filter' => 'izin:saving.lihat']);
         $routes->get('saving/data', 'SavingController::data', ['filter' => 'izin:saving.lihat']);
         $routes->post('saving/kategori', 'SavingController::kategori', ['filter' => 'izin:saving.tambah']);
+        $routes->post('saving/kategori/(:num)/hapus', 'SavingController::hapusKategori/$1', ['filter' => 'izin:saving.hapus']);
         $routes->post('saving/kategori/(:num)/saldo-awal', 'SavingController::saldoAwal/$1', ['filter' => 'izin:saving.ubah']);
         $routes->post('saving/transaksi', 'SavingController::transaksi', ['filter' => 'izin:saving.tambah']);
         $routes->post('saving/transaksi/(:num)/hapus', 'SavingController::hapusTransaksi/$1', ['filter' => 'izin:saving.hapus']);
