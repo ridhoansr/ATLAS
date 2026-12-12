@@ -32,7 +32,8 @@ class SavingPublikController extends BaseController
         $slugDicari = strtolower(trim($slug));
         $cocok = [];
         foreach ($daftarKategori as $item) {
-            $slugKategori = url_title($item['nama_kategori'], '-', true);
+            $teksSlug = iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $item['nama_kategori']);
+            $slugKategori = strtolower(trim((string) preg_replace('/[^a-zA-Z0-9]+/', '-', (string) $teksSlug), '-'));
             if ($slugKategori === $slugDicari) $cocok[] = $item;
         }
 
