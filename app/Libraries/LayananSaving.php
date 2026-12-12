@@ -166,6 +166,24 @@ class LayananSaving
         return $id;
     }
 
+    /**
+     * Menghapus kategori hanya jika belum memiliki transaksi.
+     */
+    public function hapusKategori(int $kategoriId, int $workspaceId): void
+    {
+        $kategori = $this->kategoriAktif($kategoriId, $workspaceId);
+        $jumlah = $this->db->table('saving_transaksi')->where('kategori_id', $kategoriId)->countAllResults();
+        if ($jumlah > 0) {
+            throw new RuntimeException('Kategori tidak dapat dihapus karena sudah memiliki transaksi. Hapus atau selesaikan transaksi terlebih dahulu.');
+        }
+        $this->db->transStart();
+        $this->db->table('saving_kategori')->where('id', $kategoriId)->delete();
+        $this->db->transComplete();
+        if (!$this->db->transStatus()) {
+            throw new RuntimeException('Kategori gagal dihapus.');
+        }
+    }
+
     public function hapusTransaksi(int $id, int $kategoriId, int $workspaceId): void
     {
         $this->kategoriAktif($kategoriId, $workspaceId);
