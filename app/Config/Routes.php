@@ -9,6 +9,7 @@ $routes->get('agenda', 'AgendaPublikController::index', ['as' => 'agenda-publik'
 $routes->get('agenda/hari-libur', 'AgendaPublikController::dataHariLibur', ['as' => 'agenda-publik-hari-libur']);
 $routes->get('tugas', 'TugasPublikController::index', ['as' => 'tugas-publik']);
 $routes->get('saving/(:segment)', 'SavingPublikController::index/$1', ['as' => 'saving-publik']);
+$routes->get('saving/(:segment)/data', 'SavingPublikController::data/$1');
 
 // Halaman autentikasi.
 $routes->get('masuk', 'AuthController::masuk', ['as' => 'masuk']);
@@ -114,6 +115,7 @@ $routes->group('', ['filter' => 'autentikasi'], static function (RouteCollection
         // Modul Saving OFFICE: pencatatan kas, kategori, transaksi, dan tutup buku.
         $routes->get('saving', 'SavingController::index', ['filter' => 'izin:saving.lihat']);
         $routes->get('saving/data', 'SavingController::data', ['filter' => 'izin:saving.lihat']);
+        $routes->get('saving/kategori/(:num)/transaksi', 'SavingController::halamanTransaksi/$1', ['filter' => 'izin:saving.lihat']);
         $routes->post('saving/kategori', 'SavingController::kategori', ['filter' => 'izin:saving.tambah']);
         $routes->post('saving/kategori/(:num)/hapus', 'SavingController::hapusKategori/$1', ['filter' => 'izin:saving.hapus']);
         $routes->post('saving/kategori/(:num)/saldo-awal', 'SavingController::saldoAwal/$1', ['filter' => 'izin:saving.ubah']);
