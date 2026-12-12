@@ -74,7 +74,7 @@
         $('#belanjaBelumRingkas').textContent = belum + ' produk belum dibeli';
         $('#belanjaJumlahBelum').textContent = belum;
         $('#belanjaJumlahSudah').textContent = sudah;
-        $('#belanjaTotalRingkas').textContent = rupiah(total);
+        $('#belanjaProgressBar').style.width = persen + '%';
         $('#belanjaTotalBawah').textContent = rupiah(total);
         kosongkanState();
     }
