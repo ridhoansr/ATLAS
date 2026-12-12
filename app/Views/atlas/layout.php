@@ -152,6 +152,7 @@
                             <li class="nav-item"><span class="nav-link disabled" aria-disabled="true"><i class="nav-icon bi bi-gear"></i><p>Pengaturan <small class="text-secondary ms-1">Segera</small></p></span></li>
                         </ul>
                     </li>
+                    <li class="nav-item"><a href="<?= site_url('office/saving') ?>" class="nav-link<?= str_starts_with(trim(uri_string(), '/'), 'office/saving') ? ' active' : '' ?>"><i class="nav-icon bi bi-wallet2"></i><p>Saving</p></a></li>
                     <?php endif ?>
                     <li class="nav-header">PENGATURAN</li>
                     <li class="nav-item"><a href="<?= site_url('peran-hak-akses') ?>" class="nav-link"><i class="nav-icon bi bi-shield-lock"></i><p>Peran dan Hak Akses</p></a></li>
