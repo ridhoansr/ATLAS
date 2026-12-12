@@ -124,7 +124,7 @@ $routes->group('', ['filter' => 'autentikasi'], static function (RouteCollection
         $routes->post('daftar-belanja/kunci', 'DaftarBelanjaHomeController::kunci', ['filter' => 'izin:belanja.lihat']);
         $routes->post('daftar-belanja/status/(:num)', 'DaftarBelanjaHomeController::status/$1', ['filter' => 'izin:belanja.ubah']);
         $routes->post('daftar-belanja/item/(:num)', 'DaftarBelanjaHomeController::ubahItem/$1', ['filter' => 'izin:belanja.ubah']);
-        $routes->post('daftar-belanja/produk/simpan', 'DaftarBelanjaHomeController::simpanProduk', ['filter' => 'izin:belanja.tambah']);
+        $routes->post('daftar-belanja/produk/simpan', 'DaftarBelanjaHomeController::simpanProduk');
         $routes->post('daftar-belanja/produk/(:num)', 'DaftarBelanjaHomeController::nonaktifkanProduk/$1', ['filter' => 'izin:belanja.hapus']);
         $routes->post('daftar-belanja/urutkan', 'DaftarBelanjaHomeController::urutkan', ['filter' => 'izin:belanja.ubah']);
     });
