@@ -49,6 +49,15 @@ $routes->group('', ['filter' => 'autentikasi'], static function (RouteCollection
         $routes->post('agenda/jenis/(:num)/hapus', 'JenisAgendaController::hapus/$1');
         $routes->post('agenda/jenis/(:num)/status', 'JenisAgendaController::ubahStatus/$1');
 
+        // Modul Saving OFFICE: pencatatan kas, kategori, transaksi, dan tutup buku.
+        $routes->get('saving', 'SavingController::index', ['filter' => 'izin:saving.lihat']);
+        $routes->get('saving/data', 'SavingController::data', ['filter' => 'izin:saving.lihat']);
+        $routes->post('saving/kategori', 'SavingController::kategori', ['filter' => 'izin:saving.tambah']);
+        $routes->post('saving/kategori/(:num)/saldo-awal', 'SavingController::saldoAwal/$1', ['filter' => 'izin:saving.ubah']);
+        $routes->post('saving/transaksi', 'SavingController::transaksi', ['filter' => 'izin:saving.tambah']);
+        $routes->post('saving/transaksi/(:num)/hapus', 'SavingController::hapusTransaksi/$1', ['filter' => 'izin:saving.hapus']);
+        $routes->post('saving/tutup-buku', 'SavingController::tutupBuku', ['filter' => 'izin:saving.tutup_buku']);
+
         // Modul Agenda OFFICE.
         $routes->get('agenda/arsip', 'AgendaController::arsip', ['filter' => 'izin:agenda.lihat']);
         $routes->get('agenda/arsip/data', 'AgendaController::dataArsip', ['filter' => 'izin:agenda.lihat']);
