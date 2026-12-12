@@ -127,6 +127,27 @@ class TransaksiKeuanganHomeController extends BaseController
         }
     }
 
+    public function bukti(int $id)
+    {
+        if (!$this->boleh('keuangan.lihat')) {
+            return $this->response->setStatusCode(403);
+        }
+        $transaksi = $this->layanan()->detail(
+            (int) session()->get('pengguna_id'),
+            (int) session()->get('workspace_id'),
+            $id
+        );
+        if (!$transaksi || empty($transaksi['bukti_path'])) {
+            return $this->response->setStatusCode(404);
+        }
+        $namaFile = basename((string) $transaksi['bukti_path']);
+        $lokasi = WRITEPATH . 'uploads/bukti-keuangan/' . $namaFile;
+        if (!is_file($lokasi)) {
+            return $this->response->setStatusCode(404);
+        }
+        return $this->response->download($lokasi, null);
+    }
+
     public function hapus(int $id): ResponseInterface
     {
         if (!$this->boleh('keuangan.hapus')) {
