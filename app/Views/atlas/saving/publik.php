@@ -9,12 +9,34 @@
 :root{--atlas-navy:#172b4d;--atlas-blue:#24466d;--atlas-cyan:#49b7c8}
 body{background:#f3f6fa;color:#24364b}.public-hero{background:radial-gradient(circle at 85% 20%,#327b98 0,transparent 32%),linear-gradient(120deg,var(--atlas-navy),var(--atlas-blue));color:#fff;border-radius:0 0 24px 24px}
 .public-card{border:1px solid #e8edf3;border-radius:16px;box-shadow:0 8px 28px #172b4d0c}.summary-card{height:100%;background:#fff;border:1px solid #e8edf3;border-radius:14px;padding:1rem 1.15rem}.summary-card .label{font-size:.78rem;color:#74849a;font-weight:600}.summary-card strong{display:block;font-size:1.35rem;color:#183b5b;margin-top:.35rem}.table-saving{min-width:720px;margin:0}.table-saving thead th{background:#f4f7fb;color:#5d6d80;font-size:.75rem;letter-spacing:.025em;white-space:nowrap;padding:1rem}.table-saving tbody td{padding:.85rem 1rem;vertical-align:middle}.table-saving .num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.table-saving .opening{background:#f8fafc;font-weight:600}.footer-note{color:#8795a7;font-size:.8rem}
-@media(max-width:575px){.public-hero{border-radius:0 0 20px 20px}.public-hero h1{font-size:1.65rem}.summary-card strong{font-size:1.15rem}}
+.public-hero{position:relative;overflow:hidden;background-color:#142943;background-image:radial-gradient(circle at 82% 18%,rgba(67,190,210,.28),transparent 26%),radial-gradient(circle at 8% 95%,rgba(76,119,180,.25),transparent 30%),linear-gradient(118deg,#101f38,#1d4266 68%,#1b6175)}
+.public-hero:after{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:34px 34px;mask-image:linear-gradient(90deg,transparent,#000)}
+.public-hero>.container{position:relative;z-index:1}
+.public-eyebrow{display:inline-flex;align-items:center;gap:.5rem;border:1px solid rgba(110,225,235,.35);border-radius:999px;padding:.38rem .8rem;background:rgba(255,255,255,.07);letter-spacing:.12em;font-size:.68rem}
+.public-hero h1{letter-spacing:-.035em}
+.summary-card{position:relative;overflow:hidden;box-shadow:0 12px 34px rgba(20,44,73,.055);transition:transform .2s,border-color .2s}
+.summary-card:after{content:"";position:absolute;width:90px;height:90px;border-radius:50%;right:-34px;top:-38px;background:rgba(55,177,197,.08)}
+.summary-card strong{font-variant-numeric:tabular-nums;letter-spacing:-.035em}
+.public-card{box-shadow:0 14px 42px rgba(20,44,73,.06)}
+.filter-panel{background:linear-gradient(135deg,#f8fbfe,#f1f7fb);border:1px solid #e2ebf3;border-radius:15px;padding:1rem}
+.filter-label{font-size:.7rem;font-weight:700;letter-spacing:.08em;color:#6b7f94;text-transform:uppercase;margin-bottom:.4rem}
+.filter-control{min-height:44px;border:1px solid #dce6ef;border-radius:10px;background-color:#fff}
+.filter-control:focus{border-color:#4db7c8;box-shadow:0 0 0 .2rem rgba(77,183,200,.13)}
+.filter-search-wrap{position:relative}.filter-search-wrap .bi-search{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:#8a9bad}.filter-search-wrap input{padding-left:40px}
+.filter-reset{min-height:44px;border-radius:10px;border:1px solid #d8e4ed;background:#fff;color:#49637c}
+.filter-meta{font-size:.78rem;color:#74869a}
+.table-saving thead th{position:sticky;top:0;z-index:1;background:#edf3f8}
+.table-saving tbody tr{transition:background .15s}
+.table-saving tbody tr:hover:not(.opening){background:#f7fbfd}
+.table-saving tbody td{border-color:#edf1f5}
+.table-saving .opening td{background:#f0f7fa}
+.amount-in{color:#13856e;font-weight:600}.amount-out{color:#c16a48;font-weight:600}
+@media(max-width:575px){.public-hero{border-radius:0 0 20px 20px}.public-hero h1{font-size:1.65rem}.summary-card strong{font-size:1.15rem}.filter-panel{padding:.85rem}.table-saving{min-width:720px}}
 </style>
 </head>
 <body>
 <header class="public-hero py-4 py-md-5 mb-4"><div class="container">
-<div class="small text-info fw-semibold mb-3"><i class="bi bi-grid-1x2-fill me-1"></i> ATLAS · OFFICE</div>
+<div class="public-eyebrow text-info fw-semibold mb-3"><i class="bi bi-activity"></i> ATLAS · OFFICE / FINANCE</div>
 <h1 class="display-6 fw-bold mb-2"><?= esc($kategori['nama_kategori']) ?></h1>
 <p class="text-white-50 mb-0">Informasi pencatatan kas kategori · Tahun <?= esc($periode['tahun']) ?></p>
 </div></header>
@@ -29,15 +51,59 @@ body{background:#f3f6fa;color:#24364b}.public-hero{background:radial-gradient(ci
 <div><h2 class="h5 fw-bold mb-1">Riwayat Transaksi</h2><p class="small text-secondary mb-0">Rincian pemasukan, pengeluaran, dan saldo berjalan.</p></div>
 <span class="badge rounded-pill text-bg-light border px-3 py-2"><?= esc($periode['status'] === 'DITUTUP' ? 'Periode ditutup' : 'Periode berjalan') ?></span>
 </div>
+<div class="filter-panel mb-3">
+<div class="row g-3 align-items-end">
+<div class="col-12 col-lg-4"><label class="filter-label" for="filterKeterangan">Cari keterangan</label><div class="filter-search-wrap"><i class="bi bi-search"></i><input type="search" id="filterKeterangan" class="form-control filter-control" placeholder="Cari item / keterangan transaksi..." autocomplete="off"></div></div>
+<div class="col-6 col-lg-3"><label class="filter-label" for="filterDari">Tanggal dari</label><input type="date" id="filterDari" class="form-control filter-control"></div>
+<div class="col-6 col-lg-3"><label class="filter-label" for="filterSampai">Tanggal sampai</label><input type="date" id="filterSampai" class="form-control filter-control"></div>
+<div class="col-12 col-lg-2"><button type="button" class="btn filter-reset w-100" id="resetFilter"><i class="bi bi-arrow-counterclockwise me-1"></i>Reset filter</button></div>
+</div>
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3"><span class="filter-meta" id="filterInfo"><i class="bi bi-funnel me-1"></i>Menampilkan seluruh transaksi</span><span class="filter-meta">Filter berlaku langsung tanpa memuat ulang halaman</span></div>
+</div>
 <div class="table-responsive"><table class="table table-saving align-middle">
 <thead><tr><th>TANGGAL</th><th>ITEM / KETERANGAN</th><th class="text-end">MASUK (RP)</th><th class="text-end">KELUAR (RP)</th><th class="text-end">SALDO (RP)</th></tr></thead>
 <tbody>
 <tr class="opening"><td><?= esc(date('d/m/Y',strtotime($kategori['tanggal_saldo_awal']))) ?></td><td>Saldo Awal</td><td class="num"><?= esc(number_format((float)$kategori['saldo_awal'],0,',','.')) ?></td><td class="num">—</td><td class="num"><?= esc(number_format((float)$kategori['saldo_awal'],0,',','.')) ?></td></tr>
 <?php if (!$transaksi): ?><tr><td colspan="5" class="text-center text-secondary py-5">Belum ada transaksi.</td></tr><?php else: foreach ($transaksi as $baris): ?>
-<tr><td><?= esc(date('d/m/Y',strtotime($baris['tanggal']))) ?></td><td><?= esc($baris['item']) ?></td><td class="num"><?= (float)$baris['masuk'] > 0 ? esc(number_format((float)$baris['masuk'],0,',','.')) : '—' ?></td><td class="num"><?= (float)$baris['keluar'] > 0 ? esc(number_format((float)$baris['keluar'],0,',','.')) : '—' ?></td><td class="num fw-semibold"><?= esc(number_format((float)$baris['saldo'],0,',','.')) ?></td></tr>
+<tr class="transaction-row" data-date="<?= esc($baris['tanggal']) ?>" data-description="<?= esc(mb_strtolower($baris['item'], 'UTF-8')) ?>"><td><?= esc(date('d/m/Y',strtotime($baris['tanggal']))) ?></td><td><?= esc($baris['item']) ?></td><td class="num amount-in"><?= (float)$baris['masuk'] > 0 ? esc(number_format((float)$baris['masuk'],0,',','.')) : '—' ?></td><td class="num amount-out"><?= (float)$baris['keluar'] > 0 ? esc(number_format((float)$baris['keluar'],0,',','.')) : '—' ?></td><td class="num fw-semibold"><?= esc(number_format((float)$baris['saldo'],0,',','.')) ?></td></tr>
 <?php endforeach; endif; ?>
+<tr id="filterKosong" hidden><td colspan="5" class="text-center text-secondary py-5"><i class="bi bi-search fs-4 d-block mb-2"></i>Tidak ada transaksi yang cocok dengan filter.</td></tr>
 </tbody></table></div>
 </section>
 <p class="footer-note text-center mt-3 mb-0">Informasi ini ditampilkan untuk umum dalam mode baca-saja. ATLAS · OFFICE</p>
+<script>
+(() => {
+ const cari=document.getElementById('filterKeterangan');
+ const dari=document.getElementById('filterDari');
+ const sampai=document.getElementById('filterSampai');
+ const reset=document.getElementById('resetFilter');
+ const info=document.getElementById('filterInfo');
+ const baris=Array.from(document.querySelectorAll('.transaction-row'));
+ const saldoAwal=document.querySelector('.table-saving .opening');
+ const kosong=document.getElementById('filterKosong');
+ const normalisasi=v=>String(v||'').toLocaleLowerCase('id-ID').trim();
+ function terapkanFilter(){
+   const kata=normalisasi(cari.value), awal=dari.value, akhir=sampai.value;
+   let tampil=0;
+   baris.forEach(row=>{
+     const tanggal=row.dataset.date||'', keterangan=normalisasi(row.dataset.description);
+     const cocokKata=!kata||keterangan.includes(kata);
+     const cocokAwal=!awal||tanggal>=awal;
+     const cocokAkhir=!akhir||tanggal<=akhir;
+     const terlihat=cocokKata&&cocokAwal&&cocokAkhir;
+     row.hidden=!terlihat;
+     if(terlihat)tampil++;
+   });
+   if(saldoAwal)saldoAwal.hidden=false;
+   info.innerHTML='<i class="bi bi-funnel me-1"></i>Menampilkan <strong>'+tampil+'</strong> dari <strong>'+baris.length+'</strong> transaksi';
+   if(kosong)kosong.hidden=tampil!==0;
+ }
+ [cari,dari,sampai].forEach(el=>{el.addEventListener(el===cari?'input':'change',terapkanFilter);});
+ reset.addEventListener('click',()=>{cari.value='';dari.value='';sampai.value='';terapkanFilter();});
+ dari.addEventListener('change',()=>{if(dari.value&&sampai.value&&dari.value>sampai.value){sampai.value=dari.value;}});
+ sampai.addEventListener('change',()=>{if(dari.value&&sampai.value&&sampai.value<dari.value){dari.value=sampai.value;}});
+ terapkanFilter();
+})();
+</script>
 </main>
 </body></html>
