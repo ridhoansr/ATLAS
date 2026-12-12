@@ -1,5 +1,6 @@
 <?= $this->extend('atlas/layout') ?>
 <?= $this->section('konten') ?>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="<?= base_url('assets/css/transaksi-saku-baiman.css') ?>?v=20261212-1">
 <div class="card-saku panel transaksi-saku">
     <div class="panel-head"><div><h5 class="panel-title"><?= esc($transaksi['deskripsi']) ?></h5><div class="panel-subtitle"><?= esc(date('d/m/Y', strtotime($transaksi['tanggal_transaksi']))) ?> · <?= $transaksi['jenis'] === 'pemasukan' ? 'Pemasukan' : 'Pengeluaran' ?></div></div><div class="page-actions"><a class="btn-soft" href="<?= site_url('home/keuangan/transaksi') ?>"><i class="bi bi-arrow-left"></i>Kembali</a><?php if ($transaksi['sumber'] === 'manual'): ?><a class="btn-saku" href="<?= site_url('home/keuangan/transaksi/'.$transaksi['id'].'/edit') ?>"><i class="bi bi-pencil"></i>Edit</a><?php endif ?></div></div>
