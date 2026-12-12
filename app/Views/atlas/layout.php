@@ -138,6 +138,7 @@
                     <li class="nav-item"><a href="<?= site_url('home/keuangan') ?>" class="nav-link"><i class="nav-icon bi bi-wallet2"></i><p>Keuangan</p></a></li>
                     <li class="nav-item"><a href="<?= site_url('home/keuangan/transaksi') ?>" class="nav-link"><i class="nav-icon bi bi-receipt"></i><p>Transaksi Keuangan</p></a></li>
                     <li class="nav-item"><a href="<?= site_url('home/keuangan/kategori') ?>" class="nav-link"><i class="nav-icon bi bi-tags"></i><p>Kategori Keuangan</p></a></li>
+                    <li class="nav-item"><a href="<?= site_url('home/daftar-belanja') ?>" class="nav-link"><i class="nav-icon bi bi-cart-check"></i><p>Daftar Belanja</p></a></li>
                     <?php endif ?>
                     <?php if (session()->get('workspace_kode') === 'OFFICE'): ?>
                     <li class="nav-header">MODUL OFFICE</li>
