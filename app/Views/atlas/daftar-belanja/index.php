@@ -9,7 +9,7 @@ $jumlahSemua = count($data['items']);
 $persen = $jumlahSemua > 0 ? (int) round($jumlahSudah / $jumlahSemua * 100) : 0;
 $totalEstimasi = array_sum(array_map(static fn($item) => (float) $item['kuantitas'] * (float) $item['harga_estimasi'], $data['items']));
 ?>
-<link rel="stylesheet" href="<?= base_url('assets/css/daftar-belanja-home.css') ?>?v=20261212-4">
+<link rel="stylesheet" href="<?= base_url('assets/css/daftar-belanja-home.css') ?>?v=20261212-5">
 
 <div class="belanja-halaman" id="belanjaApp">
     <section class="belanja-header">
@@ -129,5 +129,5 @@ window.ATLAS_DAFTAR_BELANJA = {
 };
 </script>
 <script src="<?= base_url('assets/sortablejs/Sortable.min.js') ?>?v=1.15.6"></script>
-<script src="<?= base_url('assets/js/daftar-belanja-home.js') ?>?v=20261212-4"></script>
+<script src="<?= base_url('assets/js/daftar-belanja-home.js') ?>?v=20261212-5"></script>
 <?= $this->endSection() ?>
