@@ -311,6 +311,8 @@ document.addEventListener('DOMContentLoaded', function () {
         document.getElementById('daftarMapelSekolah').innerHTML=data.mata_pelajaran.length?data.mata_pelajaran.map(x=>'<div class="py-2 border-bottom d-flex align-items-center gap-2"><span class="flex-grow-1">'+esc(x.nama_mata_pelajaran)+'</span><button type="button" class="btn btn-sm btn-outline-secondary" data-edit-mapel data-id="'+x.id+'" data-nama="'+amanAtribut(x.nama_mata_pelajaran)+'" data-kelompok="'+amanAtribut(x.kelompok||'')+'">Edit</button><button type="button" class="btn btn-sm btn-outline-danger tombol-status" data-jenis="mata-pelajaran" data-id="'+x.id+'" data-status="0">Nonaktifkan</button></div>').join(''):'<div class="text-secondary">Belum ada mata pelajaran.</div>';
     }
     function esc(value){const el=document.createElement('span');el.textContent=value??'';return el.innerHTML;}
+    // Helper atribut harus tersedia pada scope skrip pengelola sekolah.
+    function amanAtribut(value){return esc(value).replace(/\"/g,'&quot;').replace(/'/g,'&#39;');}
     async function muatKelas(id){
         const kelas=await ambil(dasar+'/sekolah/'+id+'/data');
         const select=document.getElementById('pilihKelasRiwayat');
