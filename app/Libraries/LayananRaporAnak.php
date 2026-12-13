@@ -442,30 +442,40 @@ class LayananRaporAnak
 
             $mapelIndex=[];
             foreach($mapelList as $i=>$mapel) $mapelIndex[(int)$mapel['id']]=$i;
-            $nilaiSemester=['Ganjil'=>array_fill(0,count($mapelList),[]),'Genap'=>array_fill(0,count($mapelList),[])];
+            $nilaiAnak=[];
+            foreach($anakIds as $id){
+                $nilaiAnak[$id]=[
+                    'Ganjil'=>array_fill(0,count($mapelList),[]),
+                    'Genap'=>array_fill(0,count($mapelList),[])
+                ];
+            }
             foreach($rows as $row){
                 if($row['nilai']===null||!isset($mapelIndex[(int)$row['mata_pelajaran_id']])) continue;
+                $id=(int)$row['anak_id'];
                 $semesterNilai=(string)$row['semester'];
-                if(!isset($nilaiSemester[$semesterNilai])) continue;
+                if(!isset($nilaiAnak[$id][$semesterNilai])) continue;
                 $idx=$mapelIndex[(int)$row['mata_pelajaran_id']];
-                $nilaiSemester[$semesterNilai][$idx][]=(float)$row['nilai'];
+                $nilaiAnak[$id][$semesterNilai][$idx][]=(float)$row['nilai'];
             }
 
             $semesterTerpilih=in_array($semester,['Ganjil','Genap'],true)?[$semester]:['Ganjil','Genap'];
-            $namaAnak=$rows[0]['nama_anak']??'Anak';
+            $namaAnak=[];
+            foreach($rows as $row) $namaAnak[(int)$row['anak_id']]=$row['nama_anak'];
             $series=[];
-            foreach($semesterTerpilih as $semesterNama){
-                $dataNilai=[];
-                foreach($mapelList as $i=>$mapel){
-                    $nilaiTersedia=$nilaiSemester[$semesterNama][$i]??[];
-                    $dataNilai[]=count($nilaiTersedia)?round(array_sum($nilaiTersedia)/count($nilaiTersedia),2):null;
+            foreach($anakIds as $id){
+                foreach($semesterTerpilih as $semesterNama){
+                    $dataNilai=[];
+                    foreach($mapelList as $i=>$mapel){
+                        $nilaiTersedia=$nilaiAnak[$id][$semesterNama][$i]??[];
+                        $dataNilai[]=count($nilaiTersedia)?round(array_sum($nilaiTersedia)/count($nilaiTersedia),2):null;
+                    }
+                    $series[]=[
+                        'anak_id'=>$id,
+                        'nama_anak'=>($namaAnak[$id]??('Anak '.$id)).' • '.$semesterNama,
+                        'semester'=>$semesterNama,
+                        'data'=>$dataNilai
+                    ];
                 }
-                $series[]=[
-                    'anak_id'=>$anakIds[0],
-                    'nama_anak'=>$namaAnak.' • '.$semesterNama,
-                    'semester'=>$semesterNama,
-                    'data'=>$dataNilai
-                ];
             }
             return [
                 'label'=>array_values(array_map(static fn($mapel)=>$mapel['nama_mata_pelajaran'],$mapelList)),
