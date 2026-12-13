@@ -138,7 +138,7 @@ document.addEventListener('DOMContentLoaded', function () {
             data.anak.forEach(item => {
                 const kolom = document.createElement('div');
                 kolom.className = 'col-md-6 col-xl-4';
-                kolom.innerHTML = '<div class="rapor-anak-item h-100"><div class="d-flex align-items-center gap-3"><div class="rapor-avatar"><i class="bi bi-person"></i></div><div class="min-w-0"><div class="fw-semibold text-truncate">'+aman(item.nama_anak)+'</div><div class="small text-secondary">'+(item.jenis_kelamin === 'L' ? 'Laki-laki' : item.jenis_kelamin === 'P' ? 'Perempuan' : 'Jenis kelamin belum diisi')+'</div></div></div><div class="small text-secondary mt-3">'+(item.tanggal_lahir ? 'Lahir: '+aman(item.tanggal_lahir) : 'Tanggal lahir belum diisi')+'</div><div class="mt-3 pt-2 border-top small text-primary">Riwayat pendidikan <i class="bi bi-arrow-right ms-1"></i></div></div>';
+                kolom.innerHTML = '<div class="rapor-anak-item h-100"><div class="d-flex align-items-center gap-3"><div class="rapor-avatar"><i class="bi bi-person"></i></div><div class="min-w-0"><div class="fw-semibold text-truncate">'+aman(item.nama_anak)+'</div><div class="small text-secondary">'+(item.jenis_kelamin === 'L' ? 'Laki-laki' : item.jenis_kelamin === 'P' ? 'Perempuan' : 'Jenis kelamin belum diisi')+'</div></div></div><div class="small text-secondary mt-3">'+(item.tanggal_lahir ? 'Lahir: '+aman(item.tanggal_lahir) : 'Tanggal lahir belum diisi')+'</div><button type="button" class="btn btn-sm btn-outline-primary rounded-3 mt-3 w-100 tombol-riwayat" data-id="'+item.id+'" data-nama="'+aman(item.nama_anak)+'">Riwayat Pendidikan <i class="bi bi-arrow-right ms-1"></i></button><div class="daftar-riwayat-anak mt-2" data-riwayat-anak="'+item.id+'"></div></div>';
                 daftarAnak.appendChild(kolom);
             });
         }
@@ -148,7 +148,7 @@ document.addEventListener('DOMContentLoaded', function () {
         data.sekolah.forEach(item => {
             const baris = document.createElement('div');
             baris.className = 'rapor-baris';
-            baris.innerHTML = '<div><div class="fw-semibold">'+aman(item.nama_sekolah)+'</div><div class="small text-secondary">'+aman(item.jenjang)+'</div></div><i class="bi bi-chevron-right text-secondary"></i>';
+            baris.innerHTML = '<button type="button" class="btn btn-link text-start text-decoration-none p-0 tombol-sekolah" data-id="'+item.id+'" data-nama="'+aman(item.nama_sekolah)+'"><div class="fw-semibold">'+aman(item.nama_sekolah)+'</div><div class="small text-secondary">'+aman(item.jenjang)+'</div></button><i class="bi bi-chevron-right text-secondary"></i>';
             sekolah.appendChild(baris);
         });
         const tahun = document.getElementById('daftarTahunAjaran');
@@ -190,4 +190,114 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 });
 </script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const dasar='<?= site_url('home/rapor') ?>';
+    const csrfNama=document.querySelector('meta[name="csrf-name"]')?.content || '';
+    const csrfMeta=document.querySelector('meta[name="csrf-hash"]');
+    const modal=(id)=>bootstrap.Modal.getOrCreateInstance(document.getElementById(id));
+    const toast=async(pesan,icon='success')=>{if(window.Swal) await Swal.fire({icon,title:icon==='success'?'Berhasil':'Perhatian',text:pesan,confirmButtonText:'Mengerti',customClass:{popup:'rounded-4',confirmButton:'rounded-3'}});};
+    async function kirim(url,form){
+        const data=new FormData(form);
+        if(csrfNama && csrfMeta) data.append(csrfNama,csrfMeta.content);
+        const response=await fetch(url,{method:'POST',headers:{'X-Requested-With':'XMLHttpRequest'},body:data});
+        const hasil=await response.json();
+        if(hasil.csrf_hash && csrfMeta) csrfMeta.content=hasil.csrf_hash;
+        if(!response.ok || !hasil.berhasil) throw new Error(hasil.pesan||'Permintaan gagal diproses.');
+        return hasil;
+    }
+    async function ambil(url){
+        const response=await fetch(url,{headers:{'X-Requested-With':'XMLHttpRequest'}});
+        const hasil=await response.json();
+        if(hasil.csrf_hash && csrfMeta) csrfMeta.content=hasil.csrf_hash;
+        if(!response.ok || !hasil.berhasil) throw new Error(hasil.pesan||'Data gagal dimuat.');
+        return hasil.data;
+    }
+    async function submitForm(id,url,selesai){
+        const form=document.getElementById(id);
+        form.addEventListener('submit',async e=>{
+            e.preventDefault();
+            const btn=form.querySelector('[type="submit"],button:not([type])');
+            if(btn) btn.disabled=true;
+            try{const hasil=await kirim(dasar+url,form);form.reset();await selesai();await toast(hasil.pesan); }
+            catch(err){await toast(err.message,'error');}
+            finally{if(btn) btn.disabled=false;}
+        });
+    }
+    submitForm('formSekolah','/sekolah/simpan',async()=>{modal('modalSekolah').hide();location.reload();});
+    submitForm('formTahun','/tahun-ajaran/simpan',async()=>{modal('modalTahun').hide();location.reload();});
+    document.getElementById('daftarSekolah').addEventListener('click',async e=>{
+        const tombol=e.target.closest('.tombol-sekolah');if(!tombol)return;
+        const id=tombol.dataset.id;
+        document.getElementById('sekolahTerpilih').value=id;
+        document.getElementById('judulDetailSekolah').textContent=tombol.dataset.nama;
+        try{await muatDetailSekolah(id);modal('modalDetailSekolah').show();}
+        catch(err){toast(err.message,'error');}
+    });
+    async function muatDetailSekolah(id){
+        const data=await ambil(dasar+'/sekolah/'+id+'/data');
+        document.getElementById('daftarKelasSekolah').innerHTML=data.kelas.length?data.kelas.map(x=>'<div class="py-2 border-bottom">'+esc(x.nama_kelas)+' <span class="text-secondary">'+esc(x.tingkat||'')+'</span></div>').join(''):'<div class="text-secondary">Belum ada kelas.</div>';
+        document.getElementById('daftarMapelSekolah').innerHTML=data.mata_pelajaran.length?data.mata_pelajaran.map(x=>'<div class="py-2 border-bottom">'+esc(x.nama_mata_pelajaran)+'</div>').join(''):'<div class="text-secondary">Belum ada mata pelajaran.</div>';
+    }
+    function esc(value){const el=document.createElement('span');el.textContent=value??'';return el.innerHTML;}
+    async function muatKelas(id){
+        const kelas=await ambil(dasar+'/sekolah/'+id+'/data');
+        const select=document.getElementById('pilihKelasRiwayat');
+        select.innerHTML='<option value="">Pilih kelas</option>'+kelas.kelas.map(x=>'<option value="'+x.id+'">'+esc(x.nama_kelas)+'</option>').join('');
+    }
+    submitForm('formKelas','/kelas/simpan',async()=>{const id=document.getElementById('sekolahTerpilih').value;document.getElementById('formKelas').reset();await muatDetailSekolah(id);});
+    submitForm('formMapel','/mata-pelajaran/simpan',async()=>{const id=document.getElementById('sekolahTerpilih').value;document.getElementById('formMapel').reset();await muatDetailSekolah(id);});
+    ['formKelas','formMapel'].forEach(id=>document.getElementById(id).addEventListener('submit',e=>{
+        const sekolah=document.getElementById('sekolahTerpilih').value;
+        if(!document.querySelector('#'+id+' input[name="sekolah_id"]')){
+            const hidden=document.createElement('input');hidden.type='hidden';hidden.name='sekolah_id';hidden.value=sekolah;document.getElementById(id).appendChild(hidden);
+        }
+    },true));
+    const sekolahSelect=document.getElementById('pilihSekolahRiwayat');
+    const tahunSelect=document.getElementById('pilihTahunRiwayat');
+    async function isiPilihan(){
+        const data=await ambil(dasar+'/data');
+        sekolahSelect.innerHTML='<option value="">Pilih sekolah</option>'+data.sekolah.map(x=>'<option value="'+x.id+'">'+esc(x.nama_sekolah)+'</option>').join('');
+        tahunSelect.innerHTML='<option value="">Pilih tahun ajaran</option>'+data.tahun_ajaran.map(x=>'<option value="'+x.id+'">'+esc(x.label)+'</option>').join('');
+    }
+    sekolahSelect.addEventListener('change',()=>muatKelas(sekolahSelect.value).catch(e=>toast(e.message,'error')));
+    document.getElementById('daftarAnak').addEventListener('click',async e=>{
+        const tombol=e.target.closest('.tombol-riwayat');if(!tombol)return;
+        document.getElementById('riwayatAnakId').value=tombol.dataset.id;
+        try{await isiPilihan();modal('modalRiwayat').show();}
+        catch(err){toast(err.message,'error');}
+    });
+    submitForm('formRiwayat','/riwayat/simpan',async()=>{modal('modalRiwayat').hide();location.reload();});
+    document.getElementById('daftarAnak').addEventListener('click',async e=>{
+        const tombol=e.target.closest('.tombol-nilai-asas');if(!tombol)return;
+        const riwayatId=tombol.dataset.riwayat;
+        try{
+            const [data, nilai]=await Promise.all([ambil(dasar+'/sekolah/'+tombol.dataset.sekolah+'/data'),ambil(dasar+'/riwayat/'+riwayatId+'/nilai')]);
+            document.getElementById('nilaiRiwayatId').value=riwayatId;
+            const existing={};nilai.forEach(x=>{if(x.mata_pelajaran_id)existing[x.mata_pelajaran_id]=x.nilai;});
+            document.getElementById('daftarInputNilai').innerHTML=data.mata_pelajaran.map(x=>'<div class="col-md-6"><label class="form-label">'+esc(x.nama_mata_pelajaran)+'</label><input class="form-control rounded-3" type="number" name="nilai['+x.id+']" min="0" max="100" step="0.01" value="'+(existing[x.id]??'')+'" required></div>').join('')||'<div class="text-secondary">Belum ada mata pelajaran untuk sekolah ini.</div>';
+            modal('modalNilaiAsas').show();
+        }catch(err){toast(err.message,'error');}
+    });
+    document.getElementById('daftarAnak').addEventListener('click',async e=>{
+        const tombol=e.target.closest('.tombol-riwayat');if(!tombol)return;
+        const target=document.querySelector('[data-riwayat-anak="'+tombol.dataset.id+'"]');
+        if(target.dataset.loaded==='1')return;
+        try{
+            const rows=await ambil(dasar+'/anak/'+tombol.dataset.id+'/riwayat');
+            target.innerHTML=rows.map(x=>'<div class="small border-top py-2"><div class="fw-semibold">'+esc(x.tahun_ajaran)+' · '+esc(x.semester)+'</div><div class="text-secondary">'+esc(x.nama_sekolah)+' / '+esc(x.nama_kelas)+'</div><button type="button" class="btn btn-sm btn-link p-0 tombol-nilai-asas" data-riwayat="'+x.id+'" data-sekolah="'+x.sekolah_id+'">Kelola Nilai ASAS</button></div>').join('')||'<div class="small text-secondary pt-2">Belum ada riwayat pendidikan.</div>';
+            target.dataset.loaded='1';
+        }catch(err){toast(err.message,'error');}
+    });
+    document.getElementById('formNilaiAsas').addEventListener('submit',async e=>{
+        e.preventDefault();
+        const id=document.getElementById('nilaiRiwayatId').value;
+        const form=e.currentTarget;
+        try{const hasil=await kirim(dasar+'/riwayat/'+id+'/nilai',form);modal('modalNilaiAsas').hide();await toast(hasil.pesan);}
+        catch(err){toast(err.message,'error');}
+    });
+});
+</script>
+
 <?= $this->endSection() ?>
