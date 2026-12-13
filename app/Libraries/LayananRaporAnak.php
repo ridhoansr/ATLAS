@@ -212,7 +212,11 @@ class LayananRaporAnak
     {
         if(!$this->milik('home_rapor_riwayat_pendidikan',$riwayatId,$penggunaId,$workspaceId)) throw new RuntimeException('Riwayat pendidikan tidak ditemukan.');
         if(!$nilai) throw new InvalidArgumentException('Masukkan minimal satu nilai mata pelajaran.');
-        $riwayat=$this->db->table('home_rapor_riwayat_pendidikan')->where('id',$riwayatId)->get()->getRowArray();
+        $riwayat=$this->db->table('home_rapor_riwayat_pendidikan')
+            ->where('id',$riwayatId)->where('pengguna_id',$penggunaId)->where('workspace_id',$workspaceId)
+            ->get()->getRowArray();
+        if(!$riwayat) throw new RuntimeException('Riwayat pendidikan tidak ditemukan.');
+        if((int)$riwayat['status_aktif']!==1) throw new InvalidArgumentException('Riwayat pendidikan sudah nonaktif dan tidak dapat diubah.');
         $this->db->transBegin();
         try {
             $rapor=$this->db->table('home_rapor')->where('riwayat_pendidikan_id',$riwayatId)->where('pengguna_id',$penggunaId)->where('workspace_id',$workspaceId)->get()->getRowArray();
@@ -223,7 +227,9 @@ class LayananRaporAnak
             foreach($nilai as $mapelId=>$angka){
                 $mapelId=(int)$mapelId;
                 if(!$this->aktif('home_rapor_mata_pelajaran',$mapelId,$penggunaId,$workspaceId)) throw new InvalidArgumentException('Mata pelajaran tidak valid.');
-                $mapel=$this->db->table('home_rapor_mata_pelajaran')->where('id',$mapelId)->where('sekolah_id',$riwayat['sekolah_id'])->countAllResults();
+                $mapel=$this->db->table('home_rapor_mata_pelajaran')->where('id',$mapelId)
+                    ->where('sekolah_id',$riwayat['sekolah_id'])->where('pengguna_id',$penggunaId)
+                    ->where('workspace_id',$workspaceId)->where('status_aktif',1)->countAllResults();
                 if(!$mapel) throw new InvalidArgumentException('Mata pelajaran tidak sesuai dengan sekolah pada riwayat pendidikan.');
                 if(!is_numeric($angka) || (float)$angka<0 || (float)$angka>100) throw new InvalidArgumentException('Nilai ASAS harus berada pada rentang 0 sampai 100.');
                 $ada=$this->db->table('home_rapor_nilai')->where('rapor_id',$raporId)->where('mata_pelajaran_id',$mapelId)->countAllResults();
@@ -255,7 +261,10 @@ class LayananRaporAnak
     public function daftarNilai(int $riwayatId, int $penggunaId, int $workspaceId): array
     {
         if(!$this->milik('home_rapor_riwayat_pendidikan',$riwayatId,$penggunaId,$workspaceId)) throw new RuntimeException('Riwayat pendidikan tidak ditemukan.');
-        $riwayat=$this->db->table('home_rapor_riwayat_pendidikan')->where('id',$riwayatId)->get()->getRowArray();
+        $riwayat=$this->db->table('home_rapor_riwayat_pendidikan')
+            ->where('id',$riwayatId)->where('pengguna_id',$penggunaId)->where('workspace_id',$workspaceId)
+            ->get()->getRowArray();
+        if(!$riwayat) throw new RuntimeException('Riwayat pendidikan tidak ditemukan.');
         return $this->db->table('home_rapor r')
             ->select('r.id AS rapor_id, n.mata_pelajaran_id, mp.nama_mata_pelajaran, n.nilai, n.catatan')
             ->join('home_rapor_nilai n','n.rapor_id = r.id','left')
