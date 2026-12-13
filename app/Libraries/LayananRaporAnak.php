@@ -172,9 +172,13 @@ class LayananRaporAnak
     public function dataSekolah(int $sekolahId, int $penggunaId, int $workspaceId): array
     {
         if(!$this->aktif('home_rapor_sekolah',$sekolahId,$penggunaId,$workspaceId)) throw new RuntimeException('Sekolah tidak ditemukan atau sudah nonaktif.');
+        $dasarKelas = $this->db->table('home_rapor_kelas')->where('sekolah_id',$sekolahId)->where('pengguna_id',$penggunaId)->where('workspace_id',$workspaceId);
+        $dasarMapel = $this->db->table('home_rapor_mata_pelajaran')->where('sekolah_id',$sekolahId)->where('pengguna_id',$penggunaId)->where('workspace_id',$workspaceId);
         return [
-            'kelas'=>$this->db->table('home_rapor_kelas')->where('sekolah_id',$sekolahId)->where('pengguna_id',$penggunaId)->where('workspace_id',$workspaceId)->where('status_aktif',1)->orderBy('nama_kelas')->get()->getResultArray(),
-            'mata_pelajaran'=>$this->db->table('home_rapor_mata_pelajaran')->where('sekolah_id',$sekolahId)->where('pengguna_id',$penggunaId)->where('workspace_id',$workspaceId)->where('status_aktif',1)->orderBy('urutan')->orderBy('nama_mata_pelajaran')->get()->getResultArray(),
+            'kelas' => (clone $dasarKelas)->where('status_aktif',1)->orderBy('nama_kelas')->get()->getResultArray(),
+            'kelas_nonaktif' => (clone $dasarKelas)->where('status_aktif',0)->orderBy('nama_kelas')->get()->getResultArray(),
+            'mata_pelajaran' => (clone $dasarMapel)->where('status_aktif',1)->orderBy('urutan')->orderBy('nama_mata_pelajaran')->get()->getResultArray(),
+            'mata_pelajaran_nonaktif' => (clone $dasarMapel)->where('status_aktif',0)->orderBy('urutan')->orderBy('nama_mata_pelajaran')->get()->getResultArray(),
         ];
     }
 
