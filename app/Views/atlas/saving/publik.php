@@ -43,7 +43,7 @@ body{background:#f3f6fa;color:#24364b}.public-hero{background:radial-gradient(ci
 <main class="container pb-5">
 <section class="row g-3 mb-3">
 <div class="col-12 col-md-4"><div class="summary-card"><div class="label">SALDO AWAL</div><strong><?= esc('Rp ' . number_format((float)$kategori['saldo_awal'],0,',','.')) ?></strong><small class="text-secondary"><?= esc(date('d/m/Y',strtotime($kategori['tanggal_saldo_awal']))) ?></small></div></div>
-<div class="col-12 col-md-4"><div class="summary-card"><div class="label">JUMLAH TRANSAKSI</div><strong><?= count($transaksi) ?></strong><small class="text-secondary">Transaksi tercatat pada periode ini</small></div></div>
+<div class="col-12 col-md-4"><div class="summary-card"><div class="label">JUMLAH TRANSAKSI</div><strong><?= (int) $pagination['total_data'] ?></strong><small class="text-secondary">Transaksi tercatat pada periode ini</small></div></div>
 <div class="col-12 col-md-4"><div class="summary-card"><div class="label">SALDO AKHIR</div><strong><?= esc('Rp ' . number_format($saldoAkhir,0,',','.')) ?></strong><small class="text-secondary">Per <?= esc($periode['tahun']) ?></small></div></div>
 </section>
 <section class="public-card bg-white p-3 p-md-4">
@@ -71,7 +71,7 @@ body{background:#f3f6fa;color:#24364b}.public-hero{background:radial-gradient(ci
 <?php endforeach; endif; ?>
 </tbody>
 </table></div>
-<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-3"><span class="filter-meta" id="filterInfo"></span><div class="d-flex align-items-center gap-2"><select id="savingPublikPerHalaman" class="form-select form-select-sm" style="width:auto"><option value="25">25 baris</option><option value="50">50 baris</option><option value="100">100 baris</option></select><div class="btn-group btn-group-sm"><button class="btn btn-outline-secondary" id="savingPublikPrev">‹ Sebelumnya</button><button class="btn btn-outline-secondary" id="savingPublikNext">Berikutnya ›</button></div></div></div>
+<div class="d-flex flex-wrap align-items-center justify-content-end gap-2 mt-3"><div class="d-flex align-items-center gap-2"><select id="savingPublikPerHalaman" class="form-select form-select-sm" style="width:auto"><option value="25">25 baris</option><option value="50">50 baris</option><option value="100">100 baris</option></select><div class="btn-group btn-group-sm"><button class="btn btn-outline-secondary" id="savingPublikPrev">‹ Sebelumnya</button><button class="btn btn-outline-secondary" id="savingPublikNext">Berikutnya ›</button></div></div></div>
 </section>
 <p class="footer-note text-center mt-3 mb-0">Informasi ini ditampilkan untuk umum dalam mode baca-saja. ATLAS · OFFICE</p>
 <script>
