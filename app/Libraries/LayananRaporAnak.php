@@ -215,7 +215,7 @@ class LayananRaporAnak
             $id=(int)$this->db->insertID();
             $this->db->transCommit();
             return $id;
-        } catch (\\Throwable $e) {
+        } catch (\Throwable $e) {
             $this->db->transRollback();
             throw $e;
         }
