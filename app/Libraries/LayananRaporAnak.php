@@ -66,7 +66,7 @@ class LayananRaporAnak
         if ($tanggal !== '') {
             $bagianTanggal = explode('-', $tanggal);
             if (count($bagianTanggal) !== 3
-                || !preg_match('/^\\d{4}-\\d{2}-\\d{2}$/', $tanggal)
+                || !preg_match('/^\d{4}-\d{2}-\d{2}$/', $tanggal)
                 || !checkdate((int) $bagianTanggal[1], (int) $bagianTanggal[2], (int) $bagianTanggal[0])) {
                 throw new InvalidArgumentException('Tanggal lahir tidak valid.');
             }
@@ -329,7 +329,7 @@ class LayananRaporAnak
 
             $this->db->transCommit();
             return $raporId;
-        } catch (\\Throwable $e) {
+        } catch (\Throwable $e) {
             $this->db->transRollback();
             throw $e;
         }
