@@ -148,6 +148,7 @@ $routes->group('', ['filter' => 'autentikasi'], static function (RouteCollection
 
         // Modul Rapor Anak HOME.
         $routes->get('rapor', 'RaporAnakController::index', ['filter' => 'izin:rapor.lihat']);
+        $routes->get('rapor/kelola', 'RaporAnakController::kelola', ['filter' => 'izin:rapor.lihat']);
         $routes->get('rapor/data', 'RaporAnakController::data', ['filter' => 'izin:rapor.lihat']);
         $routes->get('rapor/sekolah/(:num)/kelas', 'RaporAnakController::kelas/$1', ['filter' => 'izin:rapor.lihat']);
         $routes->get('rapor/sekolah/(:num)/data', 'RaporAnakController::dataSekolah/$1', ['filter' => 'izin:rapor.lihat']);
