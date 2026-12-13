@@ -196,7 +196,7 @@
 .rapor-tren-eyebrow{font-size:.66rem;letter-spacing:.12em;font-weight:700;color:var(--bs-secondary-color);margin-bottom:.25rem}
 .rapor-tren-filter{width:min(190px,48%);flex:0 0 auto}
 .rapor-tren-filter .form-select{border-radius:9px;border-color:var(--bs-border-color);background-color:var(--bs-body-bg)}
-.rapor-tren-chart{position:relative;min-height:310px;width:100%;overflow:visible}
+.rapor-tren-chart.rapor-chart{position:relative;min-height:310px!important;width:100%;overflow:visible}
 .rapor-tren-chart .rapor-svg-chart{height:310px!important;min-height:310px!important;max-height:310px!important}
 .rapor-tren-chart .rapor-chart-legend{display:none}
 .rapor-tren-foot{padding-top:.55rem;border-top:1px solid var(--bs-border-color);font-size:.72rem;color:var(--bs-secondary-color)}
