@@ -87,9 +87,12 @@ class LayananSaving
         return (float) ($row['total'] ?? 0);
     }
 
-    public function halamanTransaksi(int $kategoriId, int $halaman = 1, int $perHalaman = 25, string $cari = '', string $dari = '', string $sampai = ''): array
+    public function halamanTransaksi(int $kategoriId, int $halaman = 1, int $perHalaman = 25, string $cari = '', string $dari = '', string $sampai = '', ?int $workspaceId = null): array
     {
-        $kategori = $this->db->table('saving_kategori')->where('id', $kategoriId)->get()->getRowArray();
+        $queryKategori = $this->db->table('saving_kategori k')->select('k.*')
+            ->join('saving_periode p', 'p.id = k.periode_id')->where('k.id', $kategoriId);
+        if ($workspaceId !== null) $queryKategori->where('p.workspace_id', $workspaceId);
+        $kategori = $queryKategori->get()->getRowArray();
         if (!$kategori) throw new RuntimeException('Kategori Saving tidak ditemukan.');
         $halaman = max(1, $halaman);
         $perHalaman = in_array($perHalaman, [25, 50, 100], true) ? $perHalaman : 25;
