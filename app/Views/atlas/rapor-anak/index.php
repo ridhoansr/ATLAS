@@ -432,8 +432,17 @@ document.addEventListener('DOMContentLoaded', function () {
         e.preventDefault();
         const id=document.getElementById('nilaiRiwayatId').value;
         const form=e.currentTarget;
-        try{const hasil=await kirim(dasar+'/riwayat/'+id+'/nilai',form);modal('modalNilaiAsas').hide();await toast(hasil.pesan);}
-        catch(err){toast(err.message,'error');}
+        const tombol=form.querySelector('button[type="submit"]');
+        if(tombol){tombol.disabled=true;tombol.dataset.teksAwal=tombol.textContent;tombol.textContent='Menyimpan...';}
+        try{
+            const hasil=await kirim(dasar+'/riwayat/'+id+'/nilai',form);
+            modal('modalNilaiAsas').hide();
+            await toast(hasil.pesan);
+        }catch(err){
+            await toast(err.message,'error');
+        }finally{
+            if(tombol){tombol.disabled=false;tombol.textContent=tombol.dataset.teksAwal||'Simpan Nilai';}
+        }
     });
 });
 </script>
