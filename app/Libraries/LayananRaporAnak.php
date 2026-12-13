@@ -253,37 +253,83 @@ class LayananRaporAnak
 
     public function simpanNilaiAsas(int $riwayatId, array $nilai, int $penggunaId, int $workspaceId): int
     {
-        if(!$this->milik('home_rapor_riwayat_pendidikan',$riwayatId,$penggunaId,$workspaceId)) throw new RuntimeException('Riwayat pendidikan tidak ditemukan.');
-        if(!$nilai) throw new InvalidArgumentException('Masukkan minimal satu nilai mata pelajaran.');
-        $riwayat=$this->db->table('home_rapor_riwayat_pendidikan')
-            ->where('id',$riwayatId)->where('pengguna_id',$penggunaId)->where('workspace_id',$workspaceId)
-            ->get()->getRowArray();
-        if(!$riwayat) throw new RuntimeException('Riwayat pendidikan tidak ditemukan.');
-        if((int)$riwayat['status_aktif']!==1) throw new InvalidArgumentException('Riwayat pendidikan sudah nonaktif dan tidak dapat diubah.');
+        if ($riwayatId < 1 || !$nilai) {
+            throw new InvalidArgumentException('Pilih riwayat pendidikan dan masukkan minimal satu nilai mata pelajaran.');
+        }
+
+        // Validasi seluruh input terlebih dahulu agar tidak ada nilai parsial yang tersimpan.
+        $nilaiValid = [];
+        foreach ($nilai as $mapelId => $angka) {
+            if (filter_var($mapelId, FILTER_VALIDATE_INT) === false || (int) $mapelId < 1) {
+                throw new InvalidArgumentException('Identitas mata pelajaran tidak valid.');
+            }
+            if (!is_numeric($angka) || !is_finite((float) $angka)
+                || (float) $angka < 0 || (float) $angka > 100) {
+                throw new InvalidArgumentException('Nilai ASAS harus berupa angka pada rentang 0 sampai 100.');
+            }
+            $nilaiValid[(int) $mapelId] = number_format((float) $angka, 2, '.', '');
+        }
+
         $this->db->transBegin();
         try {
-            $rapor=$this->db->table('home_rapor')->where('riwayat_pendidikan_id',$riwayatId)->where('pengguna_id',$penggunaId)->where('workspace_id',$workspaceId)->get()->getRowArray();
-            if(!$rapor){
-                $this->db->table('home_rapor')->insert(['pengguna_id'=>$penggunaId,'workspace_id'=>$workspaceId,'riwayat_pendidikan_id'=>$riwayatId,'jenis_penilaian'=>'ASAS','dibuat_pada'=>date('Y-m-d H:i:s')]);
-                $raporId=(int)$this->db->insertID();
-            } else $raporId=(int)$rapor['id'];
-            foreach($nilai as $mapelId=>$angka){
-                $mapelId=(int)$mapelId;
-                if(!$this->aktif('home_rapor_mata_pelajaran',$mapelId,$penggunaId,$workspaceId)) throw new InvalidArgumentException('Mata pelajaran tidak valid.');
-                $mapel=$this->db->table('home_rapor_mata_pelajaran')->where('id',$mapelId)
-                    ->where('sekolah_id',$riwayat['sekolah_id'])->where('pengguna_id',$penggunaId)
-                    ->where('workspace_id',$workspaceId)->where('status_aktif',1)->countAllResults();
-                if(!$mapel) throw new InvalidArgumentException('Mata pelajaran tidak sesuai dengan sekolah pada riwayat pendidikan.');
-                if(!is_numeric($angka) || (float)$angka<0 || (float)$angka>100) throw new InvalidArgumentException('Nilai ASAS harus berada pada rentang 0 sampai 100.');
-                $ada=$this->db->table('home_rapor_nilai')->where('rapor_id',$raporId)->where('mata_pelajaran_id',$mapelId)->countAllResults();
-                $baris=['pengguna_id'=>$penggunaId,'workspace_id'=>$workspaceId,'rapor_id'=>$raporId,'mata_pelajaran_id'=>$mapelId,'nilai'=>number_format((float)$angka,2,'.',''),'diperbarui_pada'=>date('Y-m-d H:i:s')];
-                if($ada) $this->db->table('home_rapor_nilai')->where('rapor_id',$raporId)->where('mata_pelajaran_id',$mapelId)->update($baris);
-                else { $baris['dibuat_pada']=date('Y-m-d H:i:s'); $this->db->table('home_rapor_nilai')->insert($baris); }
+            // Kunci riwayat selama penyimpanan agar statusnya tidak berubah di tengah proses.
+            $riwayat = $this->db->query(
+                'SELECT id, sekolah_id, status_aktif FROM home_rapor_riwayat_pendidikan
+                 WHERE id = ? AND pengguna_id = ? AND workspace_id = ? FOR UPDATE',
+                [$riwayatId, $penggunaId, $workspaceId]
+            )->getRowArray();
+
+            if (!$riwayat) {
+                throw new RuntimeException('Riwayat pendidikan tidak ditemukan.');
             }
-            if($this->db->transStatus()===false) throw new RuntimeException('Penyimpanan nilai ASAS gagal.');
+            if ((int) $riwayat['status_aktif'] !== 1) {
+                throw new InvalidArgumentException('Riwayat pendidikan sudah nonaktif dan tidak dapat diubah.');
+            }
+
+            // Upsert atomik memanfaatkan indeks unik satu rapor ASAS per riwayat.
+            $waktu = date('Y-m-d H:i:s');
+            $this->db->query(
+                "INSERT INTO home_rapor
+                    (pengguna_id, workspace_id, riwayat_pendidikan_id, jenis_penilaian, dibuat_pada)
+                 VALUES (?, ?, ?, 'ASAS', ?)
+                 ON DUPLICATE KEY UPDATE id = LAST_INSERT_ID(id)",
+                [$penggunaId, $workspaceId, $riwayatId, $waktu]
+            );
+            $raporId = (int) $this->db->insertID();
+            if ($raporId < 1) {
+                throw new RuntimeException('Data induk rapor ASAS gagal disiapkan.');
+            }
+
+            foreach ($nilaiValid as $mapelId => $angka) {
+                $mapel = $this->db->table('home_rapor_mata_pelajaran')
+                    ->where('id', $mapelId)
+                    ->where('sekolah_id', (int) $riwayat['sekolah_id'])
+                    ->where('pengguna_id', $penggunaId)
+                    ->where('workspace_id', $workspaceId)
+                    ->where('status_aktif', 1)
+                    ->countAllResults();
+
+                if (!$mapel) {
+                    throw new InvalidArgumentException('Mata pelajaran tidak aktif atau tidak sesuai dengan sekolah pada riwayat pendidikan.');
+                }
+
+                $this->db->query(
+                    'INSERT INTO home_rapor_nilai
+                        (pengguna_id, workspace_id, rapor_id, mata_pelajaran_id, nilai, dibuat_pada, diperbarui_pada)
+                     VALUES (?, ?, ?, ?, ?, ?, ?)
+                     ON DUPLICATE KEY UPDATE
+                        nilai = VALUES(nilai), diperbarui_pada = VALUES(diperbarui_pada)',
+                    [$penggunaId, $workspaceId, $raporId, $mapelId, $angka, $waktu, $waktu]
+                );
+            }
+
+            if ($this->db->transStatus() === false) {
+                throw new RuntimeException('Penyimpanan nilai ASAS gagal.');
+            }
+
             $this->db->transCommit();
             return $raporId;
-        } catch (\Throwable $e) {
+        } catch (\\Throwable $e) {
             $this->db->transRollback();
             throw $e;
         }
