@@ -146,6 +146,12 @@ $routes->group('', ['filter' => 'autentikasi'], static function (RouteCollection
         $routes->post('keuangan/subkategori/simpan', 'KategoriKeuanganHomeController::simpanSubkategori', ['filter' => 'izin:keuangan.ubah']);
         $routes->post('keuangan/master/status/(:segment)/(:num)', 'KategoriKeuanganHomeController::status/$1/$2', ['filter' => 'izin:keuangan.ubah']);
 
+        // Modul Rapor Anak HOME.
+        $routes->get('rapor', 'RaporAnakController::index', ['filter' => 'izin:rapor.lihat']);
+        $routes->get('rapor/data', 'RaporAnakController::data', ['filter' => 'izin:rapor.lihat']);
+        $routes->get('rapor/sekolah/(:num)/kelas', 'RaporAnakController::kelas/$1', ['filter' => 'izin:rapor.lihat']);
+        $routes->post('rapor/anak/simpan', 'RaporAnakController::simpanAnak', ['filter' => 'izin:rapor.tambah']);
+
         // Modul Daftar Belanja Bulanan HOME hasil adaptasi Saku Baiman.
         $routes->get('daftar-belanja', 'DaftarBelanjaHomeController::index', ['filter' => 'izin:belanja.lihat']);
         $routes->post('daftar-belanja/buka-kunci', 'DaftarBelanjaHomeController::bukaKunci', ['filter' => 'izin:belanja.ubah']);
