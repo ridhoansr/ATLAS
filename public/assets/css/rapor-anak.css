@@ -70,3 +70,38 @@
 .rapor-chart-empty{color:#71879a !important}
 .rapor-chart-tooltip{background:rgba(255,255,255,.97) !important;color:#18344d !important;border-color:rgba(47,153,199,.42) !important;box-shadow:0 10px 26px rgba(30,70,105,.18),0 0 14px rgba(54,197,240,.12) !important}
 .rapor-svg-chart path{filter:drop-shadow(0 2px 4px rgba(20,118,165,.26)) drop-shadow(0 5px 8px rgba(20,70,110,.12))}
+
+
+/* Box grafik netral; efek kedalaman difokuskan pada garis data */
+.rapor-chart-wrap{
+  background:transparent !important;
+  color:var(--bs-body-color) !important;
+  border:1px solid var(--bs-border-color) !important;
+  box-shadow:none !important;
+}
+.rapor-chart-wrap strong{color:var(--bs-emphasis-color) !important}
+.rapor-chart-wrap .text-secondary{color:var(--bs-secondary-color) !important}
+.rapor-chart-grid{stroke:var(--bs-border-color) !important;opacity:.7}
+.rapor-chart-axis{fill:var(--bs-secondary-color) !important}
+.rapor-chart-value{fill:var(--bs-emphasis-color) !important;stroke:var(--bs-body-bg) !important}
+.rapor-chart-legend{color:var(--bs-body-color) !important;border-top-color:var(--bs-border-color) !important}
+.rapor-chart-tooltip{
+  background:var(--bs-body-bg) !important;
+  color:var(--bs-emphasis-color) !important;
+  border-color:var(--bs-border-color) !important;
+  box-shadow:0 8px 22px rgba(20,45,70,.16) !important;
+}
+/* Shadow berlapis pada garis memberi kesan terangkat/3D tanpa mengubah nilai data. */
+.rapor-svg-chart polyline,
+.rapor-svg-chart path{
+  filter:
+    drop-shadow(0 2px 1px rgba(7,35,58,.28))
+    drop-shadow(0 5px 3px rgba(16,89,128,.22))
+    drop-shadow(0 9px 7px rgba(20,65,95,.16))
+    drop-shadow(0 0 5px rgba(54,197,240,.20)) !important;
+}
+.rapor-svg-chart circle{
+  filter:
+    drop-shadow(0 2px 2px rgba(8,35,55,.28))
+    drop-shadow(0 4px 5px rgba(25,100,140,.20));
+}
