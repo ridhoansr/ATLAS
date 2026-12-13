@@ -269,7 +269,8 @@ document.addEventListener('DOMContentLoaded', function () {
         const b=e.target.closest('.tombol-status');if(!b)return;
         if(!window.Swal)return;
         const jenis=b.dataset.jenis,id=b.dataset.id,status=Number(b.dataset.status);
-        const konfirmasi=await Swal.fire({icon:'warning',title:'Konfirmasi',text:'Nonaktifkan data ini? Data riwayat dan nilai yang telah tersimpan tidak akan dihapus.',showCancelButton:true,confirmButtonText:'Ya, nonaktifkan',cancelButtonText:'Batal',customClass:{popup:'rounded-4',confirmButton:'rounded-3',cancelButton:'rounded-3'}});
+        const aktifkan=status===1;
+        const konfirmasi=await Swal.fire({icon:aktifkan?'question':'warning',title:'Konfirmasi',text:aktifkan?'Aktifkan kembali data ini? Data akan tersedia untuk digunakan pada riwayat pendidikan baru. Riwayat dan nilai lama tetap dipertahankan.':'Nonaktifkan data ini? Data riwayat dan nilai yang telah tersimpan tidak akan dihapus.',showCancelButton:true,confirmButtonText:aktifkan?'Ya, aktifkan kembali':'Ya, nonaktifkan',cancelButtonText:'Batal',customClass:{popup:'rounded-4',confirmButton:'rounded-3',cancelButton:'rounded-3'}});
         if(!konfirmasi.isConfirmed)return;
         try{
             const data=new FormData();data.append('status_aktif',String(status));
@@ -318,7 +319,7 @@ document.addEventListener('DOMContentLoaded', function () {
             return '<div class="py-2 border-bottom d-flex align-items-center gap-2"><span class="flex-grow-1">'+esc(nama)+(info?' <span class="text-secondary">'+esc(info)+'</span>':'')+'</span>'+edit+aksi+'</div>';
         };
         const isi=(id,items,jenis,nonaktif=false)=>{
-            document.getElementById(id).innerHTML=items.length?items.map(x=>renderBaris(x,jenis,nonaktif)).join():'<div class="text-secondary py-2">'+(nonaktif?'Tidak ada data nonaktif.':'Belum ada data.')+'</div>';
+            document.getElementById(id).innerHTML=items.length?items.map(x=>renderBaris(x,jenis,nonaktif)).join(''):'<div class="text-secondary py-2">'+(nonaktif?'Tidak ada data nonaktif.':'Belum ada data.')+'</div>';
         };
         isi('daftarKelasSekolah',data.kelas,'kelas');
         isi('daftarKelasNonaktif',data.kelas_nonaktif||[],'kelas',true);
