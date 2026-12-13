@@ -113,3 +113,22 @@
   background-image:none !important;
   box-shadow:none !important;
 }
+
+
+/* Koreksi elemen yang benar: panel pembungkus filter dan chart tanpa latar */
+.rapor-analisis-panel{
+  background:transparent !important;
+  background-image:none !important;
+  box-shadow:none !important;
+}
+.rapor-analisis-panel::before,
+.rapor-analisis-panel::after{
+  content:none !important;
+  display:none !important;
+}
+.rapor-chart-wrap{
+  background:transparent !important;
+  background-color:transparent !important;
+  background-image:none !important;
+  box-shadow:none !important;
+}
