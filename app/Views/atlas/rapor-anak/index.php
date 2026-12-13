@@ -364,7 +364,9 @@ document.addEventListener('DOMContentLoaded', function () {
             const [data, nilai]=await Promise.all([ambil(dasar+'/sekolah/'+tombol.dataset.sekolah+'/data'),ambil(dasar+'/riwayat/'+riwayatId+'/nilai')]);
             document.getElementById('nilaiRiwayatId').value=riwayatId;
             const existing={};nilai.forEach(x=>{if(x.mata_pelajaran_id)existing[x.mata_pelajaran_id]=x.nilai;});
-            document.getElementById('daftarInputNilai').innerHTML=data.mata_pelajaran.map(x=>'<div class="col-md-6"><label class="form-label">'+esc(x.nama_mata_pelajaran)+'</label><input class="form-control rounded-3" type="number" name="nilai['+x.id+']" min="0" max="100" step="0.01" value="'+(existing[x.id]??'')+'" required></div>').join('')||'<div class="text-secondary">Belum ada mata pelajaran untuk sekolah ini.</div>';
+            const aktif=data.mata_pelajaran.map(x=>'<div class="col-md-6"><label class="form-label">'+esc(x.nama_mata_pelajaran)+'</label><input class="form-control rounded-3" type="number" name="nilai['+x.id+']" min="0" max="100" step="0.01" value="'+(existing[x.id]??'')+'" required></div>');
+            const nonaktif=(data.mata_pelajaran_nonaktif||[]).filter(x=>existing[x.id]!==undefined).map(x=>'<div class="col-md-6"><label class="form-label">'+esc(x.nama_mata_pelajaran)+' <span class="text-secondary">(Nonaktif · nilai tersimpan)</span></label><input class="form-control rounded-3" type="number" value="'+existing[x.id]+'" disabled readonly></div>');
+            document.getElementById('daftarInputNilai').innerHTML=aktif.concat(nonaktif).join('')||'<div class="text-secondary">Belum ada mata pelajaran untuk sekolah ini.</div>';
             modal('modalNilaiAsas').show();
         }catch(err){toast(err.message,'error');}
     });
