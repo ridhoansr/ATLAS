@@ -200,12 +200,25 @@ class LayananRaporAnak
         if(!in_array($semester,['Ganjil','Genap'],true)) throw new InvalidArgumentException('Semester tidak valid.');
         $kelas=$this->db->table('home_rapor_kelas')->where('id',$kelasId)->where('sekolah_id',$sekolahId)->countAllResults();
         if(!$kelas) throw new InvalidArgumentException('Kelas tidak termasuk sekolah yang dipilih.');
-        $duplikat=$this->db->table('home_rapor_riwayat_pendidikan')->where('anak_id',$anakId)->where('tahun_ajaran_id',$tahunId)->where('semester',$semester)->where('pengguna_id',$penggunaId)->where('workspace_id',$workspaceId)->countAllResults();
-        if($duplikat) throw new InvalidArgumentException('Riwayat pendidikan untuk anak, tahun ajaran, dan semester tersebut sudah ada.');
-        $this->db->table('home_rapor_riwayat_pendidikan')->insert([
-            'pengguna_id'=>$penggunaId,'workspace_id'=>$workspaceId,'anak_id'=>$anakId,'sekolah_id'=>$sekolahId,'kelas_id'=>$kelasId,'tahun_ajaran_id'=>$tahunId,'semester'=>$semester,'status_aktif'=>1,'catatan'=>trim((string)($data['catatan']??''))?:null,'dibuat_pada'=>date('Y-m-d H:i:s')
-        ]);
-        return (int)$this->db->insertID();
+        $this->db->transBegin();
+        try {
+            $duplikat=$this->db->table('home_rapor_riwayat_pendidikan')->where('anak_id',$anakId)
+                ->where('tahun_ajaran_id',$tahunId)->where('semester',$semester)
+                ->where('pengguna_id',$penggunaId)->where('workspace_id',$workspaceId)->countAllResults();
+            if($duplikat) throw new InvalidArgumentException('Riwayat pendidikan untuk anak, tahun ajaran, dan semester tersebut sudah ada.');
+            $this->db->table('home_rapor_riwayat_pendidikan')->insert([
+                'pengguna_id'=>$penggunaId,'workspace_id'=>$workspaceId,'anak_id'=>$anakId,'sekolah_id'=>$sekolahId,
+                'kelas_id'=>$kelasId,'tahun_ajaran_id'=>$tahunId,'semester'=>$semester,'status_aktif'=>1,
+                'catatan'=>trim((string)($data['catatan']??''))?:null,'dibuat_pada'=>date('Y-m-d H:i:s')
+            ]);
+            if($this->db->transStatus()===false) throw new RuntimeException('Penyimpanan riwayat pendidikan gagal.');
+            $id=(int)$this->db->insertID();
+            $this->db->transCommit();
+            return $id;
+        } catch (\\Throwable $e) {
+            $this->db->transRollback();
+            throw $e;
+        }
     }
 
     public function simpanNilaiAsas(int $riwayatId, array $nilai, int $penggunaId, int $workspaceId): int
