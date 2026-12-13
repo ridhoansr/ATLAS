@@ -43,7 +43,15 @@ class RaporAnakController extends BaseController
         if (!$this->boleh('lihat')) {
             return redirect()->to(site_url('home'))->with('pesan_gagal', 'Anda tidak memiliki izin melihat Rapor Anak.');
         }
-        return view('atlas/rapor-anak/index', ['judul' => 'Rapor Anak']);
+        return view('atlas/rapor-anak/dashboard', ['judul' => 'Dashboard Rapor']);
+    }
+
+    public function kelola()
+    {
+        if (!$this->boleh('lihat')) {
+            return redirect()->to(site_url('home'))->with('pesan_gagal', 'Anda tidak memiliki izin mengelola Rapor Anak.');
+        }
+        return view('atlas/rapor-anak/index', ['judul' => 'Kelola Data Rapor']);
     }
 
     public function data(): ResponseInterface
