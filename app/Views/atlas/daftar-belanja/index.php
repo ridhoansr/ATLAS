@@ -125,7 +125,7 @@ window.ATLAS_DAFTAR_BELANJA = {
     bukaUrl: <?= json_encode(site_url('home/daftar-belanja/buka-kunci')) ?>,
     kunciUrl: <?= json_encode(site_url('home/daftar-belanja/kunci')) ?>,
     produk: <?= json_encode($data['produk'], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) ?>,
-    terbuka: false
+    terbuka: <?= $terbuka ? 'true' : 'false' ?>
 };
 </script>
 <script src="<?= base_url('assets/sortablejs/Sortable.min.js') ?>?v=1.15.6"></script>
