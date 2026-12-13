@@ -425,17 +425,56 @@ class LayananRaporAnak
         $rows=$q->orderBy('ta.tahun_mulai')->orderBy('rp.semester')->orderBy('k.nama_kelas')->get()->getResultArray();
 
         if($jenis==='semua_mata_pelajaran'){
-            $mapelGroups=[];
+            $sekolahId=(int)($filter['sekolah_id']??0);
+            $kelasId=(int)($filter['kelas_id']??0);
+            if($sekolahId<1||$kelasId<1) throw new InvalidArgumentException('Pilih sekolah dan kelas untuk menampilkan seluruh mata pelajaran.');
+            if(!$this->milik('home_rapor_sekolah',$sekolahId,$penggunaId,$workspaceId)) throw new InvalidArgumentException('Sekolah tidak valid.');
+            $kelasValid=$this->db->table('home_rapor_kelas')->where('id',$kelasId)->where('sekolah_id',$sekolahId)
+                ->where('pengguna_id',$penggunaId)->where('workspace_id',$workspaceId)->countAllResults();
+            if(!$kelasValid) throw new InvalidArgumentException('Kelas tidak termasuk sekolah yang dipilih.');
+
+            // Daftar sumbu X berasal dari master mapel sekolah, bukan hanya mapel yang sudah memiliki nilai.
+            $mapelList=$this->db->table('home_rapor_mata_pelajaran')
+                ->select('id,nama_mata_pelajaran')
+                ->where('sekolah_id',$sekolahId)->where('pengguna_id',$penggunaId)
+                ->where('workspace_id',$workspaceId)->orderBy('urutan')->orderBy('nama_mata_pelajaran')
+                ->get()->getResultArray();
+
+            $mapelIndex=[];
+            foreach($mapelList as $i=>$mapel) $mapelIndex[(int)$mapel['id']]=$i;
+            $nilaiSemester=['Ganjil'=>array_fill(0,count($mapelList),[]),'Genap'=>array_fill(0,count($mapelList),[])];
             foreach($rows as $row){
-                if($row['nilai']===null||$row['nama_mata_pelajaran']===null)continue;
-                $key=(string)$row['mata_pelajaran_id'];
-                $mapelGroups[$key]??=['label'=>$row['nama_mata_pelajaran'],'values'=>[]];
-                $mapelGroups[$key]['values'][(int)$row['anak_id']][]=(float)$row['nilai'];
+                if($row['nilai']===null||!isset($mapelIndex[(int)$row['mata_pelajaran_id']])) continue;
+                $semesterNilai=(string)$row['semester'];
+                if(!isset($nilaiSemester[$semesterNilai])) continue;
+                $idx=$mapelIndex[(int)$row['mata_pelajaran_id']];
+                $nilaiSemester[$semesterNilai][$idx][]=(float)$row['nilai'];
             }
-            uasort($mapelGroups,static fn($a,$b)=>strcmp($a['label'],$b['label']));
-            $namaAnak=[];foreach($rows as $row)$namaAnak[(int)$row['anak_id']]=$row['nama_anak'];
-            $series=[];foreach($anakIds as $id){$values=[];foreach($mapelGroups as $group){$v=$group['values'][$id]??[];$values[]=count($v)?round(array_sum($v)/count($v),2):null;}$series[]=['anak_id'=>$id,'nama_anak'=>$namaAnak[$id]??('Anak '.$id),'data'=>$values];}
-            return ['label'=>array_values(array_map(static fn($group)=>$group['label'],$mapelGroups)),'seri'=>$series,'jumlah_data'=>count($rows),'jenis_analisis'=>$jenis,'pengelompokan'=>'mata_pelajaran'];
+
+            $semesterTerpilih=in_array($semester,['Ganjil','Genap'],true)?[$semester]:['Ganjil','Genap'];
+            $namaAnak=$rows[0]['nama_anak']??'Anak';
+            $series=[];
+            foreach($semesterTerpilih as $semesterNama){
+                $dataNilai=[];
+                foreach($mapelList as $i=>$mapel){
+                    $nilaiTersedia=$nilaiSemester[$semesterNama][$i]??[];
+                    $dataNilai[]=count($nilaiTersedia)?round(array_sum($nilaiTersedia)/count($nilaiTersedia),2):null;
+                }
+                $series[]=[
+                    'anak_id'=>$anakIds[0],
+                    'nama_anak'=>$namaAnak.' • '.$semesterNama,
+                    'semester'=>$semesterNama,
+                    'data'=>$dataNilai
+                ];
+            }
+            return [
+                'label'=>array_values(array_map(static fn($mapel)=>$mapel['nama_mata_pelajaran'],$mapelList)),
+                'seri'=>$series,
+                'jumlah_data'=>count(array_filter($rows,static fn($row)=>$row['nilai']!==null)),
+                'jenis_analisis'=>$jenis,
+                'pengelompokan'=>'mata_pelajaran',
+                'keterangan'=>'Nilai setiap mata pelajaran dirata-ratakan terpisah untuk Semester Ganjil dan Genap dari riwayat kelas yang sesuai filter.'
+            ];
         }
 
         $groups=[];
