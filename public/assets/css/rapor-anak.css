@@ -151,3 +151,21 @@
   content: none !important;
   display: none !important;
 }
+
+
+/* Tinggi grafik analisis 500px dan skala nilai 60–100 */
+.rapor-chart,
+.rapor-chart-wrap .rapor-chart{
+  min-height:500px !important;
+}
+.rapor-svg-chart{
+  display:block;
+  width:100%;
+  height:500px !important;
+  min-height:500px !important;
+  max-height:500px;
+}
+@media(max-width:575.98px){
+  .rapor-chart,.rapor-chart-wrap .rapor-chart{min-height:500px !important}
+  .rapor-svg-chart{height:500px !important;min-height:500px !important}
+}
