@@ -3,6 +3,7 @@
 namespace App\Libraries;
 
 use CodeIgniter\Database\BaseConnection;
+use CodeIgniter\Database\Exceptions\DatabaseException;
 use InvalidArgumentException;
 use RuntimeException;
 
@@ -245,6 +246,12 @@ class LayananRaporAnak
             $id=(int)$this->db->insertID();
             $this->db->transCommit();
             return $id;
+        } catch (DatabaseException $e) {
+            $this->db->transRollback();
+            if ((int) $e->getCode() === 1062) {
+                throw new InvalidArgumentException('Riwayat pendidikan untuk anak, tahun ajaran, dan semester tersebut sudah ada.');
+            }
+            throw $e;
         } catch (\Throwable $e) {
             $this->db->transRollback();
             throw $e;
