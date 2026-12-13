@@ -28,3 +28,17 @@
 [data-bs-theme="dark"] .rapor-analisis-panel .form-label{color:#c4d8e9}
 [data-bs-theme="dark"] .rapor-analisis-panel .form-select,[data-bs-theme="dark"] .rapor-dashboard #filterPerbandingan .form-select{background-color:#1d2c3c;border-color:#40576d;color:#eaf5ff}
 @media(max-width:575.98px){.rapor-analisis-panel{padding:.85rem}.rapor-chart-wrap{padding:.7rem;border-radius:14px}.rapor-svg-chart{min-height:220px}.rapor-chart{min-height:220px}}
+
+
+/* Penyempurnaan filter dan interaksi grafik analisis */
+.rapor-analisis-panel .row.g-2>[class*="col-"]{min-width:0}
+.rapor-analisis-panel .form-label{margin-bottom:.4rem}
+.rapor-analisis-panel .form-select{width:100%}
+.rapor-chart{position:relative;overflow:visible}
+.rapor-svg-chart path{filter:drop-shadow(0 0 4px rgba(54,197,240,.55)) drop-shadow(0 3px 7px rgba(0,0,0,.32))}
+.rapor-chart-value{fill:#f4fbff;font-size:12px;font-weight:700;paint-order:stroke;stroke:#10243d;stroke-width:3px;stroke-linejoin:round;pointer-events:none}
+.rapor-chart-tooltip{position:absolute;z-index:5;display:none;max-width:min(280px,85%);padding:.55rem .75rem;border:1px solid rgba(104,210,245,.5);border-radius:10px;background:rgba(7,23,42,.96);color:#f4fbff;font-size:.78rem;line-height:1.4;box-shadow:0 8px 24px rgba(0,0,0,.35),0 0 16px rgba(54,197,240,.18);backdrop-filter:blur(10px);transform:translate(-50%,-100%);pointer-events:none;white-space:normal}
+.rapor-chart-tooltip.is-visible{display:block}
+.rapor-chart-legend{margin-top:.35rem}
+@media(min-width:768px){.rapor-analisis-panel .row.g-2>[class*="col-"]{flex:0 0 auto;width:33.333333%}.rapor-analisis-panel .row.g-2>[data-apply]{width:100%}}
+@media(max-width:767.98px){.rapor-analisis-panel .row.g-2>[class*="col-"]{width:100%}.rapor-chart-value{font-size:10px}}
