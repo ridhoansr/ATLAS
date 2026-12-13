@@ -83,4 +83,75 @@ class RaporAnakController extends BaseController
         [$penggunaId, $workspaceId] = $this->identitas();
         return $this->json(['berhasil' => true, 'data' => (new LayananRaporAnak())->daftarKelas($sekolahId, $penggunaId, $workspaceId)]);
     }
+
+    private function simpanMaster(string $aksi, string $metode): ResponseInterface
+    {
+        $data=$this->payload();
+        $hak=(int)($data['id']??0)>0?'ubah':'tambah';
+        if(!$this->boleh($hak)) return $this->json(['berhasil'=>false,'pesan'=>'Anda tidak memiliki izin melakukan tindakan ini.'],403);
+        try {
+            [$penggunaId,$workspaceId]=$this->identitas();
+            $id=(new LayananRaporAnak())->{$metode}($data,$penggunaId,$workspaceId);
+            return $this->json(['berhasil'=>true,'id'=>$id,'pesan'=>'Data berhasil disimpan.']);
+        } catch(InvalidArgumentException $e) {
+            return $this->json(['berhasil'=>false,'pesan'=>$e->getMessage()],422);
+        } catch(RuntimeException $e) {
+            return $this->json(['berhasil'=>false,'pesan'=>$e->getMessage()],404);
+        } catch(Throwable $e) {
+            log_message('error','Menyimpan master Rapor Anak gagal: {pesan}',['pesan'=>$e->getMessage()]);
+            return $this->json(['berhasil'=>false,'pesan'=>'Data gagal disimpan.'],500);
+        }
+    }
+
+    public function simpanSekolah(): ResponseInterface { return $this->simpanMaster('sekolah','simpanSekolah'); }
+    public function simpanKelas(): ResponseInterface { return $this->simpanMaster('kelas','simpanKelas'); }
+    public function simpanMataPelajaran(): ResponseInterface { return $this->simpanMaster('mata pelajaran','simpanMataPelajaran'); }
+    public function simpanTahunAjaran(): ResponseInterface { return $this->simpanMaster('tahun ajaran','simpanTahunAjaran'); }
+
+    public function dataSekolah(int $sekolahId): ResponseInterface
+    {
+        if(!$this->boleh('lihat')) return $this->json(['berhasil'=>false,'pesan'=>'Anda tidak memiliki izin melihat data sekolah.'],403);
+        try {
+            [$penggunaId,$workspaceId]=$this->identitas();
+            return $this->json(['berhasil'=>true,'data'=>(new LayananRaporAnak())->dataSekolah($sekolahId,$penggunaId,$workspaceId)]);
+        } catch(RuntimeException $e) { return $this->json(['berhasil'=>false,'pesan'=>$e->getMessage()],404); }
+    }
+
+    public function simpanRiwayat(): ResponseInterface
+    {
+        if(!$this->boleh('tambah')) return $this->json(['berhasil'=>false,'pesan'=>'Anda tidak memiliki izin menambah riwayat pendidikan.'],403);
+        try {
+            [$penggunaId,$workspaceId]=$this->identitas();
+            $id=(new LayananRaporAnak())->simpanRiwayat($this->payload(),$penggunaId,$workspaceId);
+            return $this->json(['berhasil'=>true,'id'=>$id,'pesan'=>'Riwayat pendidikan berhasil disimpan.']);
+        } catch(InvalidArgumentException $e) { return $this->json(['berhasil'=>false,'pesan'=>$e->getMessage()],422); }
+          catch(Throwable $e) { log_message('error','Menyimpan riwayat pendidikan gagal: {pesan}',['pesan'=>$e->getMessage()]); return $this->json(['berhasil'=>false,'pesan'=>'Riwayat pendidikan gagal disimpan.'],500); }
+    }
+
+    public function riwayatAnak(int $anakId): ResponseInterface
+    {
+        if(!$this->boleh('lihat')) return $this->json(['berhasil'=>false,'pesan'=>'Anda tidak memiliki izin melihat riwayat.'],403);
+        try { [$penggunaId,$workspaceId]=$this->identitas(); return $this->json(['berhasil'=>true,'data'=>(new LayananRaporAnak())->daftarRiwayat($anakId,$penggunaId,$workspaceId)]); }
+        catch(RuntimeException $e) { return $this->json(['berhasil'=>false,'pesan'=>$e->getMessage()],404); }
+    }
+
+    public function simpanNilai(int $riwayatId): ResponseInterface
+    {
+        if(!$this->boleh('ubah')) return $this->json(['berhasil'=>false,'pesan'=>'Anda tidak memiliki izin mengubah nilai ASAS.'],403);
+        try {
+            [$penggunaId,$workspaceId]=$this->identitas();
+            $payload=$this->payload();
+            $id=(new LayananRaporAnak())->simpanNilaiAsas($riwayatId,$payload['nilai']??[],$penggunaId,$workspaceId);
+            return $this->json(['berhasil'=>true,'id'=>$id,'pesan'=>'Nilai ASAS berhasil disimpan.']);
+        } catch(InvalidArgumentException $e) { return $this->json(['berhasil'=>false,'pesan'=>$e->getMessage()],422); }
+          catch(RuntimeException $e) { return $this->json(['berhasil'=>false,'pesan'=>$e->getMessage()],404); }
+          catch(Throwable $e) { log_message('error','Menyimpan nilai ASAS gagal: {pesan}',['pesan'=>$e->getMessage()]); return $this->json(['berhasil'=>false,'pesan'=>'Nilai ASAS gagal disimpan.'],500); }
+    }
+
+    public function nilai(int $riwayatId): ResponseInterface
+    {
+        if(!$this->boleh('lihat')) return $this->json(['berhasil'=>false,'pesan'=>'Anda tidak memiliki izin melihat nilai.'],403);
+        try { [$penggunaId,$workspaceId]=$this->identitas(); return $this->json(['berhasil'=>true,'data'=>(new LayananRaporAnak())->daftarNilai($riwayatId,$penggunaId,$workspaceId)]); }
+        catch(RuntimeException $e) { return $this->json(['berhasil'=>false,'pesan'=>$e->getMessage()],404); }
+    }
 }
