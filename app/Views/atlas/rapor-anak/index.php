@@ -138,7 +138,7 @@ document.addEventListener('DOMContentLoaded', function () {
             data.anak.forEach(item => {
                 const kolom = document.createElement('div');
                 kolom.className = 'col-md-6 col-xl-4';
-                kolom.innerHTML = '<div class="rapor-anak-item h-100"><div class="d-flex align-items-center gap-3"><div class="rapor-avatar"><i class="bi bi-person"></i></div><div class="min-w-0"><div class="fw-semibold text-truncate">'+aman(item.nama_anak)+'</div><div class="small text-secondary">'+(item.jenis_kelamin === 'L' ? 'Laki-laki' : item.jenis_kelamin === 'P' ? 'Perempuan' : 'Jenis kelamin belum diisi')+'</div></div></div><div class="small text-secondary mt-3">'+(item.tanggal_lahir ? 'Lahir: '+aman(item.tanggal_lahir) : 'Tanggal lahir belum diisi')+'</div><button type="button" class="btn btn-sm btn-outline-primary rounded-3 mt-3 w-100 tombol-riwayat" data-id="'+item.id+'" data-nama="'+aman(item.nama_anak)+'">Riwayat Pendidikan <i class="bi bi-arrow-right ms-1"></i></button><div class="daftar-riwayat-anak mt-2" data-riwayat-anak="'+item.id+'"></div></div>';
+                kolom.innerHTML = '<div class="rapor-anak-item h-100"><div class="d-flex align-items-center gap-3"><div class="rapor-avatar"><i class="bi bi-person"></i></div><div class="min-w-0"><div class="fw-semibold text-truncate">'+aman(item.nama_anak)+'</div><div class="small text-secondary">'+(item.jenis_kelamin === 'L' ? 'Laki-laki' : item.jenis_kelamin === 'P' ? 'Perempuan' : 'Jenis kelamin belum diisi')+'</div></div></div><div class="small text-secondary mt-3">'+(item.tanggal_lahir ? 'Lahir: '+aman(item.tanggal_lahir) : 'Tanggal lahir belum diisi')+'</div><div class="d-flex gap-2 mt-3"><button type="button" class="btn btn-sm btn-outline-secondary tombol-edit-anak" data-id="'+item.id+'" data-nama="'+aman(item.nama_anak)+'" data-gender="'+(item.jenis_kelamin||'')+'" data-tanggal="'+(item.tanggal_lahir||'')+'">Edit</button><button type="button" class="btn btn-sm btn-outline-danger tombol-status" data-jenis="anak" data-id="'+item.id+'" data-status="0">Nonaktifkan</button></div><button type="button" class="btn btn-sm btn-outline-primary rounded-3 mt-2 w-100 tombol-riwayat" data-id="'+item.id+'" data-nama="'+aman(item.nama_anak)+'">Riwayat Pendidikan</button><div class="daftar-riwayat-anak mt-2" data-riwayat-anak="'+item.id+'"></div></div>';
                 daftarAnak.appendChild(kolom);
             });
         }
@@ -148,7 +148,7 @@ document.addEventListener('DOMContentLoaded', function () {
         data.sekolah.forEach(item => {
             const baris = document.createElement('div');
             baris.className = 'rapor-baris';
-            baris.innerHTML = '<button type="button" class="btn btn-link text-start text-decoration-none p-0 tombol-sekolah" data-id="'+item.id+'" data-nama="'+aman(item.nama_sekolah)+'"><div class="fw-semibold">'+aman(item.nama_sekolah)+'</div><div class="small text-secondary">'+aman(item.jenjang)+'</div></button><i class="bi bi-chevron-right text-secondary"></i>';
+            baris.innerHTML = '<button type="button" class="btn btn-link text-start text-decoration-none p-0 tombol-sekolah" data-id="'+item.id+'" data-nama="'+aman(item.nama_sekolah)+'"><div class="fw-semibold">'+aman(item.nama_sekolah)+'</div><div class="small text-secondary">'+aman(item.jenjang)+'</div></button><div class="d-flex gap-1"><button type="button" class="btn btn-sm btn-outline-secondary tombol-edit-sekolah" data-id="'+item.id+'" data-nama="'+aman(item.nama_sekolah)+'" data-jenjang="'+aman(item.jenjang)+'">Edit</button><button type="button" class="btn btn-sm btn-outline-danger tombol-status" data-jenis="sekolah" data-id="'+item.id+'" data-status="0">Nonaktifkan</button></div>';
             sekolah.appendChild(baris);
         });
         const tahun = document.getElementById('daftarTahunAjaran');
@@ -157,7 +157,7 @@ document.addEventListener('DOMContentLoaded', function () {
         data.tahun_ajaran.forEach(item => {
             const baris = document.createElement('div');
             baris.className = 'rapor-baris';
-            baris.innerHTML = '<div class="fw-semibold">'+aman(item.label)+'</div><span class="badge text-bg-light">Aktif</span>';
+            baris.innerHTML = '<div class="fw-semibold flex-grow-1">'+aman(item.label)+'</div><button type="button" class="btn btn-sm btn-outline-secondary tombol-edit-tahun" data-id="'+item.id+'" data-mulai="'+item.tahun_mulai+'" data-selesai="'+item.tahun_selesai+'">Edit</button><button type="button" class="btn btn-sm btn-outline-danger tombol-status" data-jenis="tahun-ajaran" data-id="'+item.id+'" data-status="0">Nonaktifkan</button>';
             tahun.appendChild(baris);
         });
     }
