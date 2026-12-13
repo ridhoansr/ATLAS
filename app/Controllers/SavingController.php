@@ -63,7 +63,7 @@ class SavingController extends BaseController
                 if ($tanggal!=='' && !preg_match('/^\\d{4}-\\d{2}-\\d{2}$/',$tanggal)) throw new RuntimeException('Format tanggal filter tidak valid.');
             }
             $hasil=(new LayananSaving())->halamanTransaksi($kategoriId,max(1,(int)$this->request->getGet('halaman')),
-                (int)($this->request->getGet('per_halaman')?:25),trim((string)$this->request->getGet('cari')),$tanggalDari,$tanggalSampai);
+                (int)($this->request->getGet('per_halaman')?:25),trim((string)$this->request->getGet('cari')),$tanggalDari,$tanggalSampai,$this->workspaceId());
             return $this->json(['berhasil'=>true,'data'=>$hasil]);
         } catch (RuntimeException $e) {
             return $this->json(['berhasil'=>false,'pesan'=>$e->getMessage()],422);
