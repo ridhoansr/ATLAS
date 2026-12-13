@@ -89,4 +89,156 @@ class LayananRaporAnak
             ->where('workspace_id', $workspaceId)->where('status_aktif', 1)
             ->orderBy('nama_kelas', 'ASC')->get()->getResultArray();
     }
+
+    private function milik(string $tabel, int $id, int $penggunaId, int $workspaceId): bool
+    {
+        return $this->db->table($tabel)->where('id', $id)
+            ->where('pengguna_id', $penggunaId)->where('workspace_id', $workspaceId)
+            ->countAllResults() > 0;
+    }
+
+    public function simpanSekolah(array $data, int $penggunaId, int $workspaceId): int
+    {
+        $nama = trim((string) ($data['nama_sekolah'] ?? ''));
+        $jenjang = (string) ($data['jenjang'] ?? 'LAINNYA');
+        $jenjangValid = ['PAUD','TK','SD','MI','SMP','MTs','SMA','MA','SMK','LAINNYA'];
+        if ($nama === '' || mb_strlen($nama) > 180) throw new InvalidArgumentException('Nama sekolah wajib diisi (maksimal 180 karakter).');
+        if (!in_array($jenjang, $jenjangValid, true)) throw new InvalidArgumentException('Jenjang sekolah tidak valid.');
+        $id = (int) ($data['id'] ?? 0);
+        $payload = ['nama_sekolah'=>$nama,'jenjang'=>$jenjang,'alamat'=>trim((string)($data['alamat']??'')) ?: null,'diperbarui_pada'=>date('Y-m-d H:i:s')];
+        if ($id > 0) {
+            if (!$this->milik('home_rapor_sekolah',$id,$penggunaId,$workspaceId)) throw new RuntimeException('Sekolah tidak ditemukan.');
+            $this->db->table('home_rapor_sekolah')->where('id',$id)->update($payload);
+            return $id;
+        }
+        $payload += ['pengguna_id'=>$penggunaId,'workspace_id'=>$workspaceId,'status_aktif'=>1,'dibuat_pada'=>date('Y-m-d H:i:s')];
+        $this->db->table('home_rapor_sekolah')->insert($payload);
+        return (int)$this->db->insertID();
+    }
+
+    public function simpanKelas(array $data, int $penggunaId, int $workspaceId): int
+    {
+        $sekolahId=(int)($data['sekolah_id']??0); $nama=trim((string)($data['nama_kelas']??''));
+        if (!$this->milik('home_rapor_sekolah',$sekolahId,$penggunaId,$workspaceId)) throw new InvalidArgumentException('Sekolah tidak valid.');
+        if ($nama==='' || mb_strlen($nama)>100) throw new InvalidArgumentException('Nama kelas wajib diisi (maksimal 100 karakter).');
+        $id=(int)($data['id']??0);
+        $payload=['nama_kelas'=>$nama,'tingkat'=>trim((string)($data['tingkat']??''))?:null,'diperbarui_pada'=>date('Y-m-d H:i:s')];
+        if($id>0){
+            if(!$this->milik('home_rapor_kelas',$id,$penggunaId,$workspaceId)) throw new RuntimeException('Kelas tidak ditemukan.');
+            $this->db->table('home_rapor_kelas')->where('id',$id)->update($payload); return $id;
+        }
+        $payload+=['pengguna_id'=>$penggunaId,'workspace_id'=>$workspaceId,'sekolah_id'=>$sekolahId,'status_aktif'=>1,'dibuat_pada'=>date('Y-m-d H:i:s')];
+        $this->db->table('home_rapor_kelas')->insert($payload); return (int)$this->db->insertID();
+    }
+
+    public function simpanMataPelajaran(array $data, int $penggunaId, int $workspaceId): int
+    {
+        $sekolahId=(int)($data['sekolah_id']??0); $nama=trim((string)($data['nama_mata_pelajaran']??''));
+        if(!$this->milik('home_rapor_sekolah',$sekolahId,$penggunaId,$workspaceId)) throw new InvalidArgumentException('Sekolah tidak valid.');
+        if($nama==='' || mb_strlen($nama)>120) throw new InvalidArgumentException('Nama mata pelajaran wajib diisi (maksimal 120 karakter).');
+        $id=(int)($data['id']??0);
+        $payload=['nama_mata_pelajaran'=>$nama,'kelompok'=>trim((string)($data['kelompok']??''))?:null,'urutan'=>(int)($data['urutan']??0),'diperbarui_pada'=>date('Y-m-d H:i:s')];
+        if($id>0){
+            if(!$this->milik('home_rapor_mata_pelajaran',$id,$penggunaId,$workspaceId)) throw new RuntimeException('Mata pelajaran tidak ditemukan.');
+            $this->db->table('home_rapor_mata_pelajaran')->where('id',$id)->update($payload); return $id;
+        }
+        $payload+=['pengguna_id'=>$penggunaId,'workspace_id'=>$workspaceId,'sekolah_id'=>$sekolahId,'status_aktif'=>1,'dibuat_pada'=>date('Y-m-d H:i:s')];
+        $this->db->table('home_rapor_mata_pelajaran')->insert($payload); return (int)$this->db->insertID();
+    }
+
+    public function simpanTahunAjaran(array $data, int $penggunaId, int $workspaceId): int
+    {
+        $mulai=(int)($data['tahun_mulai']??0); $selesai=(int)($data['tahun_selesai']??0);
+        if($mulai<2000 || $mulai>2100 || $selesai!==$mulai+1) throw new InvalidArgumentException('Tahun ajaran harus berurutan, misalnya 2026–2027.');
+        $label=$mulai.' / '.$selesai; $id=(int)($data['id']??0);
+        $payload=['tahun_mulai'=>$mulai,'tahun_selesai'=>$selesai,'label'=>$label,'diperbarui_pada'=>date('Y-m-d H:i:s')];
+        if($id>0){
+            if(!$this->milik('home_rapor_tahun_ajaran',$id,$penggunaId,$workspaceId)) throw new RuntimeException('Tahun ajaran tidak ditemukan.');
+            $this->db->table('home_rapor_tahun_ajaran')->where('id',$id)->update($payload); return $id;
+        }
+        $payload+=['pengguna_id'=>$penggunaId,'workspace_id'=>$workspaceId,'status_aktif'=>1,'dibuat_pada'=>date('Y-m-d H:i:s')];
+        $this->db->table('home_rapor_tahun_ajaran')->insert($payload); return (int)$this->db->insertID();
+    }
+
+    public function dataSekolah(int $sekolahId, int $penggunaId, int $workspaceId): array
+    {
+        if(!$this->milik('home_rapor_sekolah',$sekolahId,$penggunaId,$workspaceId)) throw new RuntimeException('Sekolah tidak ditemukan.');
+        return [
+            'kelas'=>$this->db->table('home_rapor_kelas')->where('sekolah_id',$sekolahId)->where('pengguna_id',$penggunaId)->where('workspace_id',$workspaceId)->where('status_aktif',1)->orderBy('nama_kelas')->get()->getResultArray(),
+            'mata_pelajaran'=>$this->db->table('home_rapor_mata_pelajaran')->where('sekolah_id',$sekolahId)->where('pengguna_id',$penggunaId)->where('workspace_id',$workspaceId)->where('status_aktif',1)->orderBy('urutan')->orderBy('nama_mata_pelajaran')->get()->getResultArray(),
+        ];
+    }
+
+    public function simpanRiwayat(array $data, int $penggunaId, int $workspaceId): int
+    {
+        $anakId=(int)($data['anak_id']??0); $sekolahId=(int)($data['sekolah_id']??0);
+        $kelasId=(int)($data['kelas_id']??0); $tahunId=(int)($data['tahun_ajaran_id']??0);
+        $semester=(string)($data['semester']??'');
+        if(!$this->milik('home_rapor_anak',$anakId,$penggunaId,$workspaceId) || !$this->milik('home_rapor_sekolah',$sekolahId,$penggunaId,$workspaceId) || !$this->milik('home_rapor_kelas',$kelasId,$penggunaId,$workspaceId) || !$this->milik('home_rapor_tahun_ajaran',$tahunId,$penggunaId,$workspaceId)) throw new InvalidArgumentException('Anak, sekolah, kelas, atau tahun ajaran tidak valid.');
+        if(!in_array($semester,['Ganjil','Genap'],true)) throw new InvalidArgumentException('Semester tidak valid.');
+        $kelas=$this->db->table('home_rapor_kelas')->where('id',$kelasId)->where('sekolah_id',$sekolahId)->countAllResults();
+        if(!$kelas) throw new InvalidArgumentException('Kelas tidak termasuk sekolah yang dipilih.');
+        $duplikat=$this->db->table('home_rapor_riwayat_pendidikan')->where('anak_id',$anakId)->where('tahun_ajaran_id',$tahunId)->where('semester',$semester)->where('pengguna_id',$penggunaId)->where('workspace_id',$workspaceId)->countAllResults();
+        if($duplikat) throw new InvalidArgumentException('Riwayat pendidikan untuk anak, tahun ajaran, dan semester tersebut sudah ada.');
+        $this->db->table('home_rapor_riwayat_pendidikan')->insert([
+            'pengguna_id'=>$penggunaId,'workspace_id'=>$workspaceId,'anak_id'=>$anakId,'sekolah_id'=>$sekolahId,'kelas_id'=>$kelasId,'tahun_ajaran_id'=>$tahunId,'semester'=>$semester,'status_aktif'=>1,'catatan'=>trim((string)($data['catatan']??''))?:null,'dibuat_pada'=>date('Y-m-d H:i:s')
+        ]);
+        return (int)$this->db->insertID();
+    }
+
+    public function simpanNilaiAsas(int $riwayatId, array $nilai, int $penggunaId, int $workspaceId): int
+    {
+        if(!$this->milik('home_rapor_riwayat_pendidikan',$riwayatId,$penggunaId,$workspaceId)) throw new RuntimeException('Riwayat pendidikan tidak ditemukan.');
+        if(!$nilai) throw new InvalidArgumentException('Masukkan minimal satu nilai mata pelajaran.');
+        $riwayat=$this->db->table('home_rapor_riwayat_pendidikan')->where('id',$riwayatId)->get()->getRowArray();
+        $this->db->transBegin();
+        try {
+            $rapor=$this->db->table('home_rapor')->where('riwayat_pendidikan_id',$riwayatId)->where('pengguna_id',$penggunaId)->where('workspace_id',$workspaceId)->get()->getRowArray();
+            if(!$rapor){
+                $this->db->table('home_rapor')->insert(['pengguna_id'=>$penggunaId,'workspace_id'=>$workspaceId,'riwayat_pendidikan_id'=>$riwayatId,'jenis_penilaian'=>'ASAS','dibuat_pada'=>date('Y-m-d H:i:s')]);
+                $raporId=(int)$this->db->insertID();
+            } else $raporId=(int)$rapor['id'];
+            foreach($nilai as $mapelId=>$angka){
+                $mapelId=(int)$mapelId;
+                if(!$this->milik('home_rapor_mata_pelajaran',$mapelId,$penggunaId,$workspaceId)) throw new InvalidArgumentException('Mata pelajaran tidak valid.');
+                $mapel=$this->db->table('home_rapor_mata_pelajaran')->where('id',$mapelId)->where('sekolah_id',$riwayat['sekolah_id'])->countAllResults();
+                if(!$mapel) throw new InvalidArgumentException('Mata pelajaran tidak sesuai dengan sekolah pada riwayat pendidikan.');
+                if(!is_numeric($angka) || (float)$angka<0 || (float)$angka>100) throw new InvalidArgumentException('Nilai ASAS harus berada pada rentang 0 sampai 100.');
+                $ada=$this->db->table('home_rapor_nilai')->where('rapor_id',$raporId)->where('mata_pelajaran_id',$mapelId)->countAllResults();
+                $baris=['pengguna_id'=>$penggunaId,'workspace_id'=>$workspaceId,'rapor_id'=>$raporId,'mata_pelajaran_id'=>$mapelId,'nilai'=>number_format((float)$angka,2,'.',''),'diperbarui_pada'=>date('Y-m-d H:i:s')];
+                if($ada) $this->db->table('home_rapor_nilai')->where('rapor_id',$raporId)->where('mata_pelajaran_id',$mapelId)->update($baris);
+                else { $baris['dibuat_pada']=date('Y-m-d H:i:s'); $this->db->table('home_rapor_nilai')->insert($baris); }
+            }
+            if($this->db->transStatus()===false) throw new RuntimeException('Penyimpanan nilai ASAS gagal.');
+            $this->db->transCommit();
+            return $raporId;
+        } catch (\\Throwable $e) {
+            $this->db->transRollback();
+            throw $e;
+        }
+    }
+
+    public function daftarRiwayat(int $anakId, int $penggunaId, int $workspaceId): array
+    {
+        if(!$this->milik('home_rapor_anak',$anakId,$penggunaId,$workspaceId)) throw new RuntimeException('Data anak tidak ditemukan.');
+        return $this->db->table('home_rapor_riwayat_pendidikan rp')
+            ->select('rp.id, rp.semester, ta.label AS tahun_ajaran, s.nama_sekolah, k.nama_kelas, rp.sekolah_id, rp.kelas_id')
+            ->join('home_rapor_tahun_ajaran ta','ta.id = rp.tahun_ajaran_id')
+            ->join('home_rapor_sekolah s','s.id = rp.sekolah_id')
+            ->join('home_rapor_kelas k','k.id = rp.kelas_id')
+            ->where('rp.anak_id',$anakId)->where('rp.pengguna_id',$penggunaId)->where('rp.workspace_id',$workspaceId)
+            ->orderBy('ta.tahun_mulai','DESC')->orderBy('rp.semester','ASC')->get()->getResultArray();
+    }
+
+    public function daftarNilai(int $riwayatId, int $penggunaId, int $workspaceId): array
+    {
+        if(!$this->milik('home_rapor_riwayat_pendidikan',$riwayatId,$penggunaId,$workspaceId)) throw new RuntimeException('Riwayat pendidikan tidak ditemukan.');
+        $riwayat=$this->db->table('home_rapor_riwayat_pendidikan')->where('id',$riwayatId)->get()->getRowArray();
+        return $this->db->table('home_rapor r')
+            ->select('r.id AS rapor_id, n.mata_pelajaran_id, mp.nama_mata_pelajaran, n.nilai, n.catatan')
+            ->join('home_rapor_nilai n','n.rapor_id = r.id','left')
+            ->join('home_rapor_mata_pelajaran mp','mp.id = n.mata_pelajaran_id','left')
+            ->where('r.riwayat_pendidikan_id',$riwayatId)->where('r.pengguna_id',$penggunaId)->where('r.workspace_id',$workspaceId)
+            ->get()->getResultArray();
+    }
 }
