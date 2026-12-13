@@ -157,12 +157,13 @@ class RaporAnakController extends BaseController
 
     public function ubahStatus(string $jenis, int $id): ResponseInterface
     {
-        if (!$this->boleh('hapus')) {
-            return $this->json(['berhasil' => false, 'pesan' => 'Anda tidak memiliki izin menonaktifkan data master.'], 403);
+        $data = $this->payload();
+        $status = (int) ($data['status_aktif'] ?? -1);
+        $izin = $status === 1 ? 'ubah' : 'hapus';
+        if (!$this->boleh($izin)) {
+            return $this->json(['berhasil' => false, 'pesan' => $status === 1 ? 'Anda tidak memiliki izin mengaktifkan kembali data.' : 'Anda tidak memiliki izin menonaktifkan data.'], 403);
         }
         try {
-            $data = $this->payload();
-            $status = (int) ($data['status_aktif'] ?? -1);
             [$penggunaId, $workspaceId] = $this->identitas();
             (new LayananRaporAnak())->ubahStatus($jenis, $id, $status, $penggunaId, $workspaceId);
             return $this->json([
