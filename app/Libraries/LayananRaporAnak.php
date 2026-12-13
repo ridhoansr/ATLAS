@@ -29,14 +29,26 @@ class LayananRaporAnak
                 ->select('id, nama_anak, jenis_kelamin, tanggal_lahir')
                 ->where('pengguna_id', $penggunaId)->where('workspace_id', $workspaceId)
                 ->where('status_aktif', 1)->orderBy('nama_anak', 'ASC')->get()->getResultArray(),
+            'anak_nonaktif' => $this->db->table('home_rapor_anak')
+                ->select('id, nama_anak, jenis_kelamin, tanggal_lahir')
+                ->where('pengguna_id', $penggunaId)->where('workspace_id', $workspaceId)
+                ->where('status_aktif', 0)->orderBy('nama_anak', 'ASC')->get()->getResultArray(),
             'sekolah' => $this->db->table('home_rapor_sekolah')
                 ->select('id, nama_sekolah, jenjang')
                 ->where('pengguna_id', $penggunaId)->where('workspace_id', $workspaceId)
                 ->where('status_aktif', 1)->orderBy('nama_sekolah', 'ASC')->get()->getResultArray(),
+            'sekolah_nonaktif' => $this->db->table('home_rapor_sekolah')
+                ->select('id, nama_sekolah, jenjang')
+                ->where('pengguna_id', $penggunaId)->where('workspace_id', $workspaceId)
+                ->where('status_aktif', 0)->orderBy('nama_sekolah', 'ASC')->get()->getResultArray(),
             'tahun_ajaran' => $this->db->table('home_rapor_tahun_ajaran')
                 ->select('id, label, tahun_mulai, tahun_selesai')
                 ->where('pengguna_id', $penggunaId)->where('workspace_id', $workspaceId)
                 ->where('status_aktif', 1)->orderBy('tahun_mulai', 'DESC')->get()->getResultArray(),
+            'tahun_ajaran_nonaktif' => $this->db->table('home_rapor_tahun_ajaran')
+                ->select('id, label, tahun_mulai, tahun_selesai')
+                ->where('pengguna_id', $penggunaId)->where('workspace_id', $workspaceId)
+                ->where('status_aktif', 0)->orderBy('tahun_mulai', 'DESC')->get()->getResultArray(),
         ];
     }
 
