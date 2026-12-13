@@ -398,6 +398,79 @@ class LayananRaporAnak
         ];
     }
 
+    /**
+     * Menyediakan tren rata-rata nilai ASAS per kelas untuk satu anak dan satu sekolah.
+     * Nilai dihitung dari seluruh mata pelajaran pada semester Ganjil dan Genap.
+     */
+    public function dataTrenNilaiAnak(int $anakId, int $sekolahId, int $penggunaId, int $workspaceId): array
+    {
+        if ($anakId < 1 || !$this->milik('home_rapor_anak', $anakId, $penggunaId, $workspaceId)) {
+            throw new InvalidArgumentException('Pilihan anak tidak valid.');
+        }
+        if ($sekolahId < 1 || !$this->milik('home_rapor_sekolah', $sekolahId, $penggunaId, $workspaceId)) {
+            throw new InvalidArgumentException('Pilihan sekolah tidak valid.');
+        }
+
+        $sekolah = $this->db->table('home_rapor_sekolah')
+            ->select('id, jenjang')->where('id', $sekolahId)
+            ->where('pengguna_id', $penggunaId)->where('workspace_id', $workspaceId)
+            ->get()->getRowArray();
+        if (!$sekolah) {
+            throw new RuntimeException('Data sekolah tidak ditemukan.');
+        }
+
+        // Sumbu X selalu mengambil seluruh kelas aktif dari master sekolah terpilih.
+        $kelas = $this->db->table('home_rapor_kelas')
+            ->select('id, nama_kelas')->where('sekolah_id', $sekolahId)
+            ->where('pengguna_id', $penggunaId)->where('workspace_id', $workspaceId)
+            ->where('status_aktif', 1)->orderBy('urutan')->orderBy('nama_kelas')
+            ->get()->getResultArray();
+
+        $nilaiPerKelas = [];
+        if ($kelas) {
+            $kelasIds = array_map(static fn($item) => (int) $item['id'], $kelas);
+            $rows = $this->db->table('home_rapor_riwayat_pendidikan rp')
+                ->select('rp.kelas_id, n.nilai')
+                ->join('home_rapor r', "r.riwayat_pendidikan_id=rp.id AND r.jenis_penilaian='ASAS' AND r.pengguna_id=" . $penggunaId . " AND r.workspace_id=" . $workspaceId, 'left')
+                ->join('home_rapor_nilai n', 'n.rapor_id=r.id AND n.pengguna_id=' . $penggunaId . ' AND n.workspace_id=' . $workspaceId, 'left')
+                ->where('rp.anak_id', $anakId)->where('rp.sekolah_id', $sekolahId)
+                ->whereIn('rp.kelas_id', $kelasIds)->whereIn('rp.semester', ['Ganjil', 'Genap'])
+                ->where('rp.pengguna_id', $penggunaId)->where('rp.workspace_id', $workspaceId)
+                ->get()->getResultArray();
+
+            foreach ($rows as $row) {
+                if ($row['nilai'] === null) continue;
+                $id = (int) $row['kelas_id'];
+                $nilaiPerKelas[$id] ??= [];
+                $nilaiPerKelas[$id][] = (float) $row['nilai'];
+            }
+        }
+
+        $labels = [];
+        $values = [];
+        foreach ($kelas as $item) {
+            $id = (int) $item['id'];
+            $labels[] = $item['nama_kelas'];
+            $nilai = $nilaiPerKelas[$id] ?? [];
+            $values[] = count($nilai) ? round(array_sum($nilai) / count($nilai), 2) : null;
+        }
+
+        $anak = $this->db->table('home_rapor_anak')->select('nama_anak')->where('id', $anakId)
+            ->where('pengguna_id', $penggunaId)->where('workspace_id', $workspaceId)->get()->getRowArray();
+
+        return [
+            'label' => $labels,
+            'seri' => [[
+                'anak_id' => $anakId,
+                'nama_anak' => $anak['nama_anak'] ?? 'Anak',
+                'data' => $values,
+            ]],
+            'jumlah_data' => array_sum(array_map('count', $nilaiPerKelas)),
+            'jenjang' => $sekolah['jenjang'],
+            'keterangan' => 'Rata-rata seluruh mata pelajaran dari nilai ASAS Semester Ganjil dan Genap per kelas.',
+        ];
+    }
+
     public function dataAnalisis(array $filter, int $penggunaId, int $workspaceId): array
     {
         $anakIds = array_values(array_unique(array_filter(array_map('intval',(array)($filter['anak_ids']??[])),static fn($id)=>$id>0)));
