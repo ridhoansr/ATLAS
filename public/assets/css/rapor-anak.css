@@ -105,3 +105,11 @@
     drop-shadow(0 2px 2px rgba(8,35,55,.28))
     drop-shadow(0 4px 5px rgba(25,100,140,.20));
 }
+
+
+/* Box grafik sepenuhnya tanpa latar */
+.rapor-chart-wrap{
+  background:transparent !important;
+  background-image:none !important;
+  box-shadow:none !important;
+}
