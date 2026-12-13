@@ -391,7 +391,7 @@ class LayananRaporAnak
     {
         return [
             'anak' => $this->db->table('home_rapor_anak')->select('id, nama_anak')->where('pengguna_id',$penggunaId)->where('workspace_id',$workspaceId)->where('status_aktif',1)->orderBy('nama_anak')->get()->getResultArray(),
-            'sekolah' => $this->db->table('home_rapor_sekolah')->select('id, nama_sekolah')->where('pengguna_id',$penggunaId)->where('workspace_id',$workspaceId)->orderBy('nama_sekolah')->get()->getResultArray(),
+            'sekolah' => $this->db->table('home_rapor_sekolah')->select('id, nama_sekolah, jenjang')->where('pengguna_id',$penggunaId)->where('workspace_id',$workspaceId)->orderBy('nama_sekolah')->get()->getResultArray(),
             'tahun_ajaran' => $this->db->table('home_rapor_tahun_ajaran')->select('id, label, tahun_mulai')->where('pengguna_id',$penggunaId)->where('workspace_id',$workspaceId)->orderBy('tahun_mulai','DESC')->get()->getResultArray(),
             'kelas' => $this->db->table('home_rapor_kelas')->select('id, nama_kelas, sekolah_id')->where('pengguna_id',$penggunaId)->where('workspace_id',$workspaceId)->orderBy('nama_kelas')->get()->getResultArray(),
             'mata_pelajaran' => $this->db->table('home_rapor_mata_pelajaran')->select('id, nama_mata_pelajaran, sekolah_id')->where('pengguna_id',$penggunaId)->where('workspace_id',$workspaceId)->orderBy('urutan')->orderBy('nama_mata_pelajaran')->get()->getResultArray(),
