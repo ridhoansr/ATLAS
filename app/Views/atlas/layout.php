@@ -25,6 +25,7 @@
     <link href="<?= base_url('assets/bootstrap-icons/bootstrap-icons.min.css') ?>?v=1.13.2" rel="stylesheet">
     <link href="<?= base_url('assets/overlayscrollbars/css/overlayscrollbars.min.css') ?>?v=2.17.1" rel="stylesheet">
     <link href="<?= base_url('assets/sweetalert2/sweetalert2.min.css') ?>?v=11.26.26" rel="stylesheet">
+    <link href="<?= base_url('assets/css/rapor-anak.css') ?>?v=1.0.0" rel="stylesheet">
     <style>
         :root{--atlas-navy:#172b4d;--atlas-blue:#24466d;--atlas-cyan:#32b8cf;--atlas-surface:#f3f6fa}
         body{background:var(--atlas-surface)}
@@ -139,6 +140,7 @@
                     <li class="nav-item"><a href="<?= site_url('home/keuangan/transaksi') ?>" class="nav-link<?= str_starts_with(trim(uri_string(), '/'), 'home/keuangan/transaksi') ? ' active' : '' ?>"><i class="nav-icon bi bi-receipt"></i><p>Transaksi Keuangan</p></a></li>
                     <li class="nav-item"><a href="<?= site_url('home/keuangan/kategori') ?>" class="nav-link<?= str_starts_with(trim(uri_string(), '/'), 'home/keuangan/kategori') ? ' active' : '' ?>"><i class="nav-icon bi bi-tags"></i><p>Kategori Keuangan</p></a></li>
                     <li class="nav-item"><a href="<?= site_url('home/daftar-belanja') ?>" class="nav-link<?= str_starts_with(trim(uri_string(), '/'), 'home/daftar-belanja') ? ' active' : '' ?>"><i class="nav-icon bi bi-cart-check"></i><p>Daftar Belanja</p></a></li>
+                    <li class="nav-item"><a href="<?= site_url('home/rapor') ?>" class="nav-link<?= str_starts_with(trim(uri_string(), '/'), 'home/rapor') ? ' active' : '' ?>"><i class="nav-icon bi bi-mortarboard"></i><p>Rapor Anak</p></a></li>
                     <?php endif ?>
                     <?php if (session()->get('workspace_kode') === 'OFFICE'): ?>
                     <li class="nav-header">MODUL OFFICE</li>
