@@ -387,6 +387,54 @@ class LayananRaporAnak
             ->where('r.riwayat_pendidikan_id',$riwayatId)->where('r.pengguna_id',$penggunaId)->where('r.workspace_id',$workspaceId)
             ->get()->getResultArray();
     }
+    public function opsiAnalisis(int $penggunaId, int $workspaceId): array
+    {
+        return [
+            'anak' => $this->db->table('home_rapor_anak')->select('id, nama_anak')->where('pengguna_id',$penggunaId)->where('workspace_id',$workspaceId)->where('status_aktif',1)->orderBy('nama_anak')->get()->getResultArray(),
+            'sekolah' => $this->db->table('home_rapor_sekolah')->select('id, nama_sekolah')->where('pengguna_id',$penggunaId)->where('workspace_id',$workspaceId)->orderBy('nama_sekolah')->get()->getResultArray(),
+            'tahun_ajaran' => $this->db->table('home_rapor_tahun_ajaran')->select('id, label, tahun_mulai')->where('pengguna_id',$penggunaId)->where('workspace_id',$workspaceId)->orderBy('tahun_mulai','DESC')->get()->getResultArray(),
+            'kelas' => $this->db->table('home_rapor_kelas')->select('id, nama_kelas, sekolah_id')->where('pengguna_id',$penggunaId)->where('workspace_id',$workspaceId)->orderBy('nama_kelas')->get()->getResultArray(),
+            'mata_pelajaran' => $this->db->table('home_rapor_mata_pelajaran')->select('id, nama_mata_pelajaran, sekolah_id')->where('pengguna_id',$penggunaId)->where('workspace_id',$workspaceId)->orderBy('urutan')->orderBy('nama_mata_pelajaran')->get()->getResultArray(),
+        ];
+    }
+
+    public function dataAnalisis(array $filter, int $penggunaId, int $workspaceId): array
+    {
+        $anakIds = array_values(array_unique(array_filter(array_map('intval',(array)($filter['anak_ids']??[])),static fn($id)=>$id>0)));
+        if (!$anakIds) throw new InvalidArgumentException('Pilih minimal satu anak.');
+        foreach ($anakIds as $id) if (!$this->milik('home_rapor_anak',$id,$penggunaId,$workspaceId)) throw new InvalidArgumentException('Pilihan anak tidak valid.');
+        $jenis=(string)($filter['jenis_analisis']??'rata_rata');
+        $kelompok=(string)($filter['pengelompokan']??'kelas');
+        if(!in_array($jenis,['rata_rata','mata_pelajaran'],true)||!in_array($kelompok,['kelas','semester','tahun_ajaran'],true)) throw new InvalidArgumentException('Pengaturan analisis tidak valid.');
+        $mapelId=(int)($filter['mata_pelajaran_id']??0);
+        if($jenis==='mata_pelajaran'&&$mapelId<1) throw new InvalidArgumentException('Pilih mata pelajaran terlebih dahulu.');
+
+        $q=$this->db->table('home_rapor_riwayat_pendidikan rp')
+            ->select('rp.anak_id,a.nama_anak,rp.sekolah_id,s.nama_sekolah,rp.kelas_id,k.nama_kelas,rp.tahun_ajaran_id,ta.label AS tahun_ajaran,ta.tahun_mulai,rp.semester,n.nilai')
+            ->join('home_rapor_anak a','a.id=rp.anak_id')->join('home_rapor_sekolah s','s.id=rp.sekolah_id')
+            ->join('home_rapor_kelas k','k.id=rp.kelas_id')->join('home_rapor_tahun_ajaran ta','ta.id=rp.tahun_ajaran_id')
+            ->join('home_rapor r',"r.riwayat_pendidikan_id=rp.id AND r.jenis_penilaian='ASAS' AND r.pengguna_id=".$penggunaId." AND r.workspace_id=".$workspaceId,'left')
+            ->join('home_rapor_nilai n','n.rapor_id=r.id AND n.pengguna_id='.$penggunaId.' AND n.workspace_id='.$workspaceId,'left')
+            ->where('rp.pengguna_id',$penggunaId)->where('rp.workspace_id',$workspaceId)->whereIn('rp.anak_id',$anakIds);
+        foreach(['sekolah_id'=>'rp.sekolah_id','kelas_id'=>'rp.kelas_id','tahun_ajaran_id'=>'rp.tahun_ajaran_id'] as $key=>$col){$v=(int)($filter[$key]??0);if($v>0)$q->where($col,$v);}
+        $semester=(string)($filter['semester']??'');if(in_array($semester,['Ganjil','Genap'],true))$q->where('rp.semester',$semester);
+        if($jenis==='mata_pelajaran')$q->where('n.mata_pelajaran_id',$mapelId);
+        $rows=$q->orderBy('ta.tahun_mulai')->orderBy('rp.semester')->orderBy('k.nama_kelas')->get()->getResultArray();
+
+        $groups=[];
+        foreach($rows as $r){
+            if($r['nilai']===null)continue;
+            if($kelompok==='kelas'){$key='k'.$r['kelas_id'];$label=$r['nama_kelas'];$order=(int)$r['tahun_mulai']*100+($r['semester']==='Genap'?2:1);}
+            elseif($kelompok==='semester'){$key='t'.$r['tahun_ajaran_id'].'-'.$r['semester'];$label=$r['tahun_ajaran'].' • '.$r['semester'];$order=(int)$r['tahun_mulai']*100+($r['semester']==='Genap'?2:1);}
+            else{$key='t'.$r['tahun_ajaran_id'];$label=$r['tahun_ajaran'];$order=(int)$r['tahun_mulai'];}
+            $id=(int)$r['anak_id'];$groups[$key]??=['label'=>$label,'order'=>$order,'values'=>[]];$groups[$key]['values'][$id][]=(float)$r['nilai'];
+        }
+        uasort($groups,static fn($a,$b)=>$a['order']<=>$b['order']);
+        $names=[];foreach($rows as $r)$names[(int)$r['anak_id']]=$r['nama_anak'];
+        $series=[];foreach($anakIds as $id){$values=[];foreach($groups as $g){$v=$g['values'][$id]??[];$values[]=count($v)?round(array_sum($v)/count($v),2):null;}$series[]=['anak_id'=>$id,'nama_anak'=>$names[$id]??('Anak '.$id),'data'=>$values];}
+        return ['label'=>array_values(array_map(static fn($g)=>$g['label'],$groups)),'seri'=>$series,'jumlah_data'=>count($rows),'jenis_analisis'=>$jenis,'pengelompokan'=>$kelompok];
+    }
+
     /**
      * Mengaktifkan atau menonaktifkan data master tanpa menghapus riwayat.
      */
