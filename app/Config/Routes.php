@@ -150,7 +150,16 @@ $routes->group('', ['filter' => 'autentikasi'], static function (RouteCollection
         $routes->get('rapor', 'RaporAnakController::index', ['filter' => 'izin:rapor.lihat']);
         $routes->get('rapor/data', 'RaporAnakController::data', ['filter' => 'izin:rapor.lihat']);
         $routes->get('rapor/sekolah/(:num)/kelas', 'RaporAnakController::kelas/$1', ['filter' => 'izin:rapor.lihat']);
-        $routes->post('rapor/anak/simpan', 'RaporAnakController::simpanAnak', ['filter' => 'izin:rapor.tambah']);
+        $routes->get('rapor/sekolah/(:num)/data', 'RaporAnakController::dataSekolah/$1', ['filter' => 'izin:rapor.lihat']);
+        $routes->get('rapor/anak/(:num)/riwayat', 'RaporAnakController::riwayatAnak/$1', ['filter' => 'izin:rapor.lihat']);
+        $routes->get('rapor/riwayat/(:num)/nilai', 'RaporAnakController::nilai/$1', ['filter' => 'izin:rapor.lihat']);
+        $routes->post('rapor/anak/simpan', 'RaporAnakController::simpanAnak');
+        $routes->post('rapor/sekolah/simpan', 'RaporAnakController::simpanSekolah', ['filter' => 'izin:rapor.tambah']);
+        $routes->post('rapor/kelas/simpan', 'RaporAnakController::simpanKelas', ['filter' => 'izin:rapor.tambah']);
+        $routes->post('rapor/mata-pelajaran/simpan', 'RaporAnakController::simpanMataPelajaran', ['filter' => 'izin:rapor.tambah']);
+        $routes->post('rapor/tahun-ajaran/simpan', 'RaporAnakController::simpanTahunAjaran', ['filter' => 'izin:rapor.tambah']);
+        $routes->post('rapor/riwayat/simpan', 'RaporAnakController::simpanRiwayat', ['filter' => 'izin:rapor.tambah']);
+        $routes->post('rapor/riwayat/(:num)/nilai', 'RaporAnakController::simpanNilai/$1', ['filter' => 'izin:rapor.ubah']);
 
         // Modul Daftar Belanja Bulanan HOME hasil adaptasi Saku Baiman.
         $routes->get('daftar-belanja', 'DaftarBelanjaHomeController::index', ['filter' => 'izin:belanja.lihat']);
