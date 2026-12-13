@@ -169,3 +169,21 @@
   .rapor-chart,.rapor-chart-wrap .rapor-chart{min-height:500px !important}
   .rapor-svg-chart{height:500px !important;min-height:500px !important}
 }
+
+
+/* Grafik selalu menggunakan seluruh lebar kontainer; tinggi tetap 500px */
+.rapor-dashboard .rapor-chart-wrap,
+.rapor-dashboard .rapor-chart,
+.rapor-dashboard .rapor-svg-chart{
+  width:100% !important;
+  max-width:none !important;
+}
+.rapor-dashboard .rapor-chart-wrap{
+  display:block !important;
+}
+.rapor-dashboard .rapor-svg-chart{
+  display:block !important;
+  height:500px !important;
+  min-height:500px !important;
+  max-height:500px !important;
+}
