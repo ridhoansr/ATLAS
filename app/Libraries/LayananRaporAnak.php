@@ -423,7 +423,7 @@ class LayananRaporAnak
         $kelas = $this->db->table('home_rapor_kelas')
             ->select('id, nama_kelas')->where('sekolah_id', $sekolahId)
             ->where('pengguna_id', $penggunaId)->where('workspace_id', $workspaceId)
-            ->where('status_aktif', 1)->orderBy('urutan')->orderBy('nama_kelas')
+            ->where('status_aktif', 1)->orderBy('tingkat')->orderBy('nama_kelas')
             ->get()->getResultArray();
 
         $nilaiPerKelas = [];
