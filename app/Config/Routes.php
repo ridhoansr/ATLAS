@@ -126,6 +126,37 @@ $routes->group('', ['filter' => 'autentikasi'], static function (RouteCollection
         $routes->post('saving/tutup-buku', 'SavingController::tutupBuku', ['filter' => 'izin:saving.tutup_buku']);
     });
 
+    // Modul HOME: keuangan pribadi dan rumah tangga.
+    $routes->group('home', ['filter' => 'workspace:HOME'], static function (RouteCollection $routes): void {
+        $routes->get('keuangan', 'KeuanganHomeController::index', ['filter' => 'izin:keuangan.lihat']);
+        $routes->get('keuangan/data', 'KeuanganHomeController::data', ['filter' => 'izin:keuangan.lihat']);
+        $routes->get('keuangan/transaksi', 'TransaksiKeuanganHomeController::index', ['filter' => 'izin:keuangan.lihat']);
+        $routes->get('keuangan/transaksi/data', 'TransaksiKeuanganHomeController::data', ['filter' => 'izin:keuangan.lihat']);
+        $routes->get('keuangan/transaksi/tambah', 'TransaksiKeuanganHomeController::tambah', ['filter' => 'izin:keuangan.tambah']);
+        $routes->get('keuangan/transaksi/(:num)/edit', 'TransaksiKeuanganHomeController::edit/$1', ['filter' => 'izin:keuangan.ubah']);
+        $routes->get('keuangan/transaksi/rincian/(:num)', 'TransaksiKeuanganHomeController::halamanDetail/$1', ['filter' => 'izin:keuangan.lihat']);
+        $routes->get('keuangan/transaksi/formulir', 'TransaksiKeuanganHomeController::formulir');
+        $routes->get('keuangan/transaksi/detail/(:num)', 'TransaksiKeuanganHomeController::detail/$1', ['filter' => 'izin:keuangan.lihat']);
+        $routes->get('keuangan/transaksi/bukti/(:num)', 'TransaksiKeuanganHomeController::bukti/$1', ['filter' => 'izin:keuangan.lihat']);
+        $routes->post('keuangan/transaksi/simpan', 'TransaksiKeuanganHomeController::simpan');
+        $routes->post('keuangan/transaksi/hapus/(:num)', 'TransaksiKeuanganHomeController::hapus/$1', ['filter' => 'izin:keuangan.hapus']);
+        $routes->get('keuangan/kategori', 'KategoriKeuanganHomeController::index', ['filter' => 'izin:keuangan.lihat']);
+        $routes->get('keuangan/kategori/data', 'KategoriKeuanganHomeController::data', ['filter' => 'izin:keuangan.lihat']);
+        $routes->post('keuangan/kategori/simpan', 'KategoriKeuanganHomeController::simpanKategori', ['filter' => 'izin:keuangan.ubah']);
+        $routes->post('keuangan/subkategori/simpan', 'KategoriKeuanganHomeController::simpanSubkategori', ['filter' => 'izin:keuangan.ubah']);
+        $routes->post('keuangan/master/status/(:segment)/(:num)', 'KategoriKeuanganHomeController::status/$1/$2', ['filter' => 'izin:keuangan.ubah']);
+
+        // Modul Daftar Belanja Bulanan HOME hasil adaptasi Saku Baiman.
+        $routes->get('daftar-belanja', 'DaftarBelanjaHomeController::index', ['filter' => 'izin:belanja.lihat']);
+        $routes->post('daftar-belanja/buka-kunci', 'DaftarBelanjaHomeController::bukaKunci', ['filter' => 'izin:belanja.ubah']);
+        $routes->post('daftar-belanja/kunci', 'DaftarBelanjaHomeController::kunci', ['filter' => 'izin:belanja.lihat']);
+        $routes->post('daftar-belanja/status/(:num)', 'DaftarBelanjaHomeController::status/$1', ['filter' => 'izin:belanja.ubah']);
+        $routes->post('daftar-belanja/item/(:num)', 'DaftarBelanjaHomeController::ubahItem/$1', ['filter' => 'izin:belanja.ubah']);
+        $routes->post('daftar-belanja/produk/simpan', 'DaftarBelanjaHomeController::simpanProduk');
+        $routes->post('daftar-belanja/produk/(:num)', 'DaftarBelanjaHomeController::nonaktifkanProduk/$1', ['filter' => 'izin:belanja.hapus']);
+        $routes->post('daftar-belanja/urutkan', 'DaftarBelanjaHomeController::urutkan', ['filter' => 'izin:belanja.ubah']);
+    });
+
     // Setiap area memerlukan sesi workspace yang sesuai dan validasi keanggotaan.
     $routes->get('home', 'WorkspaceAreaController::home', ['filter' => ['workspace:HOME', 'izin:beranda.lihat']]);
     $routes->get('office', 'WorkspaceAreaController::office', ['filter' => ['workspace:OFFICE', 'izin:beranda.lihat']]);
