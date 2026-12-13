@@ -66,6 +66,21 @@ class RaporAnakController extends BaseController
         }
     }
 
+    public function opsiAnalisis(): ResponseInterface
+    {
+        if(!$this->boleh('lihat'))return $this->json(['berhasil'=>false,'pesan'=>'Tidak memiliki izin.'],403);
+        try{[$u,$w]=$this->identitas();return $this->json(['berhasil'=>true,'data'=>(new LayananRaporAnak())->opsiAnalisis($u,$w)]);}
+        catch(Throwable $e){log_message('error','Opsi analisis rapor: {pesan}',['pesan'=>$e->getMessage()]);return $this->json(['berhasil'=>false,'pesan'=>'Filter analisis gagal dimuat.'],500);}
+    }
+
+    public function analisis(): ResponseInterface
+    {
+        if(!$this->boleh('lihat'))return $this->json(['berhasil'=>false,'pesan'=>'Tidak memiliki izin.'],403);
+        try{[$u,$w]=$this->identitas();$filter=$this->request->getGet()??[];$ids=$filter['anak_ids']??[];if(!is_array($ids))$ids=explode(',',(string)$ids);$filter['anak_ids']=$ids;return $this->json(['berhasil'=>true,'data'=>(new LayananRaporAnak())->dataAnalisis($filter,$u,$w)]);}
+        catch(InvalidArgumentException $e){return $this->json(['berhasil'=>false,'pesan'=>$e->getMessage()],422);}
+        catch(Throwable $e){log_message('error','Analisis rapor: {pesan}',['pesan'=>$e->getMessage()]);return $this->json(['berhasil'=>false,'pesan'=>'Data analisis gagal dimuat.'],500);}
+    }
+
     public function simpanAnak(): ResponseInterface
     {
         $data = $this->payload();
