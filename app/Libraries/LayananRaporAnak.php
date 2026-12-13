@@ -97,6 +97,15 @@ class LayananRaporAnak
             ->countAllResults() > 0;
     }
 
+
+
+    private function aktif(string $tabel, int $id, int $penggunaId, int $workspaceId): bool
+    {
+        return $this->db->table($tabel)->where('id', $id)
+            ->where('pengguna_id', $penggunaId)->where('workspace_id', $workspaceId)
+            ->where('status_aktif', 1)->countAllResults() > 0;
+    }
+
     public function simpanSekolah(array $data, int $penggunaId, int $workspaceId): int
     {
         $nama = trim((string) ($data['nama_sekolah'] ?? ''));
@@ -119,7 +128,7 @@ class LayananRaporAnak
     public function simpanKelas(array $data, int $penggunaId, int $workspaceId): int
     {
         $sekolahId=(int)($data['sekolah_id']??0); $nama=trim((string)($data['nama_kelas']??''));
-        if (!$this->milik('home_rapor_sekolah',$sekolahId,$penggunaId,$workspaceId)) throw new InvalidArgumentException('Sekolah tidak valid.');
+        if (!$this->aktif('home_rapor_sekolah',$sekolahId,$penggunaId,$workspaceId)) throw new InvalidArgumentException('Sekolah tidak valid.');
         if ($nama==='' || mb_strlen($nama)>100) throw new InvalidArgumentException('Nama kelas wajib diisi (maksimal 100 karakter).');
         $id=(int)($data['id']??0);
         $payload=['nama_kelas'=>$nama,'tingkat'=>trim((string)($data['tingkat']??''))?:null,'diperbarui_pada'=>date('Y-m-d H:i:s')];
@@ -134,7 +143,7 @@ class LayananRaporAnak
     public function simpanMataPelajaran(array $data, int $penggunaId, int $workspaceId): int
     {
         $sekolahId=(int)($data['sekolah_id']??0); $nama=trim((string)($data['nama_mata_pelajaran']??''));
-        if(!$this->milik('home_rapor_sekolah',$sekolahId,$penggunaId,$workspaceId)) throw new InvalidArgumentException('Sekolah tidak valid.');
+        if(!$this->aktif('home_rapor_sekolah',$sekolahId,$penggunaId,$workspaceId)) throw new InvalidArgumentException('Sekolah tidak valid.');
         if($nama==='' || mb_strlen($nama)>120) throw new InvalidArgumentException('Nama mata pelajaran wajib diisi (maksimal 120 karakter).');
         $id=(int)($data['id']??0);
         $payload=['nama_mata_pelajaran'=>$nama,'kelompok'=>trim((string)($data['kelompok']??''))?:null,'urutan'=>(int)($data['urutan']??0),'diperbarui_pada'=>date('Y-m-d H:i:s')];
@@ -162,7 +171,7 @@ class LayananRaporAnak
 
     public function dataSekolah(int $sekolahId, int $penggunaId, int $workspaceId): array
     {
-        if(!$this->milik('home_rapor_sekolah',$sekolahId,$penggunaId,$workspaceId)) throw new RuntimeException('Sekolah tidak ditemukan.');
+        if(!$this->aktif('home_rapor_sekolah',$sekolahId,$penggunaId,$workspaceId)) throw new RuntimeException('Sekolah tidak ditemukan atau sudah nonaktif.');
         return [
             'kelas'=>$this->db->table('home_rapor_kelas')->where('sekolah_id',$sekolahId)->where('pengguna_id',$penggunaId)->where('workspace_id',$workspaceId)->where('status_aktif',1)->orderBy('nama_kelas')->get()->getResultArray(),
             'mata_pelajaran'=>$this->db->table('home_rapor_mata_pelajaran')->where('sekolah_id',$sekolahId)->where('pengguna_id',$penggunaId)->where('workspace_id',$workspaceId)->where('status_aktif',1)->orderBy('urutan')->orderBy('nama_mata_pelajaran')->get()->getResultArray(),
@@ -174,7 +183,7 @@ class LayananRaporAnak
         $anakId=(int)($data['anak_id']??0); $sekolahId=(int)($data['sekolah_id']??0);
         $kelasId=(int)($data['kelas_id']??0); $tahunId=(int)($data['tahun_ajaran_id']??0);
         $semester=(string)($data['semester']??'');
-        if(!$this->milik('home_rapor_anak',$anakId,$penggunaId,$workspaceId) || !$this->milik('home_rapor_sekolah',$sekolahId,$penggunaId,$workspaceId) || !$this->milik('home_rapor_kelas',$kelasId,$penggunaId,$workspaceId) || !$this->milik('home_rapor_tahun_ajaran',$tahunId,$penggunaId,$workspaceId)) throw new InvalidArgumentException('Anak, sekolah, kelas, atau tahun ajaran tidak valid.');
+        if(!$this->aktif('home_rapor_anak',$anakId,$penggunaId,$workspaceId) || !$this->aktif('home_rapor_sekolah',$sekolahId,$penggunaId,$workspaceId) || !$this->aktif('home_rapor_kelas',$kelasId,$penggunaId,$workspaceId) || !$this->aktif('home_rapor_tahun_ajaran',$tahunId,$penggunaId,$workspaceId)) throw new InvalidArgumentException('Anak, sekolah, kelas, atau tahun ajaran tidak valid.');
         if(!in_array($semester,['Ganjil','Genap'],true)) throw new InvalidArgumentException('Semester tidak valid.');
         $kelas=$this->db->table('home_rapor_kelas')->where('id',$kelasId)->where('sekolah_id',$sekolahId)->countAllResults();
         if(!$kelas) throw new InvalidArgumentException('Kelas tidak termasuk sekolah yang dipilih.');
@@ -200,7 +209,7 @@ class LayananRaporAnak
             } else $raporId=(int)$rapor['id'];
             foreach($nilai as $mapelId=>$angka){
                 $mapelId=(int)$mapelId;
-                if(!$this->milik('home_rapor_mata_pelajaran',$mapelId,$penggunaId,$workspaceId)) throw new InvalidArgumentException('Mata pelajaran tidak valid.');
+                if(!$this->aktif('home_rapor_mata_pelajaran',$mapelId,$penggunaId,$workspaceId)) throw new InvalidArgumentException('Mata pelajaran tidak valid.');
                 $mapel=$this->db->table('home_rapor_mata_pelajaran')->where('id',$mapelId)->where('sekolah_id',$riwayat['sekolah_id'])->countAllResults();
                 if(!$mapel) throw new InvalidArgumentException('Mata pelajaran tidak sesuai dengan sekolah pada riwayat pendidikan.');
                 if(!is_numeric($angka) || (float)$angka<0 || (float)$angka>100) throw new InvalidArgumentException('Nilai ASAS harus berada pada rentang 0 sampai 100.');
