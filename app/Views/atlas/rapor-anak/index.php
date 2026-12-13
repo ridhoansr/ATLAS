@@ -313,8 +313,8 @@ document.addEventListener('DOMContentLoaded', function () {
         const select=document.getElementById('pilihKelasRiwayat');
         select.innerHTML='<option value="">Pilih kelas</option>'+kelas.kelas.map(x=>'<option value="'+x.id+'">'+esc(x.nama_kelas)+'</option>').join('');
     }
-    submitForm('formKelas','/kelas/simpan',async()=>{const id=document.getElementById('sekolahTerpilih').value;document.getElementById('formKelas').reset();await muatDetailSekolah(id);});
-    submitForm('formMapel','/mata-pelajaran/simpan',async()=>{const id=document.getElementById('sekolahTerpilih').value;document.getElementById('formMapel').reset();await muatDetailSekolah(id);});
+    submitForm('formKelas','/kelas/simpan',async()=>{const id=document.getElementById('sekolahTerpilih').value;const f=document.getElementById('formKelas');f.reset();f.querySelector('[name="id"]').value='';f.querySelector('button').textContent='Tambah Kelas';await muatDetailSekolah(id);});
+    submitForm('formMapel','/mata-pelajaran/simpan',async()=>{const id=document.getElementById('sekolahTerpilih').value;const f=document.getElementById('formMapel');f.reset();f.querySelector('[name="id"]').value='';f.querySelector('button').textContent='Tambah Mata Pelajaran';await muatDetailSekolah(id);});
     ['formKelas','formMapel'].forEach(id=>document.getElementById(id).addEventListener('submit',()=>{
         const sekolah=document.getElementById('sekolahTerpilih').value;
         let hidden=document.querySelector('#'+id+' input[name="sekolah_id"]');
