@@ -1,77 +1,55 @@
 <?= $this->extend('atlas/layout') ?>
-
 <?= $this->section('konten') ?>
 <div class="rapor-dashboard">
-    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
-        <div>
-            <p class="text-secondary small mb-1">WORKSPACE HOME <span class="mx-1">/</span> PENDIDIKAN</p>
-            <h4 class="fw-semibold mb-1">Dashboard Rapor</h4>
-            <p class="text-secondary mb-0">Pantau ringkasan dan perkembangan akademik anak dalam satu halaman.</p>
-        </div>
-        <a href="<?= site_url('home/rapor/kelola') ?>" class="btn btn-primary rounded-3">
-            <i class="bi bi-folder2-open me-1"></i> Kelola Data Rapor
-        </a>
-    </div>
-
-    <div class="alert alert-info border-0 rounded-4 d-flex align-items-start gap-3" role="status">
-        <i class="bi bi-info-circle-fill fs-4"></i>
-        <div>
-            <div class="fw-semibold">Dashboard sedang disiapkan</div>
-            <div class="small">Bagian ini akan menampilkan ringkasan data anak, sekolah, riwayat pendidikan, rata-rata nilai ASAS, dan grafik perkembangan nilai setelah modul Kelola Data Rapor selesai diuji.</div>
-        </div>
-    </div>
-
-    <div class="row g-3 mb-4">
-        <?php foreach ([
-            ['Anak Terdaftar', 'bi-people', 'Menunggu data'],
-            ['Sekolah', 'bi-building', 'Menunggu data'],
-            ['Riwayat Pendidikan', 'bi-journal-bookmark', 'Menunggu data'],
-            ['Rata-rata Nilai ASAS', 'bi-graph-up-arrow', 'Menunggu data'],
-        ] as [$label, $ikon, $nilai]): ?>
-            <div class="col-12 col-sm-6 col-xl-3">
-                <div class="card border-0 shadow-sm rounded-4 h-100">
-                    <div class="card-body d-flex align-items-center gap-3">
-                        <div class="rounded-3 bg-primary bg-opacity-10 text-primary d-flex align-items-center justify-content-center" style="width:48px;height:48px">
-                            <i class="bi <?= esc($ikon) ?> fs-4"></i>
-                        </div>
-                        <div class="min-w-0">
-                            <div class="small text-secondary"><?= esc($label) ?></div>
-                            <div class="fw-semibold"><?= esc($nilai) ?></div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        <?php endforeach ?>
-    </div>
-
-    <div class="row g-3">
-        <div class="col-12 col-xl-8">
-            <div class="card border-0 shadow-sm rounded-4 h-100">
-                <div class="card-header bg-transparent border-0 pt-3 px-3">
-                    <div class="fw-semibold">Perkembangan Nilai ASAS</div>
-                    <div class="small text-secondary">Grafik akan tersedia setelah data nilai siap.</div>
-                </div>
-                <div class="card-body d-flex flex-column align-items-center justify-content-center text-center py-5">
-                    <i class="bi bi-bar-chart-line text-secondary opacity-50" style="font-size:3rem"></i>
-                    <div class="fw-semibold mt-3">Belum ada visualisasi</div>
-                    <div class="small text-secondary">Grafik perkembangan nilai per semester akan ditampilkan di area ini.</div>
-                </div>
-            </div>
-        </div>
-        <div class="col-12 col-xl-4">
-            <div class="card border-0 shadow-sm rounded-4 h-100">
-                <div class="card-header bg-transparent border-0 pt-3 px-3">
-                    <div class="fw-semibold">Riwayat Pendidikan Terbaru</div>
-                    <div class="small text-secondary">Ringkasan semester terakhir setiap anak.</div>
-                </div>
-                <div class="card-body d-flex flex-column align-items-center justify-content-center text-center py-5">
-                    <i class="bi bi-journal-text text-secondary opacity-50" style="font-size:2.5rem"></i>
-                    <div class="fw-semibold mt-3">Data belum tersedia</div>
-                    <div class="small text-secondary mb-3">Riwayat pendidikan akan muncul setelah dicatat.</div>
-                    <a href="<?= site_url('home/rapor/kelola') ?>" class="btn btn-sm btn-outline-primary rounded-3">Buka Kelola Data Rapor</a>
-                </div>
-            </div>
-        </div>
-    </div>
+ <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4"><div><p class="text-secondary small mb-1">WORKSPACE HOME / PENDIDIKAN</p><h4 class="fw-semibold mb-1">Dashboard Analisis Rapor</h4><p class="text-secondary mb-0">Analisis nilai ASAS secara fleksibel berdasarkan anak, mata pelajaran, kelas, dan semester.</p></div><a href="<?= site_url('home/rapor/kelola') ?>" class="btn btn-outline-primary rounded-3"><i class="bi bi-folder2-open me-1"></i>Kelola Data Rapor</a></div>
+ <div class="alert alert-light border rounded-4 small"><i class="bi bi-info-circle text-primary me-2"></i>Rata-rata dihitung dari nilai yang tersedia. Nilai yang belum diinput tidak dianggap nol.</div>
+ <section class="card border-0 shadow-sm rounded-4 mb-4"><div class="card-header bg-transparent border-0 px-3 pt-4"><h5 class="mb-1">Section 1 — Analisis Per Anak</h5><div class="small text-secondary">Dua panel dengan filter independen.</div></div><div class="card-body"><div class="row g-3" id="panelAnalisisAnak"><div class="col-12 text-secondary">Memuat filter...</div></div></div></section>
+ <section class="card border-0 shadow-sm rounded-4 mb-4"><div class="card-header bg-transparent border-0 px-3 pt-4"><h5 class="mb-1">Section 2 — Perbandingan Kedua Anak</h5><div class="small text-secondary">Bandingkan nilai atau rata-rata kedua anak dalam pengelompokan periode yang sama.</div></div><div class="card-body">
+  <div class="row g-2 mb-3" id="filterPerbandingan">
+   <div class="col-12 col-md-4"><label class="form-label small">Jenis Analisis</label><select class="form-select" id="bJenis"><option value="rata_rata">Rata-rata semua mata pelajaran</option><option value="mata_pelajaran">Satu mata pelajaran</option></select></div>
+   <div class="col-12 col-md-4" id="bWrapMapel"><label class="form-label small">Mata Pelajaran</label><select class="form-select" id="bMapel"></select></div>
+   <div class="col-12 col-md-4"><label class="form-label small">Dikelompokkan berdasarkan</label><select class="form-select" id="bKelompok"><option value="kelas">Setiap kelas</option><option value="semester">Setiap semester</option><option value="tahun_ajaran">Setiap tahun ajaran</option></select></div>
+   <div class="col-12 col-md-4"><label class="form-label small">Sekolah</label><select class="form-select" id="bSekolah"></select></div>
+   <div class="col-12 col-md-4"><label class="form-label small">Tahun Ajaran</label><select class="form-select" id="bTahun"></select></div>
+   <div class="col-12 col-md-4"><label class="form-label small">Semester</label><select class="form-select" id="bSemester"><option value="">Semua semester</option><option>Ganjil</option><option>Genap</option></select></div>
+  </div><div class="rapor-chart-wrap"><div class="d-flex justify-content-between mb-2"><strong>Grafik perbandingan nilai</strong><span class="small text-secondary" id="bStatus">Memuat...</span></div><div class="rapor-chart" id="bChart"></div></div>
+ </div></section>
 </div>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+ const base='<?= site_url('home/rapor/analisis') ?>', opsi={};
+ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c]));
+ const options=(arr,key,label,first)=>'<option value="">'+first+'</option>'+arr.map(x=>'<option value="'+esc(x[key])+'">'+esc(x[label])+'</option>').join('');
+ async function get(url){const r=await fetch(url,{headers:{'X-Requested-With':'XMLHttpRequest'}});const j=await r.json();if(!r.ok||!j.berhasil)throw Error(j.pesan||'Permintaan gagal.');return j.data;}
+ async function data(filter){const p=new URLSearchParams();Object.entries(filter).forEach(([k,v])=>{if(Array.isArray(v))v.forEach(x=>p.append('anak_ids[]',x));else if(v!=='')p.set(k,v);});return get(base+'/data?'+p.toString());}
+ function chart(el,d,status){
+  el.replaceChildren();if(!d.label.length){el.innerHTML='<div class="rapor-chart-empty">Belum ada nilai sesuai filter.</div>';status.textContent='Tidak ada data';return;}
+  const ns='http://www.w3.org/2000/svg',w=760,h=290,p={l:42,r:18,t:18,b:55},pw=w-p.l-p.r,ph=h-p.t-p.b,svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 '+w+' '+h);svg.classList.add('rapor-svg-chart');
+  [0,20,40,60,80,100].forEach(v=>{const y=p.t+ph-(v/100)*ph,l=document.createElementNS(ns,'line');l.setAttribute('x1',p.l);l.setAttribute('x2',w-p.r);l.setAttribute('y1',y);l.setAttribute('y2',y);l.setAttribute('class','rapor-chart-grid');svg.append(l);const t=document.createElementNS(ns,'text');t.setAttribute('x',p.l-8);t.setAttribute('y',y+4);t.setAttribute('text-anchor','end');t.setAttribute('class','rapor-chart-label');t.textContent=v;svg.append(t);});
+  const colors=['#2699e8','#16a58a'];d.seri.forEach((s,si)=>{let seg=[];const flush=()=>{if(!seg.length)return;const path=document.createElementNS(ns,'path');path.setAttribute('d',seg.join(' '));path.setAttribute('fill','none');path.setAttribute('stroke',colors[si%2]);path.setAttribute('stroke-width','3');path.setAttribute('stroke-linecap','round');svg.append(path);seg=[];};s.data.forEach((v,i)=>{if(v===null){flush();return;}const x=p.l+(d.label.length===1?pw/2:i*pw/(d.label.length-1)),y=p.t+ph-(Number(v)/100)*ph;seg.push((seg.length?'L':'M')+x+','+y);const dot=document.createElementNS(ns,'circle');dot.setAttribute('cx',x);dot.setAttribute('cy',y);dot.setAttribute('r','4');dot.setAttribute('fill',colors[si%2]);const title=document.createElementNS(ns,'title');title.textContent=s.nama_anak+': '+v;dot.append(title);svg.append(dot);});flush();});
+  d.label.forEach((v,i)=>{const x=p.l+(d.label.length===1?pw/2:i*pw/(d.label.length-1)),t=document.createElementNS(ns,'text');t.setAttribute('x',x);t.setAttribute('y',h-18);t.setAttribute('text-anchor','middle');t.setAttribute('class','rapor-chart-label');t.textContent=v.length>20?v.slice(0,18)+'…':v;svg.append(t);});el.append(svg);status.textContent=d.jumlah_data+' baris data';
+ }
+ function filterPanel(panel,id){const v=k=>panel.querySelector('[data-f="'+k+'"]').value;return {anak_ids:[id],jenis_analisis:v('jenis'),mata_pelajaran_id:v('mapel'),pengelompokan:v('kelompok'),sekolah_id:v('sekolah'),kelas_id:v('kelas'),tahun_ajaran_id:v('tahun'),semester:v('semester')};}
+ function panelHtml(id,name){return '<div class="rapor-analisis-panel"><div class="d-flex justify-content-between mb-3"><div><strong>'+esc(name)+'</strong><div class="small text-secondary">Analisis individual • ASAS</div></div><span class="badge text-bg-light">Anak</span></div><div class="row g-2">'+
+ '<div class="col-12"><label class="form-label small">Jenis Analisis</label><select class="form-select form-select-sm" data-f="jenis"><option value="rata_rata">Rata-rata semua mata pelajaran</option><option value="mata_pelajaran">Satu mata pelajaran</option></select></div>'+
+ '<div class="col-12" data-mapel-wrap><label class="form-label small">Mata Pelajaran</label><select class="form-select form-select-sm" data-f="mapel">'+options(opsi.mata_pelajaran,'id','nama_mata_pelajaran','Pilih mata pelajaran')+'</select></div>'+
+ '<div class="col-12"><label class="form-label small">Pengelompokan</label><select class="form-select form-select-sm" data-f="kelompok"><option value="kelas">Setiap kelas</option><option value="semester">Setiap semester</option><option value="tahun_ajaran">Setiap tahun ajaran</option></select></div>'+
+ '<div class="col-6"><label class="form-label small">Sekolah</label><select class="form-select form-select-sm" data-f="sekolah">'+options(opsi.sekolah,'id','nama_sekolah','Semua sekolah')+'</select></div>'+
+ '<div class="col-6"><label class="form-label small">Tahun Ajaran</label><select class="form-select form-select-sm" data-f="tahun">'+options(opsi.tahun_ajaran,'id','label','Semua tahun')+'</select></div>'+
+ '<div class="col-6"><label class="form-label small">Kelas</label><select class="form-select form-select-sm" data-f="kelas">'+options(opsi.kelas,'id','nama_kelas','Semua kelas')+'</select></div>'+
+ '<div class="col-6"><label class="form-label small">Semester</label><select class="form-select form-select-sm" data-f="semester"><option value="">Semua semester</option><option>Ganjil</option><option>Genap</option></select></div>'+
+ '<div class="col-12 text-end"><button class="btn btn-sm btn-primary" data-apply>Terapkan Filter</button></div></div><div class="rapor-chart-wrap mt-3"><div class="d-flex justify-content-between mb-2"><strong>Grafik nilai</strong><span class="small text-secondary" data-status>Memuat...</span></div><div class="rapor-chart" data-chart></div></div></div>';}
+ async function start(){
+  const dataOpsi=await get(base+'/opsi');Object.assign(opsi,dataOpsi);const anak=opsi.anak.slice(0,2),container=document.getElementById('panelAnalisisAnak');container.replaceChildren();
+  if(!anak.length){container.innerHTML='<div class="col-12"><div class="rapor-chart-empty">Belum ada data anak aktif. Silakan tambahkan melalui Kelola Data Rapor.</div></div>';return;}
+  anak.forEach(a=>{const col=document.createElement('div');col.className='col-12 col-xl-6';col.innerHTML=panelHtml(a.id,a.nama_anak);container.append(col);const panel=col.querySelector('.rapor-analisis-panel'),jenis=panel.querySelector('[data-f="jenis"]'),wrap=panel.querySelector('[data-mapel-wrap]'),btn=panel.querySelector('[data-apply]');const run=async()=>{const status=panel.querySelector('[data-status]');status.textContent='Memuat...';try{chart(panel.querySelector('[data-chart]'),await data(filterPanel(panel,a.id)),status);}catch(e){status.textContent=e.message;}};jenis.addEventListener('change',()=>wrap.classList.toggle('d-none',jenis.value!=='mata_pelajaran'));jenis.dispatchEvent(new Event('change'));btn.addEventListener('click',run);run();});
+  if(anak.length<2){const col=document.createElement('div');col.className='col-12 col-xl-6';col.innerHTML='<div class="rapor-analisis-panel rapor-chart-empty">Anak kedua belum terdaftar.</div>';container.append(col);}
+  document.getElementById('bMapel').innerHTML=options(opsi.mata_pelajaran,'id','nama_mata_pelajaran','Pilih mata pelajaran');document.getElementById('bSekolah').innerHTML=options(opsi.sekolah,'id','nama_sekolah','Semua sekolah');document.getElementById('bTahun').innerHTML=options(opsi.tahun_ajaran,'id','label','Semua tahun ajaran');
+  const bJenis=document.getElementById('bJenis'),bWrap=document.getElementById('bWrapMapel'),status=document.getElementById('bStatus');bJenis.addEventListener('change',()=>bWrap.classList.toggle('d-none',bJenis.value!=='mata_pelajaran'));
+  const runB=async()=>{if(anak.length<2){status.textContent='Perlu dua anak aktif.';return;}status.textContent='Memuat...';try{const f={anak_ids:anak.map(a=>a.id),jenis_analisis:bJenis.value,mata_pelajaran_id:document.getElementById('bMapel').value,pengelompokan:document.getElementById('bKelompok').value,sekolah_id:document.getElementById('bSekolah').value,tahun_ajaran_id:document.getElementById('bTahun').value,semester:document.getElementById('bSemester').value};chart(document.getElementById('bChart'),await data(f),status);}catch(e){status.textContent=e.message;}};
+  document.querySelectorAll('#filterPerbandingan select').forEach(el=>el.addEventListener('change',runB));bJenis.dispatchEvent(new Event('change'));runB();
+ }
+ start().catch(e=>{document.getElementById('panelAnalisisAnak').innerHTML='<div class="alert alert-danger">'+esc(e.message)+'</div>';});
+});
+</script>
 <?= $this->endSection() ?>
