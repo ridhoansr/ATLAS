@@ -88,8 +88,15 @@ class RaporAnakController extends BaseController
     public function kelas(int $sekolahId): ResponseInterface
     {
         if (!$this->boleh('lihat')) return $this->json(['berhasil' => false, 'pesan' => 'Anda tidak memiliki izin melihat kelas.'], 403);
-        [$penggunaId, $workspaceId] = $this->identitas();
-        return $this->json(['berhasil' => true, 'data' => (new LayananRaporAnak())->daftarKelas($sekolahId, $penggunaId, $workspaceId)]);
+        try {
+            [$penggunaId, $workspaceId] = $this->identitas();
+            return $this->json(['berhasil' => true, 'data' => (new LayananRaporAnak())->daftarKelas($sekolahId, $penggunaId, $workspaceId)]);
+        } catch (RuntimeException $e) {
+            return $this->json(['berhasil' => false, 'pesan' => $e->getMessage()], 404);
+        } catch (Throwable $e) {
+            log_message('error', 'Memuat daftar kelas Rapor Anak gagal: {pesan}', ['pesan' => $e->getMessage()]);
+            return $this->json(['berhasil' => false, 'pesan' => 'Daftar kelas gagal dimuat.'], 500);
+        }
     }
 
     private function simpanMaster(string $aksi, string $metode): ResponseInterface
