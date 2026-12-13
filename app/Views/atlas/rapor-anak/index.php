@@ -70,7 +70,7 @@
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
             </div>
             <div class="modal-body px-4">
-                <div class="mb-3"><label class="form-label">Nama Anak <span class="text-danger">*</span></label><input class="form-control rounded-3" name="nama_anak" maxlength="150" required></div>
+                <input type="hidden" name="id" value=""><div class="mb-3"><label class="form-label">Nama Anak <span class="text-danger">*</span></label><input class="form-control rounded-3" name="nama_anak" maxlength="150" required></div>
                 <div class="row g-3">
                     <div class="col-sm-6"><label class="form-label">Jenis Kelamin</label><select class="form-select rounded-3" name="jenis_kelamin"><option value="">Belum dipilih</option><option value="L">Laki-laki</option><option value="P">Perempuan</option></select></div>
                     <div class="col-sm-6"><label class="form-label">Tanggal Lahir</label><input type="date" class="form-control rounded-3" name="tanggal_lahir"></div>
@@ -87,9 +87,9 @@
 </div>
 
 
-<div class="modal fade" id="modalSekolah" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><form class="modal-content rounded-4 border-0" id="formSekolah"><div class="modal-header border-0 px-4 pt-4"><h5 class="modal-title">Tambah Sekolah</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body px-4"><label class="form-label">Nama Sekolah *</label><input class="form-control rounded-3 mb-3" name="nama_sekolah" required maxlength="180"><label class="form-label">Jenjang</label><select class="form-select rounded-3 mb-3" name="jenjang"><option>SD</option><option>MI</option><option>SMP</option><option>MTs</option><option>SMA</option><option>MA</option><option>SMK</option><option>TK</option><option>PAUD</option><option value="LAINNYA">Lainnya</option></select><label class="form-label">Alamat</label><input class="form-control rounded-3" name="alamat" maxlength="255"></div><div class="modal-footer border-0 px-4 pb-4"><button type="button" class="btn btn-light rounded-3" data-bs-dismiss="modal">Batal</button><button class="btn btn-primary rounded-3">Simpan</button></div></form></div></div>
-<div class="modal fade" id="modalTahun" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><form class="modal-content rounded-4 border-0" id="formTahun"><div class="modal-header border-0 px-4 pt-4"><h5 class="modal-title">Tambah Tahun Ajaran</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body px-4"><div class="row g-3"><div class="col-6"><label class="form-label">Tahun Mulai</label><input type="number" class="form-control rounded-3" name="tahun_mulai" min="2000" max="2100" required></div><div class="col-6"><label class="form-label">Tahun Selesai</label><input type="number" class="form-control rounded-3" name="tahun_selesai" min="2001" max="2101" required></div></div><div class="small text-secondary mt-2">Contoh: 2026 dan 2027.</div></div><div class="modal-footer border-0 px-4 pb-4"><button type="button" class="btn btn-light rounded-3" data-bs-dismiss="modal">Batal</button><button class="btn btn-primary rounded-3">Simpan</button></div></form></div></div>
-<div class="modal fade" id="modalDetailSekolah" tabindex="-1"><div class="modal-dialog modal-lg modal-dialog-centered"><div class="modal-content rounded-4 border-0"><div class="modal-header border-0 px-4 pt-4"><div><h5 class="modal-title" id="judulDetailSekolah">Sekolah</h5><div class="small text-secondary">Kelola kelas dan mata pelajaran</div></div><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body px-4"><input type="hidden" id="sekolahTerpilih"><div class="row g-3"><div class="col-md-6"><form id="formKelas"><h6>Kelas</h6><label class="form-label small">Nama Kelas *</label><input class="form-control rounded-3 mb-2" name="nama_kelas" required><label class="form-label small">Tingkat</label><input class="form-control rounded-3 mb-2" name="tingkat"><button class="btn btn-sm btn-outline-primary rounded-3">Tambah Kelas</button></form><div id="daftarKelasSekolah" class="mt-3 small"></div></div><div class="col-md-6"><form id="formMapel"><h6>Mata Pelajaran</h6><label class="form-label small">Nama Mata Pelajaran *</label><input class="form-control rounded-3 mb-2" name="nama_mata_pelajaran" required><label class="form-label small">Kelompok</label><input class="form-control rounded-3 mb-2" name="kelompok"><button class="btn btn-sm btn-outline-primary rounded-3">Tambah Mata Pelajaran</button></form><div id="daftarMapelSekolah" class="mt-3 small"></div></div></div></div></div></div></div>
+<div class="modal fade" id="modalSekolah" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><form class="modal-content rounded-4 border-0" id="formSekolah"><div class="modal-header border-0 px-4 pt-4"><h5 class="modal-title">Tambah Sekolah</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body px-4"><input type="hidden" name="id" value=""><label class="form-label">Nama Sekolah *</label><input class="form-control rounded-3 mb-3" name="nama_sekolah" required maxlength="180"><label class="form-label">Jenjang</label><select class="form-select rounded-3 mb-3" name="jenjang"><option>SD</option><option>MI</option><option>SMP</option><option>MTs</option><option>SMA</option><option>MA</option><option>SMK</option><option>TK</option><option>PAUD</option><option value="LAINNYA">Lainnya</option></select><label class="form-label">Alamat</label><input class="form-control rounded-3" name="alamat" maxlength="255"></div><div class="modal-footer border-0 px-4 pb-4"><button type="button" class="btn btn-light rounded-3" data-bs-dismiss="modal">Batal</button><button class="btn btn-primary rounded-3">Simpan</button></div></form></div></div>
+<div class="modal fade" id="modalTahun" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><form class="modal-content rounded-4 border-0" id="formTahun"><div class="modal-header border-0 px-4 pt-4"><h5 class="modal-title">Tambah Tahun Ajaran</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body px-4"><input type="hidden" name="id" value=""><div class="row g-3"><div class="col-6"><label class="form-label">Tahun Mulai</label><input type="number" class="form-control rounded-3" name="tahun_mulai" min="2000" max="2100" required></div><div class="col-6"><label class="form-label">Tahun Selesai</label><input type="number" class="form-control rounded-3" name="tahun_selesai" min="2001" max="2101" required></div></div><div class="small text-secondary mt-2">Contoh: 2026 dan 2027.</div></div><div class="modal-footer border-0 px-4 pb-4"><button type="button" class="btn btn-light rounded-3" data-bs-dismiss="modal">Batal</button><button class="btn btn-primary rounded-3">Simpan</button></div></form></div></div>
+<div class="modal fade" id="modalDetailSekolah" tabindex="-1"><div class="modal-dialog modal-lg modal-dialog-centered"><div class="modal-content rounded-4 border-0"><div class="modal-header border-0 px-4 pt-4"><div><h5 class="modal-title" id="judulDetailSekolah">Sekolah</h5><div class="small text-secondary">Kelola kelas dan mata pelajaran</div></div><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body px-4"><input type="hidden" id="sekolahTerpilih"><div class="row g-3"><div class="col-md-6"><form id="formKelas"><input type="hidden" name="id" value=""><h6>Kelas</h6><label class="form-label small">Nama Kelas *</label><input class="form-control rounded-3 mb-2" name="nama_kelas" required><label class="form-label small">Tingkat</label><input class="form-control rounded-3 mb-2" name="tingkat"><button class="btn btn-sm btn-outline-primary rounded-3">Tambah Kelas</button></form><div id="daftarKelasSekolah" class="mt-3 small"></div></div><div class="col-md-6"><form id="formMapel"><input type="hidden" name="id" value=""><h6>Mata Pelajaran</h6><label class="form-label small">Nama Mata Pelajaran *</label><input class="form-control rounded-3 mb-2" name="nama_mata_pelajaran" required><label class="form-label small">Kelompok</label><input class="form-control rounded-3 mb-2" name="kelompok"><button class="btn btn-sm btn-outline-primary rounded-3">Tambah Mata Pelajaran</button></form><div id="daftarMapelSekolah" class="mt-3 small"></div></div></div></div></div></div></div>
 <div class="modal fade" id="modalRiwayat" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><form class="modal-content rounded-4 border-0" id="formRiwayat"><div class="modal-header border-0 px-4 pt-4"><h5 class="modal-title">Tambah Riwayat Pendidikan</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body px-4"><input type="hidden" name="anak_id" id="riwayatAnakId"><div class="mb-3"><label class="form-label">Sekolah</label><select class="form-select rounded-3" name="sekolah_id" id="pilihSekolahRiwayat" required><option value="">Pilih sekolah</option></select></div><div class="mb-3"><label class="form-label">Kelas</label><select class="form-select rounded-3" name="kelas_id" id="pilihKelasRiwayat" required><option value="">Pilih sekolah terlebih dahulu</option></select></div><div class="mb-3"><label class="form-label">Tahun Ajaran</label><select class="form-select rounded-3" name="tahun_ajaran_id" id="pilihTahunRiwayat" required><option value="">Pilih tahun ajaran</option></select></div><div class="mb-3"><label class="form-label">Semester</label><select class="form-select rounded-3" name="semester" required><option value="Ganjil">Ganjil</option><option value="Genap">Genap</option></select></div></div><div class="modal-footer border-0 px-4 pb-4"><button type="button" class="btn btn-light rounded-3" data-bs-dismiss="modal">Batal</button><button class="btn btn-primary rounded-3">Simpan Riwayat</button></div></form></div></div>
 <div class="modal fade" id="modalNilaiAsas" tabindex="-1"><div class="modal-dialog modal-dialog-centered modal-lg"><form class="modal-content rounded-4 border-0" id="formNilaiAsas"><div class="modal-header border-0 px-4 pt-4"><div><h5 class="modal-title">Input Nilai ASAS</h5><div class="small text-secondary">Nilai menggunakan skala 0–100.</div></div><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body px-4"><input type="hidden" id="nilaiRiwayatId"><div id="daftarInputNilai" class="row g-3"></div></div><div class="modal-footer border-0 px-4 pb-4"><button type="button" class="btn btn-light rounded-3" data-bs-dismiss="modal">Batal</button><button class="btn btn-primary rounded-3">Simpan Nilai</button></div></form></div></div>
 <script>
@@ -161,6 +161,21 @@ document.addEventListener('DOMContentLoaded', function () {
             tahun.appendChild(baris);
         });
     }
+
+    document.getElementById('daftarAnak').addEventListener('click', e => {
+        const b=e.target.closest('.tombol-edit-anak'); if(!b)return;
+        form.reset(); form.querySelector('[name="id"]').value=b.dataset.id;
+        form.querySelector('[name="nama_anak"]').value=b.dataset.nama;
+        form.querySelector('[name="jenis_kelamin"]').value=b.dataset.gender;
+        form.querySelector('[name="tanggal_lahir"]').value=b.dataset.tanggal;
+        document.querySelector('#modalAnak .modal-title').textContent='Ubah Data Anak';
+        tombol.textContent='Simpan Perubahan';
+        bootstrap.Modal.getOrCreateInstance(document.getElementById('modalAnak')).show();
+    });
+    document.getElementById('modalAnak').addEventListener('hidden.bs.modal',()=>{
+        form.reset(); form.querySelector('[name="id"]').value='';
+        document.querySelector('#modalAnak .modal-title').textContent='Tambah Data Anak'; tombol.textContent='Simpan Data';
+    });
     form.addEventListener('submit', async function (event) {
         event.preventDefault();
         tombol.disabled = true;
@@ -226,6 +241,27 @@ document.addEventListener('DOMContentLoaded', function () {
             finally{if(btn) btn.disabled=false;}
         });
     }
+
+    document.getElementById('daftarSekolah').addEventListener('click',e=>{
+        const b=e.target.closest('.tombol-edit-sekolah'); if(!b)return;
+        const f=document.getElementById('formSekolah'); f.reset(); f.querySelector('[name="id"]').value=b.dataset.id;
+        f.querySelector('[name="nama_sekolah"]').value=b.dataset.nama; f.querySelector('[name="jenjang"]').value=b.dataset.jenjang;
+        document.querySelector('#modalSekolah .modal-title').textContent='Ubah Sekolah'; modal('modalSekolah').show();
+    });
+    document.getElementById('modalSekolah').addEventListener('hidden.bs.modal',()=>{
+        const f=document.getElementById('formSekolah'); f.reset(); f.querySelector('[name="id"]').value='';
+        document.querySelector('#modalSekolah .modal-title').textContent='Tambah Sekolah';
+    });
+    document.getElementById('daftarTahunAjaran').addEventListener('click',e=>{
+        const b=e.target.closest('.tombol-edit-tahun'); if(!b)return;
+        const f=document.getElementById('formTahun'); f.reset(); f.querySelector('[name="id"]').value=b.dataset.id;
+        f.querySelector('[name="tahun_mulai"]').value=b.dataset.mulai; f.querySelector('[name="tahun_selesai"]').value=b.dataset.selesai;
+        document.querySelector('#modalTahun .modal-title').textContent='Ubah Tahun Ajaran'; modal('modalTahun').show();
+    });
+    document.getElementById('modalTahun').addEventListener('hidden.bs.modal',()=>{
+        const f=document.getElementById('formTahun'); f.reset(); f.querySelector('[name="id"]').value='';
+        document.querySelector('#modalTahun .modal-title').textContent='Tambah Tahun Ajaran';
+    });
     submitForm('formSekolah','/sekolah/simpan',async()=>{modal('modalSekolah').hide();if(window.atlasMuatRaporData) await window.atlasMuatRaporData();});
     submitForm('formTahun','/tahun-ajaran/simpan',async()=>{modal('modalTahun').hide();if(window.atlasMuatRaporData) await window.atlasMuatRaporData();});
     document.getElementById('daftarSekolah').addEventListener('click',async e=>{
