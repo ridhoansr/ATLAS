@@ -154,4 +154,28 @@ class RaporAnakController extends BaseController
         try { [$penggunaId,$workspaceId]=$this->identitas(); return $this->json(['berhasil'=>true,'data'=>(new LayananRaporAnak())->daftarNilai($riwayatId,$penggunaId,$workspaceId)]); }
         catch(RuntimeException $e) { return $this->json(['berhasil'=>false,'pesan'=>$e->getMessage()],404); }
     }
+
+    public function ubahStatus(string $jenis, int $id): ResponseInterface
+    {
+        if (!$this->boleh('ubah')) {
+            return $this->json(['berhasil' => false, 'pesan' => 'Anda tidak memiliki izin mengubah status data.'], 403);
+        }
+        try {
+            $data = $this->payload();
+            $status = (int) ($data['status_aktif'] ?? -1);
+            [$penggunaId, $workspaceId] = $this->identitas();
+            (new LayananRaporAnak())->ubahStatus($jenis, $id, $status, $penggunaId, $workspaceId);
+            return $this->json([
+                'berhasil' => true,
+                'pesan' => $status === 1 ? 'Data berhasil diaktifkan kembali.' : 'Data berhasil dinonaktifkan.',
+            ]);
+        } catch (InvalidArgumentException $e) {
+            return $this->json(['berhasil' => false, 'pesan' => $e->getMessage()], 422);
+        } catch (RuntimeException $e) {
+            return $this->json(['berhasil' => false, 'pesan' => $e->getMessage()], 404);
+        } catch (Throwable $e) {
+            log_message('error', 'Mengubah status data Rapor Anak gagal: {pesan}', ['pesan' => $e->getMessage()]);
+            return $this->json(['berhasil' => false, 'pesan' => 'Status data gagal diubah.'], 500);
+        }
+    }
 }
