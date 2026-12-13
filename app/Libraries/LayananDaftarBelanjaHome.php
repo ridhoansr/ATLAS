@@ -113,10 +113,11 @@ class LayananDaftarBelanjaHome
         $this->item($id, $penggunaId, $workspaceId);
         $jumlah = str_replace(',', '.', (string) ($data['kuantitas'] ?? ''));
         $harga = str_replace(',', '.', (string) ($data['harga_estimasi'] ?? ''));
-        if (!is_numeric($jumlah) || (float) $jumlah < 0 || !is_numeric($harga) || (float) $harga < 0) {
-            throw new RuntimeException('Jumlah dan harga harus berupa angka nol atau lebih.');
+        if (!is_numeric($jumlah) || (float) $jumlah < 0 || floor((float) $jumlah) !== (float) $jumlah
+            || !is_numeric($harga) || (float) $harga < 0) {
+            throw new RuntimeException('Jumlah harus bilangan bulat nol atau lebih, dan harga harus berupa angka nol atau lebih.');
         }
-        $nilaiJumlah = round((float) $jumlah, 3);
+        $nilaiJumlah = (int) $jumlah;
         $nilaiHarga = round((float) $harga, 2);
         $this->db->table('home_belanja_item')->where('id', $id)->update([
             'kuantitas' => $nilaiJumlah, 'harga_estimasi' => $nilaiHarga,
@@ -133,13 +134,14 @@ class LayananDaftarBelanjaHome
         $jumlah = str_replace(',', '.', (string) ($data['kuantitas_default'] ?? ''));
         $harga = str_replace(',', '.', (string) ($data['harga_default'] ?? ''));
         if ($nama === '' || mb_strlen($nama) > 100 || $satuan === '' || mb_strlen($satuan) > 30
-            || !is_numeric($jumlah) || (float) $jumlah < 0 || !is_numeric($harga) || (float) $harga < 0) {
-            throw new RuntimeException('Nama, satuan, kebutuhan default, dan harga default harus diisi dengan benar.');
+            || !is_numeric($jumlah) || (float) $jumlah < 0 || floor((float) $jumlah) !== (float) $jumlah
+            || !is_numeric($harga) || (float) $harga < 0) {
+            throw new RuntimeException('Nama, satuan, kebutuhan default bilangan bulat, dan harga default harus diisi dengan benar.');
         }
         $waktu = date('Y-m-d H:i:s');
         $baris = [
             'nama' => $nama, 'satuan' => $satuan,
-            'kuantitas_default' => round((float) $jumlah, 3),
+            'kuantitas_default' => (int) $jumlah,
             'harga_default' => round((float) $harga, 2), 'diperbarui_pada' => $waktu,
         ];
 
