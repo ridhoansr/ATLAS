@@ -463,18 +463,24 @@ class LayananRaporAnak
             foreach($rows as $row) $namaAnak[(int)$row['anak_id']]=$row['nama_anak'];
             $series=[];
             foreach($anakIds as $id){
-                foreach($semesterTerpilih as $semesterNama){
+                if($semester==='Rata-rata'){
                     $dataNilai=[];
                     foreach($mapelList as $i=>$mapel){
-                        $nilaiTersedia=$nilaiAnak[$id][$semesterNama][$i]??[];
-                        $dataNilai[]=count($nilaiTersedia)?round(array_sum($nilaiTersedia)/count($nilaiTersedia),2):null;
+                        $ganjil=$nilaiAnak[$id]['Ganjil'][$i]??[];
+                        $genap=$nilaiAnak[$id]['Genap'][$i]??[];
+                        $tersedia=array_merge($ganjil,$genap);
+                        $dataNilai[]=count($tersedia)?round(array_sum($tersedia)/count($tersedia),2):null;
                     }
-                    $series[]=[
-                        'anak_id'=>$id,
-                        'nama_anak'=>($namaAnak[$id]??('Anak '.$id)).' • '.$semesterNama,
-                        'semester'=>$semesterNama,
-                        'data'=>$dataNilai
-                    ];
+                    $series[]=['anak_id'=>$id,'nama_anak'=>($namaAnak[$id]??('Anak '.$id)).' • Rata-rata 2 Semester','semester'=>'Rata-rata','data'=>$dataNilai];
+                } else {
+                    foreach($semesterTerpilih as $semesterNama){
+                        $dataNilai=[];
+                        foreach($mapelList as $i=>$mapel){
+                            $nilaiTersedia=$nilaiAnak[$id][$semesterNama][$i]??[];
+                            $dataNilai[]=count($nilaiTersedia)?round(array_sum($nilaiTersedia)/count($nilaiTersedia),2):null;
+                        }
+                        $series[]=['anak_id'=>$id,'nama_anak'=>($namaAnak[$id]??('Anak '.$id)).' • '.$semesterNama,'semester'=>$semesterNama,'data'=>$dataNilai];
+                    }
                 }
             }
             return [
@@ -483,7 +489,7 @@ class LayananRaporAnak
                 'jumlah_data'=>count(array_filter($rows,static fn($row)=>$row['nilai']!==null)),
                 'jenis_analisis'=>$jenis,
                 'pengelompokan'=>'mata_pelajaran',
-                'keterangan'=>'Nilai setiap mata pelajaran dirata-ratakan terpisah untuk Semester Ganjil dan Genap dari riwayat kelas yang sesuai filter.'
+                'keterangan'=>$semester==='Rata-rata'?'Rata-rata nilai dari Semester Ganjil dan Genap untuk setiap mata pelajaran.':'Nilai setiap mata pelajaran ditampilkan terpisah untuk Semester Ganjil dan Genap dari riwayat kelas yang sesuai filter.'
             ];
         }
 
