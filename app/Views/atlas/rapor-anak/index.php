@@ -262,6 +262,24 @@ document.addEventListener('DOMContentLoaded', function () {
         const f=document.getElementById('formTahun'); f.reset(); f.querySelector('[name="id"]').value='';
         document.querySelector('#modalTahun .modal-title').textContent='Tambah Tahun Ajaran';
     });
+    document.addEventListener('click',async e=>{
+        const b=e.target.closest('.tombol-status');if(!b)return;
+        if(!window.Swal)return;
+        const jenis=b.dataset.jenis,id=b.dataset.id,status=Number(b.dataset.status);
+        const konfirmasi=await Swal.fire({icon:'warning',title:'Konfirmasi',text:'Nonaktifkan data ini? Data riwayat dan nilai yang telah tersimpan tidak akan dihapus.',showCancelButton:true,confirmButtonText:'Ya, nonaktifkan',cancelButtonText:'Batal',customClass:{popup:'rounded-4',confirmButton:'rounded-3',cancelButton:'rounded-3'}});
+        if(!konfirmasi.isConfirmed)return;
+        try{
+            const data=new FormData();data.append('status_aktif',String(status));
+            if(csrfNama&&csrfMeta)data.append(csrfNama,csrfMeta.content);
+            const response=await fetch(dasar+'/'+jenis+'/'+id+'/status',{method:'POST',headers:{'X-Requested-With':'XMLHttpRequest'},body:data});
+            const hasil=await response.json();if(hasil.csrf_hash&&csrfMeta)csrfMeta.content=hasil.csrf_hash;
+            if(!response.ok||!hasil.berhasil)throw new Error(hasil.pesan||'Status gagal diubah.');
+            if(window.atlasMuatRaporData)await window.atlasMuatRaporData();
+            const sekolahId=document.getElementById('sekolahTerpilih').value;
+            if(sekolahId && (jenis==='kelas'||jenis==='mata-pelajaran'))await muatDetailSekolah(sekolahId);
+            await toast(hasil.pesan);
+        }catch(err){await toast(err.message,'error');}
+    });
     submitForm('formSekolah','/sekolah/simpan',async()=>{modal('modalSekolah').hide();if(window.atlasMuatRaporData) await window.atlasMuatRaporData();});
     submitForm('formTahun','/tahun-ajaran/simpan',async()=>{modal('modalTahun').hide();if(window.atlasMuatRaporData) await window.atlasMuatRaporData();});
     document.getElementById('daftarSekolah').addEventListener('click',async e=>{
@@ -272,10 +290,22 @@ document.addEventListener('DOMContentLoaded', function () {
         try{await muatDetailSekolah(id);modal('modalDetailSekolah').show();}
         catch(err){toast(err.message,'error');}
     });
+    document.getElementById('daftarKelasSekolah').addEventListener('click',e=>{
+        const b=e.target.closest('[data-edit-kelas]');if(!b)return;
+        const f=document.getElementById('formKelas');f.querySelector('[name="id"]').value=b.dataset.id;
+        f.querySelector('[name="nama_kelas"]').value=b.dataset.nama;f.querySelector('[name="tingkat"]').value=b.dataset.tingkat;
+        f.querySelector('button').textContent='Simpan Perubahan';
+    });
+    document.getElementById('daftarMapelSekolah').addEventListener('click',e=>{
+        const b=e.target.closest('[data-edit-mapel]');if(!b)return;
+        const f=document.getElementById('formMapel');f.querySelector('[name="id"]').value=b.dataset.id;
+        f.querySelector('[name="nama_mata_pelajaran"]').value=b.dataset.nama;f.querySelector('[name="kelompok"]').value=b.dataset.kelompok;
+        f.querySelector('button').textContent='Simpan Perubahan';
+    });
     async function muatDetailSekolah(id){
         const data=await ambil(dasar+'/sekolah/'+id+'/data');
-        document.getElementById('daftarKelasSekolah').innerHTML=data.kelas.length?data.kelas.map(x=>'<div class="py-2 border-bottom">'+esc(x.nama_kelas)+' <span class="text-secondary">'+esc(x.tingkat||'')+'</span></div>').join(''):'<div class="text-secondary">Belum ada kelas.</div>';
-        document.getElementById('daftarMapelSekolah').innerHTML=data.mata_pelajaran.length?data.mata_pelajaran.map(x=>'<div class="py-2 border-bottom">'+esc(x.nama_mata_pelajaran)+'</div>').join(''):'<div class="text-secondary">Belum ada mata pelajaran.</div>';
+        document.getElementById('daftarKelasSekolah').innerHTML=data.kelas.length?data.kelas.map(x=>'<div class="py-2 border-bottom d-flex align-items-center gap-2"><span class="flex-grow-1">'+esc(x.nama_kelas)+' <span class="text-secondary">'+esc(x.tingkat||'')+'</span></span><button type="button" class="btn btn-sm btn-outline-secondary" data-edit-kelas data-id="'+x.id+'" data-nama="'+esc(x.nama_kelas)+'" data-tingkat="'+esc(x.tingkat||'')+'">Edit</button><button type="button" class="btn btn-sm btn-outline-danger tombol-status" data-jenis="kelas" data-id="'+x.id+'" data-status="0">Nonaktifkan</button></div>').join(''):'<div class="text-secondary">Belum ada kelas.</div>';
+        document.getElementById('daftarMapelSekolah').innerHTML=data.mata_pelajaran.length?data.mata_pelajaran.map(x=>'<div class="py-2 border-bottom d-flex align-items-center gap-2"><span class="flex-grow-1">'+esc(x.nama_mata_pelajaran)+'</span><button type="button" class="btn btn-sm btn-outline-secondary" data-edit-mapel data-id="'+x.id+'" data-nama="'+esc(x.nama_mata_pelajaran)+'" data-kelompok="'+esc(x.kelompok||'')+'">Edit</button><button type="button" class="btn btn-sm btn-outline-danger tombol-status" data-jenis="mata-pelajaran" data-id="'+x.id+'" data-status="0">Nonaktifkan</button></div>').join(''):'<div class="text-secondary">Belum ada mata pelajaran.</div>';
     }
     function esc(value){const el=document.createElement('span');el.textContent=value??'';return el.innerHTML;}
     async function muatKelas(id){
