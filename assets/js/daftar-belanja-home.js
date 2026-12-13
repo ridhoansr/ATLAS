@@ -124,7 +124,7 @@
         form.reset();
         $('#produkId').value=produk?.id||'';
         $('#produkNama').value=produk?.nama||'';
-        $('#produkJumlah').value=produk?.kuantitas_default??'';
+        $('#produkJumlah').value=produk ? Math.max(0, Math.round(Number(produk.kuantitas_default)||0)) : '';
         $('#produkSatuan').value=produk?.satuan||'';
         $('#produkHarga').value=produk?.harga_default??'';
         $('#produkModalJudul').textContent=produk?'Edit Master Produk':'Tambah Produk';
