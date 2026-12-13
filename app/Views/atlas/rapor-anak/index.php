@@ -400,9 +400,16 @@ document.addEventListener('DOMContentLoaded', function () {
             const [data, nilai]=await Promise.all([ambil(dasar+'/sekolah/'+tombol.dataset.sekolah+'/data'),ambil(dasar+'/riwayat/'+riwayatId+'/nilai')]);
             document.getElementById('nilaiRiwayatId').value=riwayatId;
             const existing={};nilai.forEach(x=>{if(x.mata_pelajaran_id)existing[x.mata_pelajaran_id]=x.nilai;});
-            const aktif=data.mata_pelajaran.map(x=>'<div class="col-md-6"><label class="form-label">'+esc(x.nama_mata_pelajaran)+'</label><input class="form-control rounded-3" type="number" name="nilai['+x.id+']" min="0" max="100" step="0.01" value="'+(existing[x.id]??'')+'" required></div>');
+            const riwayatAktif=Number(tombol.dataset.status)===1;
+            const judulNilai=document.querySelector('#modalNilaiAsas .modal-title');
+            judulNilai.textContent=riwayatAktif?'Input Nilai ASAS':'Riwayat Nilai ASAS (Hanya Lihat)';
+            const aktif=data.mata_pelajaran.map(x=>{
+                const nilaiAda=existing[x.id]??'';
+                return '<div class="col-md-6"><label class="form-label">'+esc(x.nama_mata_pelajaran)+'</label><input class="form-control rounded-3" type="number" name="nilai['+x.id+']" min="0" max="100" step="0.01" value="'+nilaiAda+'" '+(riwayatAktif?'required':'disabled readonly')+'></div>';
+            });
             const nonaktif=(data.mata_pelajaran_nonaktif||[]).filter(x=>existing[x.id]!==undefined).map(x=>'<div class="col-md-6"><label class="form-label">'+esc(x.nama_mata_pelajaran)+' <span class="text-secondary">(Nonaktif · nilai tersimpan)</span></label><input class="form-control rounded-3" type="number" value="'+existing[x.id]+'" disabled readonly></div>');
             document.getElementById('daftarInputNilai').innerHTML=aktif.concat(nonaktif).join('')||'<div class="text-secondary">Belum ada mata pelajaran untuk sekolah ini.</div>';
+            document.querySelector('#formNilaiAsas button[type="submit"]').classList.toggle('d-none',!riwayatAktif);
             modal('modalNilaiAsas').show();
         }catch(err){toast(err.message,'error');}
     });
@@ -412,7 +419,7 @@ document.addEventListener('DOMContentLoaded', function () {
         if(target.dataset.loaded==='1')return;
         try{
             const rows=await ambil(dasar+'/anak/'+tombol.dataset.id+'/riwayat');
-            target.innerHTML=rows.map(x=>'<div class="small border-top py-2"><div class="fw-semibold">'+esc(x.tahun_ajaran)+' · '+esc(x.semester)+'</div><div class="text-secondary">'+esc(x.nama_sekolah)+' / '+esc(x.nama_kelas)+'</div><button type="button" class="btn btn-sm btn-link p-0 tombol-nilai-asas" data-riwayat="'+x.id+'" data-sekolah="'+x.sekolah_id+'">Kelola Nilai ASAS</button></div>').join('')||'<div class="small text-secondary pt-2">Belum ada riwayat pendidikan.</div>';
+            target.innerHTML=rows.map(x=>'<div class="small border-top py-2"><div class="fw-semibold">'+esc(x.tahun_ajaran)+' · '+esc(x.semester)+'</div><div class="text-secondary">'+esc(x.nama_sekolah)+' / '+esc(x.nama_kelas)+'</div><button type="button" class="btn btn-sm btn-link p-0 tombol-nilai-asas" data-riwayat="'+x.id+'" data-sekolah="'+x.sekolah_id+'" data-status="'+x.status_aktif+'">'+(Number(x.status_aktif)===1?'Kelola Nilai ASAS':'Lihat Nilai ASAS')+'</button></div>').join('')||'<div class="small text-secondary pt-2">Belum ada riwayat pendidikan.</div>';
             target.dataset.loaded='1';
         }catch(err){toast(err.message,'error');}
     });
