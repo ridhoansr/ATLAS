@@ -408,6 +408,7 @@ class LayananRaporAnak
         if(!in_array($jenis,['rata_rata','mata_pelajaran'],true)||!in_array($kelompok,['kelas','semester','tahun_ajaran'],true)) throw new InvalidArgumentException('Pengaturan analisis tidak valid.');
         $mapelId=(int)($filter['mata_pelajaran_id']??0);
         if($jenis==='mata_pelajaran'&&$mapelId<1) throw new InvalidArgumentException('Pilih mata pelajaran terlebih dahulu.');
+        if($jenis==='mata_pelajaran'&&!$this->milik('home_rapor_mata_pelajaran',$mapelId,$penggunaId,$workspaceId)) throw new InvalidArgumentException('Mata pelajaran tidak valid.');
 
         $q=$this->db->table('home_rapor_riwayat_pendidikan rp')
             ->select('rp.anak_id,a.nama_anak,rp.sekolah_id,s.nama_sekolah,rp.kelas_id,k.nama_kelas,rp.tahun_ajaran_id,ta.label AS tahun_ajaran,ta.tahun_mulai,rp.semester,n.nilai')
