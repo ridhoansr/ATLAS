@@ -2,6 +2,9 @@
 <?= $this->section('konten') ?>
 <div class="rapor-dashboard">
  <div class="d-flex justify-content-end mb-3"><a href="<?= site_url('home/rapor/kelola') ?>" class="btn btn-outline-primary rounded-3"><i class="bi bi-folder2-open me-1"></i>Kelola Data Rapor</a></div>
+ <section class="mb-4" aria-label="Tren nilai anak">
+  <div class="row g-3" id="panelTrenNilaiAnak"><div class="col-12 text-secondary">Memuat tren nilai anak...</div></div>
+ </section>
  <section class="card border-0 shadow-sm rounded-4 mb-4"><div class="card-body"><div class="row g-3" id="panelAnalisisAnak"><div class="col-12 text-secondary">Memuat filter...</div></div></div></section>
  <section class="card border-0 shadow-sm rounded-4 mb-4"><div class="card-body">
   <div class="row g-2 mb-3" id="filterPerbandingan">
@@ -49,8 +52,36 @@ document.addEventListener('DOMContentLoaded',()=>{
  '<div class="col-12 col-md-4"><label class="form-label small">Kelas</label><select class="form-select form-select-sm" data-f="kelas">'+options(opsi.kelas,'id','nama_kelas','Semua kelas')+'</select></div>'+
  '<div class="col-12 col-md-4"><label class="form-label small">Semester</label><select class="form-select form-select-sm" data-f="semester"><option value="Rata-rata">Rata-rata 2 semester</option><option value="Bandingkan">Bandingkan 2 semester</option><option>Ganjil</option><option>Genap</option></select></div>'+
  '<div class="col-12 text-end"><button class="btn btn-sm btn-primary" data-apply>Terapkan Filter</button></div></div><div class="rapor-chart-wrap mt-3"><div class="d-flex justify-content-between mb-2"><strong>Grafik nilai</strong><span class="small text-secondary" data-status>Pilih anak</span></div><div class="rapor-chart" data-chart><div class="rapor-chart-empty">Pilih nama anak untuk menampilkan grafik.</div></div></div></div>';}
+ async function renderTrenAnak(anakList){
+  const wadah=document.getElementById('panelTrenNilaiAnak');wadah.replaceChildren();
+  const duaAnak=anakList.slice(0,2);
+  if(!duaAnak.length){wadah.innerHTML='<div class="col-12"><div class="rapor-chart-empty">Tambahkan data anak untuk menampilkan tren nilai.</div></div>';return;}
+  duaAnak.forEach((anak,index)=>{
+   const kolom=document.createElement('div');kolom.className='col-12 col-lg-6';
+   const sekolahSD=opsi.sekolah.filter(s=>String(s.jenjang||'').toUpperCase()==='SD');
+   const sekolahSMP=opsi.sekolah.filter(s=>String(s.jenjang||'').toUpperCase()==='SMP');
+   const daftarSekolah=[...sekolahSD,...sekolahSMP,...opsi.sekolah.filter(s=>!['SD','SMP'].includes(String(s.jenjang||'').toUpperCase()))];
+   const pilihan=daftarSekolah.map(s=>'<option value="'+esc(s.id)+'">'+esc((s.jenjang?s.jenjang+' • ':'')+s.nama_sekolah)+'</option>').join('');
+   kolom.innerHTML='<div class="rapor-tren-card"><div class="rapor-tren-head"><div><div class="rapor-tren-eyebrow">TREN NILAI ANAK '+(index+1)+'</div><h5 class="mb-0">'+esc(anak.nama_anak)+'</h5></div><div class="rapor-tren-filter"><label class="form-label small mb-1" for="trenSekolah'+index+'">Sekolah</label><select class="form-select form-select-sm" id="trenSekolah'+index+'">'+pilihan+'</select></div></div><div class="rapor-tren-chart rapor-chart" id="trenChart'+index+'"><div class="rapor-chart-empty">Memuat grafik...</div></div><div class="rapor-tren-foot">Rata-rata seluruh mata pelajaran • 2 semester</div></div>';
+   wadah.append(kolom);
+   const select=kolom.querySelector('select'),sd=sekolahSD[0];
+   if(sd)select.value=String(sd.id);else if(daftarSekolah.length)select.value=String(daftarSekolah[0].id);
+   const status={set textContent(v){const chartEl=kolom.querySelector('.rapor-tren-chart');if(v==='Tidak ada data')chartEl.dataset.status=v;}};
+   const muat=async()=>{
+    const chartEl=kolom.querySelector('.rapor-tren-chart');
+    if(!select.value){chartEl.innerHTML='<div class="rapor-chart-empty">Belum ada master sekolah jenjang SD/SMP.</div>';return;}
+    chartEl.innerHTML='<div class="rapor-chart-empty">Memuat grafik...</div>';
+    try{const p=new URLSearchParams({anak_id:anak.id,sekolah_id:select.value});const hasil=await get(base+'/tren-anak?'+p.toString());chart(chartEl,hasil,{set textContent(v){}});}
+    catch(e){chartEl.innerHTML='<div class="rapor-chart-empty">'+esc(e.message)+'</div>';}
+   };
+   select.addEventListener('change',muat);muat();
+  });
+ }
+
  async function start(){
   const dataOpsi=await get(base+'/opsi');Object.assign(opsi,dataOpsi);const anak=opsi.anak,container=document.getElementById('panelAnalisisAnak');container.replaceChildren();
+  await renderTrenAnak(anak);
+
   if(!anak.length){container.innerHTML='<div class="col-12"><div class="rapor-chart-empty">Belum ada data anak aktif. Silakan tambahkan melalui Kelola Data Rapor.</div></div>';return;}
   const col=document.createElement('div');col.className='col-12';col.innerHTML=panelHtml();container.append(col);
   const panel=col.querySelector('.rapor-analisis-panel'),pilihAnak=panel.querySelector('[data-f="anak"]'),jenis=panel.querySelector('[data-f="jenis"]'),wrap=panel.querySelector('[data-mapel-wrap]'),btn=panel.querySelector('[data-apply]');
