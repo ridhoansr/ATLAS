@@ -201,3 +201,27 @@
 .rapor-tren-chart .rapor-chart-legend{display:none}
 .rapor-tren-foot{padding-top:.55rem;border-top:1px solid var(--bs-border-color);font-size:.72rem;color:var(--bs-secondary-color)}
 @media(max-width:575.98px){.rapor-tren-card{padding:.85rem}.rapor-tren-head{flex-wrap:wrap}.rapor-tren-filter{width:100%}.rapor-tren-chart{min-height:280px}.rapor-tren-chart .rapor-svg-chart{height:280px!important;min-height:280px!important;max-height:280px!important}}
+
+
+/* Penyempurnaan keterbacaan dan lebar area plot dashboard Rapor Anak */
+.rapor-tren-card{padding:1rem .85rem}
+.rapor-tren-head h5{font-size:1.15rem!important;font-weight:750!important}
+.rapor-tren-eyebrow{font-size:.78rem!important;letter-spacing:.11em}
+.rapor-tren-filter .form-label{font-size:.95rem!important}
+.rapor-tren-filter .form-select{font-size:.98rem!important;min-height:40px}
+.rapor-tren-chart.rapor-chart{width:calc(100% + 1rem)!important;margin-left:-.5rem;margin-right:-.5rem}
+.rapor-tren-chart .rapor-svg-chart{width:100%!important;max-width:none!important}
+.rapor-tren-chart .rapor-chart-axis{font-size:16px!important;font-weight:600!important}
+.rapor-tren-chart .rapor-chart-value{font-size:17px!important;font-weight:800!important}
+/* Grafik analisis kedua memakai hampir seluruh lebar bagian dalam kartu. */
+.rapor-chart-wrap #bChart{width:calc(100% + 1rem)!important;max-width:none!important;margin-left:-.5rem;margin-right:-.5rem}
+.rapor-chart-wrap #bChart>.rapor-svg-chart{width:100%!important;max-width:none!important}
+.rapor-chart-wrap #bChart .rapor-chart-axis{font-size:15px!important}
+.rapor-chart-wrap #bChart .rapor-chart-value{font-size:16px!important}
+@media(max-width:575.98px){
+ .rapor-tren-card{padding:.85rem .65rem}
+ .rapor-tren-chart.rapor-chart{width:calc(100% + .7rem)!important;margin-left:-.35rem;margin-right:-.35rem}
+ .rapor-tren-chart .rapor-chart-axis{font-size:14px!important}
+ .rapor-tren-chart .rapor-chart-value{font-size:15px!important}
+ .rapor-chart-wrap #bChart{width:calc(100% + .7rem)!important;margin-left:-.35rem;margin-right:-.35rem}
+}
