@@ -293,6 +293,16 @@ class LayananRaporAnak
                 throw new InvalidArgumentException('Riwayat pendidikan sudah nonaktif dan tidak dapat diubah.');
             }
 
+            // Pastikan data induk yang sudah ada tetap milik pengguna dan workspace yang sama.
+            $raporLama = $this->db->table('home_rapor')
+                ->where('riwayat_pendidikan_id', $riwayatId)
+                ->get()->getRowArray();
+            if ($raporLama && ((int) $raporLama['pengguna_id'] !== $penggunaId
+                || (int) $raporLama['workspace_id'] !== $workspaceId
+                || $raporLama['jenis_penilaian'] !== 'ASAS')) {
+                throw new RuntimeException('Konsistensi kepemilikan data rapor perlu diperiksa sebelum nilai disimpan.');
+            }
+
             // Upsert atomik memanfaatkan indeks unik satu rapor ASAS per riwayat.
             $waktu = date('Y-m-d H:i:s');
             $this->db->query(
@@ -318,6 +328,15 @@ class LayananRaporAnak
 
                 if (!$mapel) {
                     throw new InvalidArgumentException('Mata pelajaran tidak aktif atau tidak sesuai dengan sekolah pada riwayat pendidikan.');
+                }
+
+                $nilaiLama = $this->db->table('home_rapor_nilai')
+                    ->where('rapor_id', $raporId)
+                    ->where('mata_pelajaran_id', $mapelId)
+                    ->get()->getRowArray();
+                if ($nilaiLama && ((int) $nilaiLama['pengguna_id'] !== $penggunaId
+                    || (int) $nilaiLama['workspace_id'] !== $workspaceId)) {
+                    throw new RuntimeException('Konsistensi kepemilikan nilai perlu diperiksa sebelum diperbarui.');
                 }
 
                 $this->db->query(
