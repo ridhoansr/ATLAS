@@ -241,4 +241,27 @@ class LayananRaporAnak
             ->where('r.riwayat_pendidikan_id',$riwayatId)->where('r.pengguna_id',$penggunaId)->where('r.workspace_id',$workspaceId)
             ->get()->getResultArray();
     }
+    /**
+     * Mengaktifkan atau menonaktifkan data master tanpa menghapus riwayat.
+     */
+    public function ubahStatus(string $jenis, int $id, int $status, int $penggunaId, int $workspaceId): void
+    {
+        $tabel = [
+            'anak' => 'home_rapor_anak',
+            'sekolah' => 'home_rapor_sekolah',
+            'kelas' => 'home_rapor_kelas',
+            'mata-pelajaran' => 'home_rapor_mata_pelajaran',
+            'tahun-ajaran' => 'home_rapor_tahun_ajaran',
+        ];
+        if (!isset($tabel[$jenis]) || $id < 1 || !in_array($status, [0, 1], true)) {
+            throw new InvalidArgumentException('Jenis data atau status tidak valid.');
+        }
+        $namaTabel = $tabel[$jenis];
+        if (!$this->milik($namaTabel, $id, $penggunaId, $workspaceId)) {
+            throw new RuntimeException('Data tidak ditemukan atau bukan milik akun ini.');
+        }
+        $this->db->table($namaTabel)->where('id', $id)
+            ->where('pengguna_id', $penggunaId)->where('workspace_id', $workspaceId)
+            ->update(['status_aktif' => $status, 'diperbarui_pada' => date('Y-m-d H:i:s')]);
+    }
 }
