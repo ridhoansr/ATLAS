@@ -262,26 +262,84 @@ class LayananSaving
 
     public function tutupBuku(int $periodeId, int $workspaceId, int $penggunaId): void
     {
-        $periode = $this->db->table('saving_periode')->where('id', $periodeId)->where('workspace_id', $workspaceId)->get()->getRowArray();
-        if (!$periode || $periode['status'] !== 'TERBUKA') throw new RuntimeException('Periode tidak ditemukan atau sudah ditutup.');
-        $kategori = $this->db->table('saving_kategori')->where('periode_id', $periodeId)->get()->getResultArray();
-        if (!$kategori) throw new RuntimeException('Tambahkan minimal satu kategori sebelum tutup buku.');
-        $this->db->transStart();
-        $total = 0;
-        foreach ($kategori as $item) {
-            $rows = $this->transaksiKategori((int) $item['id']);
-            $saldo = $rows ? (float) end($rows)['saldo'] : (float) $item['saldo_awal'];
-            $total += $saldo;
-            $this->db->table('saving_kategori')->where('id', $item['id'])->update(['saldo_akhir' => $saldo]);
-            $this->db->table('saving_tutup_buku_detail')->insert([
-                'periode_id' => $periodeId, 'kategori_id' => $item['id'], 'saldo_akhir' => $saldo, 'jumlah_transaksi' => count($rows),
-            ]);
+        if ($periodeId < 1 || $workspaceId < 1 || $penggunaId < 1) {
+            throw new RuntimeException('Data periode atau pengguna tidak valid.');
         }
-        $this->db->table('saving_periode')->where('id', $periodeId)->update([
-            'status' => 'DITUTUP', 'ditutup_oleh' => $penggunaId, 'ditutup_pada' => date('Y-m-d H:i:s'),
-            'saldo_gabungan_akhir' => $total, 'diperbarui_pada' => date('Y-m-d H:i:s'),
-        ]);
-        $this->db->transComplete();
-        if (!$this->db->transStatus()) throw new RuntimeException('Tutup buku gagal. Tidak ada perubahan yang disimpan.');
+
+        // Kunci baris periode agar dua permintaan tutup buku tidak berjalan bersamaan.
+        $this->db->transBegin();
+
+        try {
+            $periode = $this->db->query(
+                'SELECT * FROM saving_periode WHERE id = ? AND workspace_id = ? FOR UPDATE',
+                [$periodeId, $workspaceId]
+            )->getRowArray();
+
+            if (!$periode || $periode['status'] !== 'TERBUKA') {
+                throw new RuntimeException('Periode tidak ditemukan atau sudah ditutup.');
+            }
+
+            $kategori = $this->db->table('saving_kategori')
+                ->where('periode_id', $periodeId)
+                ->orderBy('id', 'ASC')
+                ->get()->getResultArray();
+
+            if (!$kategori) {
+                throw new RuntimeException('Tambahkan minimal satu kategori sebelum tutup buku.');
+            }
+
+            $total = 0.0;
+            $waktu = date('Y-m-d H:i:s');
+
+            foreach ($kategori as $item) {
+                $rows = $this->transaksiKategori((int) $item['id']);
+                $saldo = $rows
+                    ? (float) $rows[count($rows) - 1]['saldo']
+                    : (float) $item['saldo_awal'];
+
+                $total += $saldo;
+
+                $this->db->table('saving_kategori')
+                    ->where('id', $item['id'])
+                    ->update(['saldo_akhir' => $saldo, 'diperbarui_pada' => $waktu]);
+
+                $this->db->table('saving_tutup_buku_detail')->insert([
+                    'periode_id' => $periodeId,
+                    'kategori_id' => $item['id'],
+                    'saldo_akhir' => $saldo,
+                    'jumlah_transaksi' => count($rows),
+                ]);
+
+                if ($this->db->affectedRows() < 0) {
+                    throw new RuntimeException('Rincian tutup buku gagal disimpan.');
+                }
+            }
+
+            $this->db->table('saving_periode')->where('id', $periodeId)->update([
+                'status' => 'DITUTUP',
+                'ditutup_oleh' => $penggunaId,
+                'ditutup_pada' => $waktu,
+                'saldo_gabungan_akhir' => $total,
+                'diperbarui_pada' => $waktu,
+            ]);
+
+            if (!$this->db->transStatus()) {
+                throw new RuntimeException('Tutup buku gagal disimpan.');
+            }
+
+            $this->db->transCommit();
+
+            if (!$this->db->transStatus()) {
+                throw new RuntimeException('Tutup buku gagal diselesaikan.');
+            }
+        } catch (Throwable $e) {
+            $this->db->transRollback();
+
+            if ($e instanceof RuntimeException) {
+                throw $e;
+            }
+
+            throw new RuntimeException('Tutup buku gagal diproses. Tidak ada perubahan yang disimpan.', 0, $e);
+        }
     }
 }
