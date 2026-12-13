@@ -92,10 +92,12 @@
         clearTimeout(timerSimpan.get(card));
         pesan('Menyimpan perubahan…');
         timerSimpan.set(card,setTimeout(async()=>{
-            const jumlah=$('.belanja-input-jumlah',card).value;
+            const jumlah=String(Math.max(0,Math.round(Number($('.belanja-input-jumlah',card).value)||0)));
             const harga=$('.belanja-input-harga',card).value;
             try {
-                await kirim(cfg.itemUrl+'/'+card.dataset.id,{kuantitas:jumlah,harga_estimasi:harga});
+                const jumlahBulat = String(Math.max(0, Math.round(Number(jumlah) || 0)));
+                $('.belanja-input-jumlah',card).value = jumlahBulat;
+                await kirim(cfg.itemUrl+'/'+card.dataset.id,{kuantitas:jumlahBulat,harga_estimasi:harga});
                 $('.belanja-harga-label',card).textContent='Harga satuan: '+rupiah(harga);
                 hitungItem(card);hitungRingkasan();pesan('Perubahan tersimpan otomatis.');
             } catch(e) {pesan(e.message,true);}
@@ -161,7 +163,7 @@
         const kurang=e.target.closest('.belanja-kurang'),tambah=e.target.closest('.belanja-tambah');
         if (kurang||tambah) {
             const card=e.target.closest('.belanja-item'),input=$('.belanja-input-jumlah',card);
-            input.value=Math.max(0,Math.round(Number(input.value)||0)+(tambah?1:-1));
+            input.value=Math.max(0,parseInt(input.value,10)||0)+(tambah?1:-1);
             hitungItem(card);simpanItem(card);return;
         }
         const edit=e.target.closest('.belanja-edit-produk');
