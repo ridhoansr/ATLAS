@@ -8,6 +8,8 @@ use CodeIgniter\Router\RouteCollection;
 $routes->get('agenda', 'AgendaPublikController::index', ['as' => 'agenda-publik']);
 $routes->get('agenda/hari-libur', 'AgendaPublikController::dataHariLibur', ['as' => 'agenda-publik-hari-libur']);
 $routes->get('tugas', 'TugasPublikController::index', ['as' => 'tugas-publik']);
+$routes->get('saving/(:segment)', 'SavingPublikController::index/$1', ['as' => 'saving-publik']);
+$routes->get('saving/(:segment)/data', 'SavingPublikController::data/$1');
 
 // Halaman autentikasi.
 $routes->get('masuk', 'AuthController::masuk', ['as' => 'masuk']);
@@ -87,6 +89,41 @@ $routes->group('', ['filter' => 'autentikasi'], static function (RouteCollection
         $routes->post('tugas/item/(:num)/ubah', 'TugasController::ubahItem/$1', ['filter' => 'izin:tugas.ubah']);
         $routes->post('tugas/item/(:num)/hapus', 'TugasController::hapusItem/$1', ['filter' => 'izin:tugas.hapus']);
         $routes->post('tugas/item/urutkan', 'TugasController::urutkanItem', ['filter' => 'izin:tugas.ubah']);
+
+        // Modul Realisasi Keuangan OFFICE.
+        $routes->get('realisasi-keuangan', 'RealisasiKeuanganController::index', ['filter' => 'izin:realisasi.lihat']);
+        $routes->get('realisasi-keuangan/dpa', 'RealisasiKeuanganController::daftarDpa', ['filter' => 'izin:realisasi.lihat']);
+        $routes->get('realisasi-keuangan/impor', 'DpaImporController::index', ['filter' => 'izin:realisasi.impor']);
+        $routes->get('realisasi-keuangan/impor/daftar', 'DpaImporController::daftar', ['filter' => 'izin:realisasi.impor']);
+        $routes->post('realisasi-keuangan/impor/unggah', 'DpaImporController::unggah', ['filter' => 'izin:realisasi.impor']);
+        $routes->post('realisasi-keuangan/impor/(:num)/ekstrak', 'DpaImporController::ekstrak/$1', ['filter' => 'izin:realisasi.impor']);
+        $routes->get('realisasi-keuangan/impor/(:num)/pratinjau', 'DpaImporController::pratinjau/$1', ['filter' => 'izin:realisasi.impor']);
+        $routes->post('realisasi-keuangan/impor/(:num)/koreksi', 'DpaImporController::simpanKoreksi/$1', ['filter' => 'izin:realisasi.impor']);
+        $routes->post('realisasi-keuangan/impor/(:num)/draft', 'DpaImporController::simpanDraft/$1', ['filter' => 'izin:realisasi.impor']);
+        $routes->get('realisasi-keuangan/impor/(:num)/pemeriksaan', 'DpaImporController::detailPemeriksaan/$1');
+        $routes->post('realisasi-keuangan/impor/(:num)/putusan', 'DpaImporController::putusanPemeriksaan/$1');
+        $routes->get('realisasi-keuangan/pemetaan', 'DpaPemetaanController::index', ['filter' => 'izin:realisasi.lihat']);
+        $routes->get('realisasi-keuangan/pemetaan/data/(:num)', 'DpaPemetaanController::data/$1', ['filter' => 'izin:realisasi.lihat']);
+        $routes->post('realisasi-keuangan/pemetaan/simpan', 'DpaPemetaanController::simpan', ['filter' => 'izin:realisasi.impor']);
+        $routes->post('realisasi-keuangan/pemetaan/(:num)/validasi', 'DpaPemetaanController::validasi/$1', ['filter' => 'izin:realisasi.periksa']);
+        $routes->get('realisasi-keuangan/data/(:num)', 'RealisasiKeuanganController::data/$1', ['filter' => 'izin:realisasi.lihat']);
+        $routes->get('realisasi-keuangan/riwayat/(:num)', 'RealisasiKeuanganController::riwayat/$1', ['filter' => 'izin:realisasi.lihat']);
+        $routes->post('realisasi-keuangan/simpan', 'RealisasiKeuanganController::simpan', ['filter' => 'izin:realisasi.catat']);
+        $routes->post('realisasi-keuangan/(:num)/ubah', 'RealisasiKeuanganController::ubah/$1', ['filter' => 'izin:realisasi.ubah']);
+        $routes->post('realisasi-keuangan/(:num)/hapus', 'RealisasiKeuanganController::hapus/$1', ['filter' => 'izin:realisasi.batal']);
+        
+        // Modul Saving OFFICE: pencatatan kas, kategori, transaksi, dan tutup buku.
+        $routes->get('saving', 'SavingController::index', ['filter' => 'izin:saving.lihat']);
+        $routes->get('saving/data', 'SavingController::data', ['filter' => 'izin:saving.lihat']);
+        $routes->get('saving/kategori/(:num)/transaksi', 'SavingController::halamanTransaksi/$1', ['filter' => 'izin:saving.lihat']);
+        $routes->post('saving/kategori', 'SavingController::kategori', ['filter' => 'izin:saving.tambah']);
+        $routes->post('saving/kategori/(:num)/hapus', 'SavingController::hapusKategori/$1', ['filter' => 'izin:saving.hapus']);
+        $routes->post('saving/kategori/(:num)/saldo-awal', 'SavingController::saldoAwal/$1', ['filter' => 'izin:saving.ubah']);
+        $routes->post('saving/transaksi', 'SavingController::transaksi', ['filter' => 'izin:saving.tambah']);
+        $routes->post('saving/transaksi/(:num)/hapus', 'SavingController::hapusTransaksi/$1', ['filter' => 'izin:saving.hapus']);
+        $routes->get('saving/pdf', 'SavingController::downloadPdf', ['filter' => 'izin:saving.lihat']);
+        $routes->post('saving/buka-buku', 'SavingController::bukaBuku', ['filter' => 'izin:saving.tutup_buku']);
+        $routes->post('saving/tutup-buku', 'SavingController::tutupBuku', ['filter' => 'izin:saving.tutup_buku']);
     });
 
     // Setiap area memerlukan sesi workspace yang sesuai dan validasi keanggotaan.
