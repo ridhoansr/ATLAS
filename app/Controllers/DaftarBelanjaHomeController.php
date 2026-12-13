@@ -41,8 +41,9 @@ class DaftarBelanjaHomeController extends BaseController
     {
         if (!$this->boleh('lihat')) return redirect()->to(site_url('home'))->with('pesan_gagal', 'Anda tidak memiliki izin melihat daftar belanja.');
         try {
-            // Sesuai perilaku Saku Baiman, halaman baru selalu dibuka dalam keadaan terkunci.
-            session()->set('home_belanja_edit_terbuka', false);
+            // Status kunci mengikuti pilihan terakhir pengguna di sesi ini.
+            // Membuka periode/halaman ulang tidak mengubah mode secara otomatis.
+            $terbuka = session()->get('home_belanja_edit_terbuka') === true;
             [$penggunaId, $workspaceId] = $this->identitas();
             $periode = (string) ($this->request->getGet('periode') ?: date('Y-m'));
             $data = (new LayananDaftarBelanjaHome())->data($periode, $penggunaId, $workspaceId);
@@ -50,7 +51,7 @@ class DaftarBelanjaHomeController extends BaseController
                 'judul' => 'Daftar Belanja Bulanan',
                 'periode' => $periode,
                 'data' => $data,
-                'terbuka' => false,
+                'terbuka' => $terbuka,
             ]);
         } catch (Throwable $e) {
             log_message('error', 'Memuat daftar belanja HOME gagal: {pesan}', ['pesan' => $e->getMessage()]);
