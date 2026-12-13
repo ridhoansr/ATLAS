@@ -110,6 +110,7 @@ class BuatModulRaporAnak extends Migration
                 dibuat_pada DATETIME NULL,
                 diperbarui_pada DATETIME NULL,
                 PRIMARY KEY (id),
+                UNIQUE KEY uq_rapor_riwayat_semester (pengguna_id, workspace_id, anak_id, tahun_ajaran_id, semester),
                 KEY idx_rapor_riwayat_anak (anak_id, tahun_ajaran_id, semester),
                 KEY idx_rapor_riwayat_pemilik (pengguna_id, workspace_id),
                 CONSTRAINT fk_rapor_riwayat_pengguna FOREIGN KEY (pengguna_id) REFERENCES pengguna(id) ON DELETE RESTRICT ON UPDATE CASCADE,
