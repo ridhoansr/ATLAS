@@ -116,6 +116,9 @@ document.addEventListener('DOMContentLoaded', function () {
         elemen.textContent = teks ?? '';
         return elemen.innerHTML;
     }
+    function amanAtribut(teks) {
+        return aman(teks).replace(/\"/g, '&quot;').replace(/'/g, '&#39;');
+    }
     function notifikasi(icon, title, text) {
         if (window.Swal) return Swal.fire({icon, title, text, confirmButtonText:'Mengerti', customClass:{popup:'rounded-4',confirmButton:'rounded-3'}});
         return Promise.resolve();
