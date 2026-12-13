@@ -6,13 +6,13 @@
             <span class="belanja-handle" title="Geser untuk mengurutkan"><i class="bi bi-grip-vertical"></i></span>
             <div class="belanja-item-nama"><?= esc($item['nama_produk']) ?></div>
         </div>
-        <div class="belanja-item-meta">Kebutuhan default: <?= esc(rtrim(rtrim(number_format((float) $item['kuantitas_default'], 3, ',', '.'), '0'), ',')) ?> <?= esc($item['satuan']) ?></div>
-        <span class="belanja-item-dibeli" <?= $sudah ? '' : 'hidden' ?>>Dibeli: <?= esc(rtrim(rtrim(number_format((float) $item['kuantitas'], 3, ',', '.'), '0'), ',')) ?> <?= esc($item['satuan']) ?></span>
+        <div class="belanja-item-meta">Kebutuhan default: <?= esc(rtrim(rtrim(number_format((float) $item['kuantitas_default'], 0, ',', '.'), '0'), ',')) ?> <?= esc($item['satuan']) ?></div>
+        <span class="belanja-item-dibeli" <?= $sudah ? '' : 'hidden' ?>>Dibeli: <?= esc(rtrim(rtrim(number_format((float) $item['kuantitas'], 0, ',', '.'), '0'), ',')) ?> <?= esc($item['satuan']) ?></span>
     </div>
     <div class="belanja-item-aksi">
         <div class="belanja-kuantitas" title="Jumlah yang perlu dibeli">
             <button type="button" class="belanja-kurang" aria-label="Kurangi jumlah" <?= $terbuka ? '' : 'disabled' ?>>−</button>
-            <input class="belanja-input-jumlah" type="number" min="0" step="1" value="<?= esc($item['kuantitas']) ?>" <?= $terbuka ? '' : 'disabled' ?> aria-label="Jumlah belanja">
+            <input class="belanja-input-jumlah" type="number" min="0" step="1" value="<?= (int) round((float) $item['kuantitas']) ?>" <?= $terbuka ? '' : 'disabled' ?> aria-label="Jumlah belanja">
             <button type="button" class="belanja-tambah" aria-label="Tambah jumlah" <?= $terbuka ? '' : 'disabled' ?>>+</button>
         </div>
         <span class="belanja-satuan"><?= esc($item['satuan']) ?></span>
