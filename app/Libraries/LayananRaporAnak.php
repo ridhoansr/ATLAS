@@ -405,22 +405,38 @@ class LayananRaporAnak
         foreach ($anakIds as $id) if (!$this->milik('home_rapor_anak',$id,$penggunaId,$workspaceId)) throw new InvalidArgumentException('Pilihan anak tidak valid.');
         $jenis=(string)($filter['jenis_analisis']??'rata_rata');
         $kelompok=(string)($filter['pengelompokan']??'kelas');
-        if(!in_array($jenis,['rata_rata','mata_pelajaran'],true)||!in_array($kelompok,['kelas','semester','tahun_ajaran'],true)) throw new InvalidArgumentException('Pengaturan analisis tidak valid.');
+        if(!in_array($jenis,['rata_rata','mata_pelajaran','semua_mata_pelajaran'],true)||!in_array($kelompok,['kelas','semester','tahun_ajaran'],true)) throw new InvalidArgumentException('Pengaturan analisis tidak valid.');
         $mapelId=(int)($filter['mata_pelajaran_id']??0);
         if($jenis==='mata_pelajaran'&&$mapelId<1) throw new InvalidArgumentException('Pilih mata pelajaran terlebih dahulu.');
+        if($jenis==='semua_mata_pelajaran'&&(int)($filter['kelas_id']??0)<1) throw new InvalidArgumentException('Pilih satu kelas untuk menampilkan seluruh mata pelajaran.');
         if($jenis==='mata_pelajaran'&&!$this->milik('home_rapor_mata_pelajaran',$mapelId,$penggunaId,$workspaceId)) throw new InvalidArgumentException('Mata pelajaran tidak valid.');
 
         $q=$this->db->table('home_rapor_riwayat_pendidikan rp')
-            ->select('rp.anak_id,a.nama_anak,rp.sekolah_id,s.nama_sekolah,rp.kelas_id,k.nama_kelas,rp.tahun_ajaran_id,ta.label AS tahun_ajaran,ta.tahun_mulai,rp.semester,n.nilai')
+            ->select('rp.anak_id,a.nama_anak,rp.sekolah_id,s.nama_sekolah,rp.kelas_id,k.nama_kelas,rp.tahun_ajaran_id,ta.label AS tahun_ajaran,ta.tahun_mulai,rp.semester,mp.id AS mata_pelajaran_id,mp.nama_mata_pelajaran,n.nilai')
             ->join('home_rapor_anak a','a.id=rp.anak_id')->join('home_rapor_sekolah s','s.id=rp.sekolah_id')
             ->join('home_rapor_kelas k','k.id=rp.kelas_id')->join('home_rapor_tahun_ajaran ta','ta.id=rp.tahun_ajaran_id')
             ->join('home_rapor r',"r.riwayat_pendidikan_id=rp.id AND r.jenis_penilaian='ASAS' AND r.pengguna_id=".$penggunaId." AND r.workspace_id=".$workspaceId,'left')
             ->join('home_rapor_nilai n','n.rapor_id=r.id AND n.pengguna_id='.$penggunaId.' AND n.workspace_id='.$workspaceId,'left')
+            ->join('home_rapor_mata_pelajaran mp','mp.id=n.mata_pelajaran_id','left')
             ->where('rp.pengguna_id',$penggunaId)->where('rp.workspace_id',$workspaceId)->whereIn('rp.anak_id',$anakIds);
         foreach(['sekolah_id'=>'rp.sekolah_id','kelas_id'=>'rp.kelas_id','tahun_ajaran_id'=>'rp.tahun_ajaran_id'] as $key=>$col){$v=(int)($filter[$key]??0);if($v>0)$q->where($col,$v);}
         $semester=(string)($filter['semester']??'');if(in_array($semester,['Ganjil','Genap'],true))$q->where('rp.semester',$semester);
         if($jenis==='mata_pelajaran')$q->where('n.mata_pelajaran_id',$mapelId);
         $rows=$q->orderBy('ta.tahun_mulai')->orderBy('rp.semester')->orderBy('k.nama_kelas')->get()->getResultArray();
+
+        if($jenis==='semua_mata_pelajaran'){
+            $mapelGroups=[];
+            foreach($rows as $row){
+                if($row['nilai']===null||$row['nama_mata_pelajaran']===null)continue;
+                $key=(string)$row['mata_pelajaran_id'];
+                $mapelGroups[$key]??=['label'=>$row['nama_mata_pelajaran'],'values'=>[]];
+                $mapelGroups[$key]['values'][(int)$row['anak_id']][]=(float)$row['nilai'];
+            }
+            uasort($mapelGroups,static fn($a,$b)=>strcmp($a['label'],$b['label']));
+            $namaAnak=[];foreach($rows as $row)$namaAnak[(int)$row['anak_id']]=$row['nama_anak'];
+            $series=[];foreach($anakIds as $id){$values=[];foreach($mapelGroups as $group){$v=$group['values'][$id]??[];$values[]=count($v)?round(array_sum($v)/count($v),2):null;}$series[]=['anak_id'=>$id,'nama_anak'=>$namaAnak[$id]??('Anak '.$id),'data'=>$values];}
+            return ['label'=>array_values(array_map(static fn($group)=>$group['label'],$mapelGroups)),'seri'=>$series,'jumlah_data'=>count($rows),'jenis_analisis'=>$jenis,'pengelompokan'=>'mata_pelajaran'];
+        }
 
         $groups=[];
         foreach($rows as $r){
