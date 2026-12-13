@@ -248,11 +248,11 @@ document.addEventListener('DOMContentLoaded', function () {
     }
     submitForm('formKelas','/kelas/simpan',async()=>{const id=document.getElementById('sekolahTerpilih').value;document.getElementById('formKelas').reset();await muatDetailSekolah(id);});
     submitForm('formMapel','/mata-pelajaran/simpan',async()=>{const id=document.getElementById('sekolahTerpilih').value;document.getElementById('formMapel').reset();await muatDetailSekolah(id);});
-    ['formKelas','formMapel'].forEach(id=>document.getElementById(id).addEventListener('submit',e=>{
+    ['formKelas','formMapel'].forEach(id=>document.getElementById(id).addEventListener('submit',()=>{
         const sekolah=document.getElementById('sekolahTerpilih').value;
-        if(!document.querySelector('#'+id+' input[name="sekolah_id"]')){
-            const hidden=document.createElement('input');hidden.type='hidden';hidden.name='sekolah_id';hidden.value=sekolah;document.getElementById(id).appendChild(hidden);
-        }
+        let hidden=document.querySelector('#'+id+' input[name="sekolah_id"]');
+        if(!hidden){hidden=document.createElement('input');hidden.type='hidden';hidden.name='sekolah_id';document.getElementById(id).appendChild(hidden);}
+        hidden.value=sekolah;
     },true));
     const sekolahSelect=document.getElementById('pilihSekolahRiwayat');
     const tahunSelect=document.getElementById('pilihTahunRiwayat');
