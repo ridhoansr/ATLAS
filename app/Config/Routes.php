@@ -154,7 +154,7 @@ $routes->group('', ['filter' => 'autentikasi'], static function (RouteCollection
         $routes->get('rapor/anak/(:num)/riwayat', 'RaporAnakController::riwayatAnak/$1', ['filter' => 'izin:rapor.lihat']);
         $routes->get('rapor/riwayat/(:num)/nilai', 'RaporAnakController::nilai/$1', ['filter' => 'izin:rapor.lihat']);
         $routes->post('rapor/anak/simpan', 'RaporAnakController::simpanAnak');
-        $routes->post('rapor/(:segment)/(:num)/status', 'RaporAnakController::ubahStatus/$1/$2', ['filter' => 'izin:rapor.ubah']);
+        $routes->post('rapor/(:segment)/(:num)/status', 'RaporAnakController::ubahStatus/$1/$2', ['filter' => 'izin:rapor.hapus']);
         $routes->post('rapor/sekolah/simpan', 'RaporAnakController::simpanSekolah', ['filter' => 'izin:rapor.tambah']);
         $routes->post('rapor/kelas/simpan', 'RaporAnakController::simpanKelas', ['filter' => 'izin:rapor.tambah']);
         $routes->post('rapor/mata-pelajaran/simpan', 'RaporAnakController::simpanMataPelajaran', ['filter' => 'izin:rapor.tambah']);
