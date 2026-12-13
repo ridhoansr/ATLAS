@@ -100,6 +100,10 @@ class LayananRaporAnak
 
     public function daftarKelas(int $sekolahId, int $penggunaId, int $workspaceId): array
     {
+        if (!$this->aktif('home_rapor_sekolah', $sekolahId, $penggunaId, $workspaceId)) {
+            throw new RuntimeException('Sekolah tidak ditemukan atau sudah nonaktif.');
+        }
+
         return $this->db->table('home_rapor_kelas')
             ->select('id, nama_kelas, tingkat')
             ->where('sekolah_id', $sekolahId)->where('pengguna_id', $penggunaId)
@@ -346,9 +350,6 @@ class LayananRaporAnak
                 ->where('pengguna_id', $penggunaId)->where('workspace_id', $workspaceId)
                 ->update(['status_aktif' => $status, 'diperbarui_pada' => date('Y-m-d H:i:s')]);
 
-            if ($this->db->affectedRows() < 0) {
-                throw new RuntimeException('Status data gagal diperbarui.');
-            }
         }
     }
 }
