@@ -212,7 +212,7 @@ class LayananRaporAnak
             if($this->db->transStatus()===false) throw new RuntimeException('Penyimpanan nilai ASAS gagal.');
             $this->db->transCommit();
             return $raporId;
-        } catch (\\Throwable $e) {
+        } catch (\Throwable $e) {
             $this->db->transRollback();
             throw $e;
         }
