@@ -275,7 +275,7 @@ class LayananRaporAnak
     {
         if(!$this->milik('home_rapor_anak',$anakId,$penggunaId,$workspaceId)) throw new RuntimeException('Data anak tidak ditemukan.');
         return $this->db->table('home_rapor_riwayat_pendidikan rp')
-            ->select('rp.id, rp.semester, ta.label AS tahun_ajaran, s.nama_sekolah, k.nama_kelas, rp.sekolah_id, rp.kelas_id')
+            ->select('rp.id, rp.semester, rp.status_aktif, ta.label AS tahun_ajaran, s.nama_sekolah, k.nama_kelas, rp.sekolah_id, rp.kelas_id')
             ->join('home_rapor_tahun_ajaran ta','ta.id = rp.tahun_ajaran_id')
             ->join('home_rapor_sekolah s','s.id = rp.sekolah_id')
             ->join('home_rapor_kelas k','k.id = rp.kelas_id')
