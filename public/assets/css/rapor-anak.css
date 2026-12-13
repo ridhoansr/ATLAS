@@ -225,3 +225,11 @@
  .rapor-tren-chart .rapor-chart-value{font-size:15px!important}
  .rapor-chart-wrap #bChart{width:calc(100% + .7rem)!important;margin-left:-.35rem;margin-right:-.35rem}
 }
+
+
+/* Koreksi batas grafik: seluruh SVG dan label harus tetap di dalam kartu */
+.rapor-tren-card{overflow:hidden!important;min-width:0}
+.rapor-tren-chart.rapor-chart{box-sizing:border-box!important;width:100%!important;max-width:100%!important;margin-left:0!important;margin-right:0!important;overflow:hidden!important}
+.rapor-tren-chart .rapor-svg-chart{box-sizing:border-box!important;width:100%!important;max-width:100%!important;overflow:hidden!important}
+.rapor-chart-wrap #bChart{box-sizing:border-box!important;width:100%!important;max-width:100%!important;margin-left:0!important;margin-right:0!important;overflow:hidden!important}
+.rapor-chart-wrap #bChart>.rapor-svg-chart{box-sizing:border-box!important;width:100%!important;max-width:100%!important}
