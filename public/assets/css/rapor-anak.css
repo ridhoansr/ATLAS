@@ -42,3 +42,31 @@
 .rapor-chart-legend{margin-top:.35rem}
 @media(min-width:768px){.rapor-analisis-panel .row.g-2>[class*="col-"]{flex:0 0 auto;width:33.333333%}.rapor-analisis-panel .row.g-2>[data-apply]{width:100%}}
 @media(max-width:767.98px){.rapor-analisis-panel .row.g-2>[class*="col-"]{width:100%}.rapor-chart-value{font-size:10px}}
+
+
+/* Revisi akhir: grid filter konsisten dan kartu grafik terang */
+@media(min-width:768px){
+  .rapor-analisis-panel .row.g-2>[class*="col-"]{width:33.333333%;flex:0 0 33.333333%}
+  .rapor-analisis-panel .row.g-2>[data-apply]{width:100%;flex:0 0 100%}
+}
+@media(max-width:767.98px){
+  .rapor-analisis-panel .row.g-2>[class*="col-"]{width:100%;flex:0 0 100%}
+}
+.rapor-chart-wrap{
+  background:
+    radial-gradient(ellipse at 0% 0%,rgba(54,197,240,.10),transparent 42%),
+    radial-gradient(ellipse at 100% 100%,rgba(38,214,162,.08),transparent 42%),
+    linear-gradient(145deg,#ffffff 0%,#f4f9fd 58%,#edf5fb 100%) !important;
+  color:#20364b !important;
+  border:1px solid rgba(80,137,180,.22) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 12px 30px rgba(35,77,112,.12),0 3px 8px rgba(35,77,112,.06) !important;
+}
+.rapor-chart-wrap strong{color:#18344d !important}
+.rapor-chart-wrap .text-secondary{color:#6c8296 !important}
+.rapor-chart-grid{stroke:rgba(70,112,148,.17) !important;stroke-dasharray:4 6}
+.rapor-chart-axis{fill:#637c91 !important;font-size:12px;font-weight:600}
+.rapor-chart-value{fill:#183b56 !important;stroke:#f7fbff !important;stroke-width:3px !important;paint-order:stroke;filter:drop-shadow(0 1px 2px rgba(28,65,95,.18))}
+.rapor-chart-legend{color:#38566e !important;border-top-color:rgba(76,125,163,.18) !important}
+.rapor-chart-empty{color:#71879a !important}
+.rapor-chart-tooltip{background:rgba(255,255,255,.97) !important;color:#18344d !important;border-color:rgba(47,153,199,.42) !important;box-shadow:0 10px 26px rgba(30,70,105,.18),0 0 14px rgba(54,197,240,.12) !important}
+.rapor-svg-chart path{filter:drop-shadow(0 2px 4px rgba(20,118,165,.26)) drop-shadow(0 5px 8px rgba(20,70,110,.12))}
