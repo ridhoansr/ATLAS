@@ -184,6 +184,7 @@ document.addEventListener('DOMContentLoaded', function () {
             tombol.textContent = 'Simpan Data';
         }
     });
+    window.atlasMuatRaporData = muatData;
     muatData().catch(error => {
         document.getElementById('daftarAnak').textContent = error.message;
         notifikasi('error','Gagal memuat Rapor Anak',error.message);
@@ -225,8 +226,8 @@ document.addEventListener('DOMContentLoaded', function () {
             finally{if(btn) btn.disabled=false;}
         });
     }
-    submitForm('formSekolah','/sekolah/simpan',async()=>{modal('modalSekolah').hide();location.reload();});
-    submitForm('formTahun','/tahun-ajaran/simpan',async()=>{modal('modalTahun').hide();location.reload();});
+    submitForm('formSekolah','/sekolah/simpan',async()=>{modal('modalSekolah').hide();if(window.atlasMuatRaporData) await window.atlasMuatRaporData();});
+    submitForm('formTahun','/tahun-ajaran/simpan',async()=>{modal('modalTahun').hide();if(window.atlasMuatRaporData) await window.atlasMuatRaporData();});
     document.getElementById('daftarSekolah').addEventListener('click',async e=>{
         const tombol=e.target.closest('.tombol-sekolah');if(!tombol)return;
         const id=tombol.dataset.id;
@@ -268,7 +269,7 @@ document.addEventListener('DOMContentLoaded', function () {
         try{await isiPilihan();modal('modalRiwayat').show();}
         catch(err){toast(err.message,'error');}
     });
-    submitForm('formRiwayat','/riwayat/simpan',async()=>{modal('modalRiwayat').hide();location.reload();});
+    submitForm('formRiwayat','/riwayat/simpan',async()=>{const anakId=document.getElementById('riwayatAnakId').value;modal('modalRiwayat').hide();const target=document.querySelector('[data-riwayat-anak="'+anakId+'"]');if(target)target.dataset.loaded='0';if(window.atlasMuatRaporData)await window.atlasMuatRaporData();});
     document.getElementById('daftarAnak').addEventListener('click',async e=>{
         const tombol=e.target.closest('.tombol-nilai-asas');if(!tombol)return;
         const riwayatId=tombol.dataset.riwayat;
