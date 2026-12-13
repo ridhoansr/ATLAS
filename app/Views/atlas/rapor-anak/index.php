@@ -37,6 +37,10 @@
             <div id="daftarAnak" class="row g-3">
                 <div class="col-12 text-center text-secondary py-4"><span class="spinner-border spinner-border-sm me-2"></span>Memuat data...</div>
             </div>
+            <div class="mt-3">
+                <button class="btn btn-sm btn-light rounded-3" type="button" data-bs-toggle="collapse" data-bs-target="#panelAnakNonaktif">Data Anak Nonaktif <span class="badge text-bg-secondary ms-1" id="jumlahAnakNonaktif">0</span></button>
+                <div class="collapse mt-2" id="panelAnakNonaktif"><div id="daftarAnakNonaktif" class="row g-2"></div></div>
+            </div>
         </div>
     </div>
 
@@ -47,6 +51,7 @@
                     <div class="d-flex align-items-center justify-content-between gap-2"><h5 class="mb-1">Sekolah</h5><button class="btn btn-sm btn-outline-primary rounded-3" data-bs-toggle="modal" data-bs-target="#modalSekolah"><i class="bi bi-plus-lg me-1"></i>Tambah</button></div>
                     <p class="small text-secondary mb-3">Pilih sekolah untuk mengelola kelas dan mata pelajaran.</p>
                     <div id="daftarSekolah" class="rapor-daftar"><div class="text-secondary small">Memuat data...</div></div>
+                    <div class="mt-3"><button class="btn btn-sm btn-light rounded-3" type="button" data-bs-toggle="collapse" data-bs-target="#panelSekolahNonaktif">Sekolah Nonaktif <span class="badge text-bg-secondary ms-1" id="jumlahSekolahNonaktif">0</span></button><div class="collapse mt-2" id="panelSekolahNonaktif"><div id="daftarSekolahNonaktif" class="rapor-daftar"></div></div></div>
                 </div>
             </div>
         </div>
@@ -56,6 +61,7 @@
                     <div class="d-flex align-items-center justify-content-between gap-2"><h5 class="mb-1">Tahun Ajaran</h5><button class="btn btn-sm btn-outline-primary rounded-3" data-bs-toggle="modal" data-bs-target="#modalTahun"><i class="bi bi-plus-lg me-1"></i>Tambah</button></div>
                     <p class="small text-secondary mb-3">Riwayat semester disimpan berdasarkan tahun ajaran.</p>
                     <div id="daftarTahunAjaran" class="rapor-daftar"><div class="text-secondary small">Memuat data...</div></div>
+                    <div class="mt-3"><button class="btn btn-sm btn-light rounded-3" type="button" data-bs-toggle="collapse" data-bs-target="#panelTahunNonaktif">Tahun Ajaran Nonaktif <span class="badge text-bg-secondary ms-1" id="jumlahTahunNonaktif">0</span></button><div class="collapse mt-2" id="panelTahunNonaktif"><div id="daftarTahunAjaranNonaktif" class="rapor-daftar"></div></div></div>
                 </div>
             </div>
         </div>
@@ -163,6 +169,36 @@ document.addEventListener('DOMContentLoaded', function () {
             baris.innerHTML = '<div class="fw-semibold flex-grow-1">'+aman(item.label)+'</div><button type="button" class="btn btn-sm btn-outline-secondary tombol-edit-tahun" data-id="'+item.id+'" data-mulai="'+item.tahun_mulai+'" data-selesai="'+item.tahun_selesai+'">Edit</button><button type="button" class="btn btn-sm btn-outline-danger tombol-status" data-jenis="tahun-ajaran" data-id="'+item.id+'" data-status="0">Nonaktifkan</button>';
             tahun.appendChild(baris);
         });
+
+        const anakNonaktif=document.getElementById('daftarAnakNonaktif');
+        anakNonaktif.replaceChildren();
+        document.getElementById('jumlahAnakNonaktif').textContent=(data.anak_nonaktif||[]).length;
+        (data.anak_nonaktif||[]).forEach(item=>{
+            const kolom=document.createElement('div');kolom.className='col-12 col-md-6';
+            kolom.innerHTML='<div class="rapor-baris"><div class="flex-grow-1"><div class="fw-semibold">'+aman(item.nama_anak)+'</div><div class="small text-secondary">Nonaktif</div></div><button type="button" class="btn btn-sm btn-outline-success tombol-status" data-jenis="anak" data-id="'+item.id+'" data-status="1">Aktifkan</button></div>';
+            anakNonaktif.appendChild(kolom);
+        });
+        if(!(data.anak_nonaktif||[]).length)anakNonaktif.innerHTML='<div class="small text-secondary py-2">Tidak ada data anak nonaktif.</div>';
+
+        const sekolahNonaktif=document.getElementById('daftarSekolahNonaktif');
+        sekolahNonaktif.replaceChildren();
+        document.getElementById('jumlahSekolahNonaktif').textContent=(data.sekolah_nonaktif||[]).length;
+        (data.sekolah_nonaktif||[]).forEach(item=>{
+            const baris=document.createElement('div');baris.className='rapor-baris';
+            baris.innerHTML='<div class="flex-grow-1"><div class="fw-semibold">'+aman(item.nama_sekolah)+'</div><div class="small text-secondary">'+aman(item.jenjang)+' · Nonaktif</div></div><button type="button" class="btn btn-sm btn-outline-success tombol-status" data-jenis="sekolah" data-id="'+item.id+'" data-status="1">Aktifkan</button>';
+            sekolahNonaktif.appendChild(baris);
+        });
+        if(!(data.sekolah_nonaktif||[]).length)sekolahNonaktif.innerHTML='<div class="small text-secondary py-2">Tidak ada sekolah nonaktif.</div>';
+
+        const tahunNonaktif=document.getElementById('daftarTahunAjaranNonaktif');
+        tahunNonaktif.replaceChildren();
+        document.getElementById('jumlahTahunNonaktif').textContent=(data.tahun_ajaran_nonaktif||[]).length;
+        (data.tahun_ajaran_nonaktif||[]).forEach(item=>{
+            const baris=document.createElement('div');baris.className='rapor-baris';
+            baris.innerHTML='<div class="fw-semibold flex-grow-1">'+aman(item.label)+'</div><button type="button" class="btn btn-sm btn-outline-success tombol-status" data-jenis="tahun-ajaran" data-id="'+item.id+'" data-status="1">Aktifkan</button>';
+            tahunNonaktif.appendChild(baris);
+        });
+        if(!(data.tahun_ajaran_nonaktif||[]).length)tahunNonaktif.innerHTML='<div class="small text-secondary py-2">Tidak ada tahun ajaran nonaktif.</div>';
     }
 
     document.getElementById('daftarAnak').addEventListener('click', e => {
