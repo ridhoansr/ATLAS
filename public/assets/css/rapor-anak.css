@@ -187,3 +187,17 @@
   min-height:500px !important;
   max-height:500px !important;
 }
+
+
+/* Tren nilai anak: dua panel independen, mengikuti identitas visual ATLAS */
+.rapor-tren-card{height:100%;min-width:0;padding:1rem 1.05rem;border:1px solid var(--bs-border-color);border-radius:1rem;background:transparent;box-shadow:0 8px 24px rgba(30,75,110,.055)}
+.rapor-tren-head{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;margin-bottom:.75rem}
+.rapor-tren-head h5{font-size:1rem;font-weight:700;color:var(--bs-emphasis-color)}
+.rapor-tren-eyebrow{font-size:.66rem;letter-spacing:.12em;font-weight:700;color:var(--bs-secondary-color);margin-bottom:.25rem}
+.rapor-tren-filter{width:min(190px,48%);flex:0 0 auto}
+.rapor-tren-filter .form-select{border-radius:9px;border-color:var(--bs-border-color);background-color:var(--bs-body-bg)}
+.rapor-tren-chart{position:relative;min-height:310px;width:100%;overflow:visible}
+.rapor-tren-chart .rapor-svg-chart{height:310px!important;min-height:310px!important;max-height:310px!important}
+.rapor-tren-chart .rapor-chart-legend{display:none}
+.rapor-tren-foot{padding-top:.55rem;border-top:1px solid var(--bs-border-color);font-size:.72rem;color:var(--bs-secondary-color)}
+@media(max-width:575.98px){.rapor-tren-card{padding:.85rem}.rapor-tren-head{flex-wrap:wrap}.rapor-tren-filter{width:100%}.rapor-tren-chart{min-height:280px}.rapor-tren-chart .rapor-svg-chart{height:280px!important;min-height:280px!important;max-height:280px!important}}
