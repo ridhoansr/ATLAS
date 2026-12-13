@@ -60,7 +60,7 @@ document.addEventListener('DOMContentLoaded',()=>{
    const kolom=document.createElement('div');kolom.className='col-12 col-lg-6';
    const sekolahSD=opsi.sekolah.filter(s=>String(s.jenjang||'').toUpperCase()==='SD');
    const sekolahSMP=opsi.sekolah.filter(s=>String(s.jenjang||'').toUpperCase()==='SMP');
-   const daftarSekolah=[...sekolahSD,...sekolahSMP,...opsi.sekolah.filter(s=>!['SD','SMP'].includes(String(s.jenjang||'').toUpperCase()))];
+   const daftarSekolah=[...sekolahSD,...sekolahSMP];
    const pilihan=daftarSekolah.map(s=>'<option value="'+esc(s.id)+'">'+esc((s.jenjang?s.jenjang+' • ':'')+s.nama_sekolah)+'</option>').join('');
    kolom.innerHTML='<div class="rapor-tren-card"><div class="rapor-tren-head"><div><div class="rapor-tren-eyebrow">TREN NILAI ANAK '+(index+1)+'</div><h5 class="mb-0">'+esc(anak.nama_anak)+'</h5></div><div class="rapor-tren-filter"><label class="form-label small mb-1" for="trenSekolah'+index+'">Sekolah</label><select class="form-select form-select-sm" id="trenSekolah'+index+'">'+pilihan+'</select></div></div><div class="rapor-tren-chart rapor-chart" id="trenChart'+index+'"><div class="rapor-chart-empty">Memuat grafik...</div></div><div class="rapor-tren-foot">Rata-rata seluruh mata pelajaran • 2 semester</div></div>';
    wadah.append(kolom);
