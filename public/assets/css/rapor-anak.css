@@ -132,3 +132,22 @@
   background-image:none !important;
   box-shadow:none !important;
 }
+
+
+/* Override khusus elemen chart pada Section 1 dan Section 2 */
+.rapor-dashboard .rapor-chart-wrap,
+.rapor-dashboard .rapor-analisis-panel .rapor-chart-wrap,
+.rapor-dashboard #chartBanding,
+.rapor-dashboard .rapor-chart{
+  background: none !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}
+.rapor-dashboard .rapor-chart-wrap::before,
+.rapor-dashboard .rapor-chart-wrap::after,
+.rapor-dashboard .rapor-chart::before,
+.rapor-dashboard .rapor-chart::after{
+  content: none !important;
+  display: none !important;
+}
