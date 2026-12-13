@@ -327,11 +327,28 @@ class LayananRaporAnak
             throw new InvalidArgumentException('Jenis data atau status tidak valid.');
         }
         $namaTabel = $tabel[$jenis];
-        if (!$this->milik($namaTabel, $id, $penggunaId, $workspaceId)) {
+        $dataLama = $this->db->table($namaTabel)->where('id', $id)
+            ->where('pengguna_id', $penggunaId)->where('workspace_id', $workspaceId)
+            ->get()->getRowArray();
+        if (!$dataLama) {
             throw new RuntimeException('Data tidak ditemukan atau bukan milik akun ini.');
         }
-        $this->db->table($namaTabel)->where('id', $id)
-            ->where('pengguna_id', $penggunaId)->where('workspace_id', $workspaceId)
-            ->update(['status_aktif' => $status, 'diperbarui_pada' => date('Y-m-d H:i:s')]);
+
+        // Kelas dan mata pelajaran tidak boleh dipulihkan ketika sekolah induknya nonaktif.
+        // Status anak tidak diubah otomatis agar riwayat dan pilihan pengguna tetap terjaga.
+        if ($status === 1 && in_array($jenis, ['kelas', 'mata-pelajaran'], true)
+            && !$this->aktif('home_rapor_sekolah', (int) $dataLama['sekolah_id'], $penggunaId, $workspaceId)) {
+            throw new InvalidArgumentException('Aktifkan sekolah induk terlebih dahulu sebelum memulihkan data ini.');
+        }
+
+        if ((int) $dataLama['status_aktif'] !== $status) {
+            $this->db->table($namaTabel)->where('id', $id)
+                ->where('pengguna_id', $penggunaId)->where('workspace_id', $workspaceId)
+                ->update(['status_aktif' => $status, 'diperbarui_pada' => date('Y-m-d H:i:s')]);
+
+            if ($this->db->affectedRows() < 0) {
+                throw new RuntimeException('Status data gagal diperbarui.');
+            }
+        }
     }
 }
