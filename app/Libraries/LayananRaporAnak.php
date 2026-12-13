@@ -51,8 +51,13 @@ class LayananRaporAnak
             throw new InvalidArgumentException('Jenis kelamin tidak valid.');
         }
         $tanggal = trim((string) ($data['tanggal_lahir'] ?? ''));
-        if ($tanggal !== '' && !preg_match('/^\d{4}-\d{2}-\d{2}$/', $tanggal)) {
-            throw new InvalidArgumentException('Tanggal lahir tidak valid.');
+        if ($tanggal !== '') {
+            $bagianTanggal = explode('-', $tanggal);
+            if (count($bagianTanggal) !== 3
+                || !preg_match('/^\\d{4}-\\d{2}-\\d{2}$/', $tanggal)
+                || !checkdate((int) $bagianTanggal[1], (int) $bagianTanggal[2], (int) $bagianTanggal[0])) {
+                throw new InvalidArgumentException('Tanggal lahir tidak valid.');
+            }
         }
         $id = (int) ($data['id'] ?? 0);
         $payload = [
@@ -133,8 +138,10 @@ class LayananRaporAnak
         $id=(int)($data['id']??0);
         $payload=['nama_kelas'=>$nama,'tingkat'=>trim((string)($data['tingkat']??''))?:null,'diperbarui_pada'=>date('Y-m-d H:i:s')];
         if($id>0){
-            if(!$this->milik('home_rapor_kelas',$id,$penggunaId,$workspaceId)) throw new RuntimeException('Kelas tidak ditemukan.');
-            $this->db->table('home_rapor_kelas')->where('id',$id)->update($payload); return $id;
+            $kelasLama=$this->db->table('home_rapor_kelas')->where('id',$id)->where('pengguna_id',$penggunaId)->where('workspace_id',$workspaceId)->get()->getRowArray();
+            if(!$kelasLama) throw new RuntimeException('Kelas tidak ditemukan.');
+            if((int)$kelasLama['sekolah_id']!==$sekolahId) throw new InvalidArgumentException('Kelas tidak termasuk sekolah yang sedang dibuka.');
+            $this->db->table('home_rapor_kelas')->where('id',$id)->where('pengguna_id',$penggunaId)->where('workspace_id',$workspaceId)->update($payload); return $id;
         }
         $payload+=['pengguna_id'=>$penggunaId,'workspace_id'=>$workspaceId,'sekolah_id'=>$sekolahId,'status_aktif'=>1,'dibuat_pada'=>date('Y-m-d H:i:s')];
         $this->db->table('home_rapor_kelas')->insert($payload); return (int)$this->db->insertID();
@@ -148,8 +155,10 @@ class LayananRaporAnak
         $id=(int)($data['id']??0);
         $payload=['nama_mata_pelajaran'=>$nama,'kelompok'=>trim((string)($data['kelompok']??''))?:null,'urutan'=>(int)($data['urutan']??0),'diperbarui_pada'=>date('Y-m-d H:i:s')];
         if($id>0){
-            if(!$this->milik('home_rapor_mata_pelajaran',$id,$penggunaId,$workspaceId)) throw new RuntimeException('Mata pelajaran tidak ditemukan.');
-            $this->db->table('home_rapor_mata_pelajaran')->where('id',$id)->update($payload); return $id;
+            $mapelLama=$this->db->table('home_rapor_mata_pelajaran')->where('id',$id)->where('pengguna_id',$penggunaId)->where('workspace_id',$workspaceId)->get()->getRowArray();
+            if(!$mapelLama) throw new RuntimeException('Mata pelajaran tidak ditemukan.');
+            if((int)$mapelLama['sekolah_id']!==$sekolahId) throw new InvalidArgumentException('Mata pelajaran tidak termasuk sekolah yang sedang dibuka.');
+            $this->db->table('home_rapor_mata_pelajaran')->where('id',$id)->where('pengguna_id',$penggunaId)->where('workspace_id',$workspaceId)->update($payload); return $id;
         }
         $payload+=['pengguna_id'=>$penggunaId,'workspace_id'=>$workspaceId,'sekolah_id'=>$sekolahId,'status_aktif'=>1,'dibuat_pada'=>date('Y-m-d H:i:s')];
         $this->db->table('home_rapor_mata_pelajaran')->insert($payload); return (int)$this->db->insertID();
