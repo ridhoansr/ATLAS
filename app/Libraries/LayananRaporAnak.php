@@ -148,6 +148,10 @@ class LayananRaporAnak
         if (!$this->aktif('home_rapor_sekolah',$sekolahId,$penggunaId,$workspaceId)) throw new InvalidArgumentException('Sekolah tidak valid.');
         if ($nama==='' || mb_strlen($nama)>100) throw new InvalidArgumentException('Nama kelas wajib diisi (maksimal 100 karakter).');
         $id=(int)($data['id']??0);
+        $duplikat=$this->db->table('home_rapor_kelas')->where('sekolah_id',$sekolahId)
+            ->where('nama_kelas',$nama)->where('pengguna_id',$penggunaId)->where('workspace_id',$workspaceId);
+        if($id>0) $duplikat->where('id !=',$id);
+        if($duplikat->countAllResults()>0) throw new InvalidArgumentException('Nama kelas tersebut sudah terdaftar pada sekolah ini.');
         $payload=['nama_kelas'=>$nama,'tingkat'=>trim((string)($data['tingkat']??''))?:null,'diperbarui_pada'=>date('Y-m-d H:i:s')];
         if($id>0){
             $kelasLama=$this->db->table('home_rapor_kelas')->where('id',$id)->where('pengguna_id',$penggunaId)->where('workspace_id',$workspaceId)->get()->getRowArray();
@@ -165,7 +169,13 @@ class LayananRaporAnak
         if(!$this->aktif('home_rapor_sekolah',$sekolahId,$penggunaId,$workspaceId)) throw new InvalidArgumentException('Sekolah tidak valid.');
         if($nama==='' || mb_strlen($nama)>120) throw new InvalidArgumentException('Nama mata pelajaran wajib diisi (maksimal 120 karakter).');
         $id=(int)($data['id']??0);
-        $payload=['nama_mata_pelajaran'=>$nama,'kelompok'=>trim((string)($data['kelompok']??''))?:null,'urutan'=>(int)($data['urutan']??0),'diperbarui_pada'=>date('Y-m-d H:i:s')];
+        $duplikat=$this->db->table('home_rapor_mata_pelajaran')->where('sekolah_id',$sekolahId)
+            ->where('nama_mata_pelajaran',$nama)->where('pengguna_id',$penggunaId)->where('workspace_id',$workspaceId);
+        if($id>0) $duplikat->where('id !=',$id);
+        if($duplikat->countAllResults()>0) throw new InvalidArgumentException('Mata pelajaran tersebut sudah terdaftar pada sekolah ini.');
+        $urutan=$data['urutan']??0;
+        if(filter_var($urutan,FILTER_VALIDATE_INT)===false) throw new InvalidArgumentException('Urutan mata pelajaran harus berupa bilangan bulat.');
+        $payload=['nama_mata_pelajaran'=>$nama,'kelompok'=>trim((string)($data['kelompok']??''))?:null,'urutan'=>(int)$urutan,'diperbarui_pada'=>date('Y-m-d H:i:s')];
         if($id>0){
             $mapelLama=$this->db->table('home_rapor_mata_pelajaran')->where('id',$id)->where('pengguna_id',$penggunaId)->where('workspace_id',$workspaceId)->get()->getRowArray();
             if(!$mapelLama) throw new RuntimeException('Mata pelajaran tidak ditemukan.');
@@ -181,6 +191,10 @@ class LayananRaporAnak
         $mulai=(int)($data['tahun_mulai']??0); $selesai=(int)($data['tahun_selesai']??0);
         if($mulai<2000 || $mulai>2100 || $selesai!==$mulai+1) throw new InvalidArgumentException('Tahun ajaran harus berurutan, misalnya 2026–2027.');
         $label=$mulai.' / '.$selesai; $id=(int)($data['id']??0);
+        $duplikat=$this->db->table('home_rapor_tahun_ajaran')->where('pengguna_id',$penggunaId)
+            ->where('workspace_id',$workspaceId)->where('tahun_mulai',$mulai)->where('tahun_selesai',$selesai);
+        if($id>0) $duplikat->where('id !=',$id);
+        if($duplikat->countAllResults()>0) throw new InvalidArgumentException('Tahun ajaran tersebut sudah terdaftar.');
         $payload=['tahun_mulai'=>$mulai,'tahun_selesai'=>$selesai,'label'=>$label,'diperbarui_pada'=>date('Y-m-d H:i:s')];
         if($id>0){
             if(!$this->milik('home_rapor_tahun_ajaran',$id,$penggunaId,$workspaceId)) throw new RuntimeException('Tahun ajaran tidak ditemukan.');
