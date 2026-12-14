@@ -125,29 +125,64 @@ class DpaArsipController extends BaseController
 
     public function pdf(int $id)
     {
-        if (!$this->boleh('lihat')) return redirect()->to(site_url('office/realisasi-keuangan'));
+        if (!$this->boleh('lihat')) return redirect()->to(site_url('office/realisasi-keuangan/arsip'));
+
         $db = db_connect();
         $dpa = $db->table('dpa d')->select('d.*, p.nama_lengkap AS nama_pengarsip')
             ->join('pengguna p', 'p.id = d.diarsipkan_oleh', 'left')
             ->where('d.id', $id)->where('d.workspace_id', $this->workspaceId())
-            ->where('d.status_aktif', 0)->get()->getRowArray();
+            ->where('d.status_aktif', 0)->where('d.dihapus_pada', null)->get()->getRowArray();
         if (!$dpa) return redirect()->to(site_url('office/realisasi-keuangan/arsip'))->with('pesan_gagal', 'Arsip DPA tidak ditemukan.');
 
         $versi = $db->table('dpa_versi')->where('dpa_id', $id)->orderBy('nomor_versi')->get()->getResultArray();
+        $versiLengkap = [];
+        foreach ($versi as $v) {
+            $kegiatan = $db->table('dpa_kegiatan')->where('dpa_versi_id', $v['id'])->get()->getRowArray();
+            $baris = [];
+            if ($kegiatan) {
+                $subkegiatan = $db->table('dpa_subkegiatan')
+                    ->where('dpa_kegiatan_id', $kegiatan['id'])
+                    ->orderBy('urutan')->orderBy('id')->get()->getResultArray();
+
+                foreach ($subkegiatan as $sub) {
+                    $baris[] = [
+                        'baris_tipe' => 'SUB',
+                        'kode_subkegiatan' => $sub['kode_subkegiatan'],
+                        'uraian_subkegiatan' => $sub['uraian_subkegiatan'],
+                    ];
+                    $rekening = $db->table('dpa_rekening')
+                        ->where('dpa_subkegiatan_id', $sub['id'])
+                        ->orderBy('urutan')->orderBy('id')->get()->getResultArray();
+                    foreach ($rekening as $r) {
+                        $baris[] = $r + ['baris_tipe' => 'REKENING'];
+                    }
+                }
+            }
+            $versiLengkap[] = ['versi' => $v, 'kegiatan' => $kegiatan, 'rekening' => $baris];
+        }
+
         $riwayat = $db->table('dpa_arsip_riwayat r')->select('r.*, p.nama_lengkap')
             ->join('pengguna p', 'p.id = r.dilakukan_oleh', 'left')
             ->where('r.dpa_id', $id)->orderBy('r.dibuat_pada')->get()->getResultArray();
 
+        $formatRupiah = static fn($nilai) => 'Rp ' . number_format((float) $nilai, 0, ',', '.');
         $options = new Options();
         $options->set('isRemoteEnabled', false);
         $options->set('defaultFont', 'DejaVu Sans');
         $pdf = new Dompdf($options);
-        $pdf->loadHtml(view('atlas/realisasi-keuangan/arsip_pdf', ['dpa' => $dpa, 'versi' => $versi, 'riwayat' => $riwayat]), 'UTF-8');
-        $pdf->setPaper('A4', 'portrait');
+        $pdf->loadHtml(view('atlas/realisasi-keuangan/arsip_pdf', [
+            'dpa' => $dpa,
+            'versiLengkap' => $versiLengkap,
+            'riwayat' => $riwayat,
+            'formatRupiah' => $formatRupiah,
+        ]), 'UTF-8');
+        $pdf->setPaper('A4', 'landscape');
         $pdf->render();
-        $nama = 'arsip-dpa-' . preg_replace('/[^A-Za-z0-9_-]/', '-', (string) $dpa['nomor_dpa']) . '-' . $dpa['tahun_anggaran'] . '.pdf';
+
+        $nama = 'arsip-dpa-' . preg_replace('/[^A-Za-z0-9_-]/', '-', (string) $dpa['nomor_dpa'])
+            . '-' . $dpa['tahun_anggaran'] . '.pdf';
         return $this->response->setHeader('Content-Type', 'application/pdf')
-            ->setHeader('Content-Disposition', 'inline; filename="' . $nama . '"')
+            ->setHeader('Content-Disposition', 'attachment; filename="' . $nama . '"')
             ->setBody($pdf->output());
     }
 }
