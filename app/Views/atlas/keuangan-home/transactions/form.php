@@ -1,4 +1,4 @@
-<?= $this->extend('layout') ?><?= $this->section('content') ?>
+<?= $this->extend('atlas/layout') ?><?= $this->section('konten') ?>
 <?php $editing=!empty($transaction);$txType=$transaction['type']??$type;$srcItems=$items?:[['item_name'=>'','category_id'=>'','subcategory_id'=>'','amount'=>'','notes'=>'']]; ?>
 <div class="card-saku panel"><div class="panel-head"><div><h5 class="panel-title"><?= $editing?'Edit Transaksi':'Transaksi Baru' ?></h5><div class="panel-subtitle">Tambah beberapa item dalam satu transaksi. Tabungan dicatat melalui menu Tabungan.</div></div><a class="btn-soft" href="<?= site_url('transaksi') ?>"><i class="bi bi-arrow-left"></i>Kembali</a></div>
 <form method="post" enctype="multipart/form-data" action="<?= $editing?site_url('transaksi/'.$transaction['id'].'/update'):site_url('transaksi/simpan') ?>"><?= csrf_field() ?>
