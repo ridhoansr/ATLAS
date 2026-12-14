@@ -184,7 +184,7 @@
                         </a>
                         <ul class="nav nav-treeview">
                             <li class="nav-item"><a href="<?= site_url('office/realisasi-keuangan') ?>" class="nav-link<?= $segmenAktif === 'office/realisasi-keuangan' ? ' active' : '' ?>"><i class="nav-icon bi bi-circle"></i><p>Data Realisasi</p></a></li>
-                            <li class="nav-item"><a href="<?= site_url('office/realisasi-keuangan/impor') ?>" class="nav-link<?= $segmenAktif === 'office/realisasi-keuangan/impor' ? ' active' : '' ?>"><i class="nav-icon bi bi-file-earmark-arrow-up"></i><p>Impor DPA / DPPA</p></a></li>
+                            <?php if ($bolehMenu('realisasi.impor')): ?><li class="nav-item"><a href="<?= site_url('office/realisasi-keuangan/impor') ?>" class="nav-link<?= $segmenAktif === 'office/realisasi-keuangan/impor' ? ' active' : '' ?>"><i class="nav-icon bi bi-file-earmark-arrow-up"></i><p>Impor DPA / DPPA</p></a></li><?php endif ?>
                             <li class="nav-item"><a href="<?= site_url('office/realisasi-keuangan/arsip') ?>" class="nav-link<?= str_starts_with($segmenAktif, 'office/realisasi-keuangan/arsip') ? ' active' : '' ?>"><i class="nav-icon bi bi-archive"></i><p>Arsip DPA</p></a></li>
                             <li class="nav-item"><a href="<?= site_url('office/riwayat-perubahan') ?>" class="nav-link<?= $segmenAktif === 'office/riwayat-perubahan' ? ' active' : '' ?>"><i class="nav-icon bi bi-clock-history"></i><p>Riwayat Perubahan</p></a></li>
                         </ul>
