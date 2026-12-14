@@ -11,7 +11,7 @@ class DashboardKeuanganController extends SakuBaimanController
         $data['title'] = 'Dashboard';
         $data['activeMenu'] = 'dashboard';
 
-        return view('dashboard/index', $data);
+        return view('atlas/keuangan-home/dashboard/index', $data);
     }
 
     /**
