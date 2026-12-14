@@ -5,7 +5,7 @@
         <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
             <div>
                 <h2 class="h5 fw-bold mb-1">Pengaturan Hak Akses</h2>
-                <p class="text-secondary small mb-0">Atur izin ADMIN dan PENGGUNA secara terpisah untuk setiap workspace.</p>
+                <p class="text-secondary small mb-0">Kelola seluruh peran ATLAS. Pemilik memiliki akses penuh; Admin dan Pengguna diatur sesuai kebutuhan setiap workspace.</p>
             </div>
             <form method="get" action="<?= site_url('peran-hak-akses') ?>" class="d-flex align-items-center gap-2">
                 <label for="pilihWorkspace" class="small fw-semibold text-secondary">Workspace</label>
@@ -22,9 +22,22 @@
 <?php if (!$workspaceAktif || !$daftarIzin): ?>
     <div class="alert alert-info border-0 rounded-3"><i class="bi bi-info-circle me-2"></i>Katalog hak akses belum tersedia. Jalankan seeder hak akses awal terlebih dahulu.</div>
 <?php else: ?>
+    <div class="card atlas-card mb-4 border-primary-subtle">
+        <div class="card-body p-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
+            <div class="d-flex align-items-center gap-3">
+                <span class="atlas-heading-icon text-primary"><i class="bi bi-shield-fill-check"></i></span>
+                <div>
+                    <span class="badge rounded-pill text-bg-primary mb-1">PEMILIK</span>
+                    <h3 class="h6 fw-bold mb-1">Akses Penuh ATLAS</h3>
+                    <p class="small text-secondary mb-0">Pemilik otomatis memiliki seluruh izin pada HOME dan OFFICE. Hak akses ini tidak dapat dibatasi dari pengaturan peran.</p>
+                </div>
+            </div>
+            <span class="badge text-bg-success rounded-pill px-3 py-2"><i class="bi bi-check-circle me-1"></i>Seluruh izin aktif</span>
+        </div>
+    </div>
     <div class="alert alert-light border rounded-3 mb-4">
-        <i class="bi bi-shield-check text-primary me-2"></i>
-        <strong>Pemilik</strong> selalu memiliki akses penuh. Pengaturan berikut berlaku untuk peran ADMIN dan PENGGUNA pada workspace <strong><?= esc($workspaceAktif['nama_workspace']) ?></strong>.
+        <i class="bi bi-sliders text-primary me-2"></i>
+        Atur hak akses <strong>Administrator</strong> dan <strong>Pengguna</strong> untuk workspace <strong><?= esc($workspaceAktif['nama_workspace']) ?></strong>. Pengaturan HOME dan OFFICE dilakukan terpisah.
     </div>
 
     <div class="row g-4">

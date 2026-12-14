@@ -32,7 +32,9 @@ class PeranHakAksesController extends BaseController
         }
         if (!$aktif && $workspace) $aktif = $workspace[0];
 
-        $peran = $db->table('peran')->whereIn('kode_peran', ['ADMIN', 'PENGGUNA'])->orderBy('id')->get()->getResultArray();
+        $semuaPeran = $db->table('peran')->orderBy('id')->get()->getResultArray();
+        $peranPemilik = array_values(array_filter($semuaPeran, static fn($r) => $r['kode_peran'] === 'PEMILIK'));
+        $peran = array_values(array_filter($semuaPeran, static fn($r) => in_array($r['kode_peran'], ['ADMIN', 'PENGGUNA'], true)));
         $izin = [];
         $terpilih = [];
         if ($aktif) {
@@ -54,6 +56,7 @@ class PeranHakAksesController extends BaseController
             'daftarWorkspace' => $workspace,
             'workspaceAktif' => $aktif,
             'daftarPeran' => $peran,
+            'peranPemilik' => $peranPemilik,
             'daftarIzin' => $izin,
             'izinTerpilih' => $terpilih,
         ]);

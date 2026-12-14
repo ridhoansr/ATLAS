@@ -86,6 +86,43 @@ class PenggunaController extends BaseController
 
         $db=db_connect();
 
+        // Pastikan peran yang dipilih valid dan setiap workspace hanya memiliki satu peran.
+        $workspaceAktif = $db->table('workspace')->where('status_aktif', 1)->get()->getResultArray();
+        $peranValid = $db->table('peran')->get()->getResultArray();
+        $idsWorkspace = array_map('intval', array_column($workspaceAktif, 'id'));
+        $petaPeran = [];
+        foreach ($peranValid as $barisPeran) $petaPeran[(int) $barisPeran['id']] = $barisPeran['kode_peran'];
+        $peranDipilih = [];
+        foreach ($akses as $wid => $pid) {
+            $wid = (int) $wid;
+            $pid = (int) $pid;
+            if (!in_array($wid, $idsWorkspace, true) || !isset($petaPeran[$pid])) {
+                return redirect()->back()->withInput()->with('pesan_gagal', 'Pilihan workspace atau peran tidak valid.');
+            }
+            $peranDipilih[] = $petaPeran[$pid];
+        }
+
+        // Jangan sampai pengelolaan akun menghilangkan satu-satunya Pemilik aktif ATLAS.
+        if ($id && $lama && (int) $lama['status_aktif'] === 1) {
+            $targetPemilik = $db->table('pengguna_workspace pw')
+                ->join('peran r', 'r.id = pw.peran_id')
+                ->where('pw.pengguna_id', $id)
+                ->where('r.kode_peran', 'PEMILIK')
+                ->countAllResults() > 0;
+            if ($targetPemilik && !in_array('PEMILIK', $peranDipilih, true)) {
+                $pemilikAktifLain = $db->table('pengguna_workspace pw')
+                    ->join('peran r', 'r.id = pw.peran_id')
+                    ->join('pengguna p', 'p.id = pw.pengguna_id')
+                    ->where('r.kode_peran', 'PEMILIK')
+                    ->where('p.status_aktif', 1)
+                    ->where('pw.pengguna_id !=', $id)
+                    ->countAllResults();
+                if ($pemilikAktifLain === 0) {
+                    return redirect()->back()->withInput()->with('pesan_gagal', 'Minimal harus ada satu akun Pemilik aktif. Tetapkan Pemilik lain terlebih dahulu.');
+                }
+            }
+        }
+
         // Pemilik tidak boleh menghapus peran PEMILIK dari akunnya sendiri.
         if ($id && $id === (int) session()->get('pengguna_id')) {
             $kodePeranDipilih = $db->table('peran')
@@ -199,6 +236,25 @@ class PenggunaController extends BaseController
         if ($id===(int)session()->get('pengguna_id')) return redirect()->to(site_url('pengguna'))->with('pesan_gagal','Akun yang sedang digunakan tidak dapat dinonaktifkan.');
         $model=new PenggunaModel(); $p=$model->find($id);
         if (!$p) return redirect()->to(site_url('pengguna'))->with('pesan_gagal','Pengguna tidak ditemukan.');
+        if ((int) $p['status_aktif'] === 1) {
+            $pemilikTarget = db_connect()->table('pengguna_workspace pw')
+                ->join('peran r', 'r.id = pw.peran_id')
+                ->where('pw.pengguna_id', $id)
+                ->where('r.kode_peran', 'PEMILIK')
+                ->countAllResults() > 0;
+            if ($pemilikTarget) {
+                $pemilikAktifLain = db_connect()->table('pengguna_workspace pw')
+                    ->join('peran r', 'r.id = pw.peran_id')
+                    ->join('pengguna p', 'p.id = pw.pengguna_id')
+                    ->where('r.kode_peran', 'PEMILIK')
+                    ->where('p.status_aktif', 1)
+                    ->where('pw.pengguna_id !=', $id)
+                    ->countAllResults();
+                if ($pemilikAktifLain === 0) {
+                    return redirect()->to(site_url('pengguna'))->with('pesan_gagal', 'Satu-satunya akun Pemilik aktif tidak dapat dinonaktifkan.');
+                }
+            }
+        }
         $model->update($id,['status_aktif'=>(int)!((bool)$p['status_aktif']),'diperbarui_pada'=>date('Y-m-d H:i:s')]);
         return redirect()->to(site_url('pengguna'))->with('pesan_sukses','Status pengguna diperbarui.');
     }
