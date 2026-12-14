@@ -23,7 +23,15 @@ class RealisasiKeuanganController extends BaseController
     public function index()
     {
         if (!$this->workspaceId()) return redirect()->to(site_url('workspace'));
-        return view('atlas/realisasi-keuangan/index', ['judul' => 'Realisasi Keuangan']);
+        $bolehArsipkan = (new \App\Libraries\LayananHakAkses())->boleh(
+            (int) session()->get('pengguna_id'),
+            $this->workspaceId(),
+            'realisasi.impor'
+        );
+        return view('atlas/realisasi-keuangan/index', [
+            'judul' => 'Realisasi Keuangan',
+            'bolehArsipkan' => $bolehArsipkan,
+        ]);
     }
 
     public function daftarDpa(): ResponseInterface
