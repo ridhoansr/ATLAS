@@ -270,6 +270,10 @@ class DpaImporController extends BaseController
         $lokasi = WRITEPATH . ltrim((string) $impor['lokasi_file'], '/\\\\');
         try {
             $hasil = (new \App\Services\DpaPdfEkstraksiService())->ekstrak($lokasi, $jenis);
+            // Nomor resmi mengikuti input pengguna; hasil pembacaan PDF hanya menjadi pembanding.
+            $hasil['nomor_dokumen_terbaca'] = $hasil['nomor_dokumen'] ?? null;
+            $hasil['nomor_dokumen'] = $metadata['nomor_dokumen'] ?? ($hasil['nomor_dokumen'] ?? null);
+            $hasil['jenis_versi'] = $jenis;
             $hasil['perbandingan'] = [
                 'status' => 'TIDAK_DIBANDINGKAN',
                 'ringkasan' => ['tetap' => 0, 'berubah' => 0, 'baru' => 0, 'tidak_ditemukan' => 0],
