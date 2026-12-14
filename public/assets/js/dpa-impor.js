@@ -38,6 +38,63 @@
     }
 
     const formUnggah = el('formUnggahDpa');
+    const jenisDokumen = el('jenisDokumenDpa');
+    const wadahDpaInduk = el('wadahDpaInduk');
+    const dpaInduk = el('dpaInduk');
+    const nomorDokumen = el('nomorDokumenDpa');
+    const labelNomorDokumen = el('labelNomorDokumen');
+    const tahunAnggaran = el('tahunAnggaranDpa');
+    const keteranganTahun = el('keteranganTahunDpa');
+
+    async function muatDpaMurni() {
+        if (!dpaInduk) return;
+        dpaInduk.innerHTML = '<option value="">Memuat daftar DPA Murni...</option>';
+        try {
+            const hasil = await request(root.dataset.urlDpaMurni);
+            dpaInduk.innerHTML = '<option value="">Pilih DPA Murni</option>' + hasil.data.map(item =>
+                '<option value="'+aman(item.id)+'" data-tahun="'+aman(item.tahun_anggaran)+'">'+
+                aman(item.nomor_dpa)+' — TA '+aman(item.tahun_anggaran)+
+                ' (Versi Murni #'+aman(item.nomor_versi)+')</option>'
+            ).join('');
+            if (!hasil.data.length) dpaInduk.innerHTML = '<option value="">Belum ada DPA Murni yang dapat dipilih</option>';
+        } catch (error) {
+            dpaInduk.innerHTML = '<option value="">Gagal memuat DPA Murni</option>';
+            notifikasi(error.message, 'error');
+        }
+    }
+
+    function aturFormJenisDokumen() {
+        if (!jenisDokumen) return;
+        const jenis = jenisDokumen.value;
+        const lanjutan = jenis !== 'MURNI';
+        wadahDpaInduk?.classList.toggle('d-none', !lanjutan);
+        if (dpaInduk) {
+            dpaInduk.disabled = !lanjutan;
+            dpaInduk.required = lanjutan;
+        }
+        if (nomorDokumen) {
+            nomorDokumen.value = '';
+            nomorDokumen.placeholder = lanjutan ? 'Masukkan nomor dokumen sesuai PDF' : 'Masukkan nomor DPA Murni';
+        }
+        if (labelNomorDokumen) {
+            labelNomorDokumen.innerHTML = (jenis === 'PERGESERAN' ? 'Nomor DPA Pergeseran' : (jenis === 'PERUBAHAN' ? 'Nomor DPPA / DPA Perubahan' : 'Nomor DPA Murni')) + ' <span class="text-danger">*</span>';
+        }
+        if (tahunAnggaran) {
+            tahunAnggaran.readOnly = lanjutan;
+            tahunAnggaran.classList.toggle('bg-body-secondary', lanjutan);
+            if (!lanjutan) tahunAnggaran.value = String(new Date().getFullYear());
+            else tahunAnggaran.value = '';
+        }
+        keteranganTahun?.classList.toggle('d-none', !lanjutan);
+        if (lanjutan) muatDpaMurni();
+    }
+
+    jenisDokumen?.addEventListener('change', aturFormJenisDokumen);
+    dpaInduk?.addEventListener('change', function () {
+        const opsi = dpaInduk.selectedOptions[0];
+        if (tahunAnggaran) tahunAnggaran.value = opsi?.dataset.tahun || '';
+    });
+    aturFormJenisDokumen();
     if (formUnggah) formUnggah.addEventListener('submit', async function (event) {
         event.preventDefault();
         const form = event.currentTarget;
