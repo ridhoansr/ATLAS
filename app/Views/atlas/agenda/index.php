@@ -2,7 +2,7 @@
 
 <?= $this->section('konten') ?>
 
-<link rel="stylesheet" href="<?= base_url('assets/css/agenda.css') ?>?v=20261208-3">
+<link rel="stylesheet" href="<?= base_url('assets/css/agenda.css') ?>?v=20261214-1">
 
 <div class="agenda-toolbar card atlas-card mb-3">
     <div class="card-body d-flex flex-wrap align-items-center gap-2">
@@ -151,5 +151,5 @@ window.ATLAS_AGENDA = {
     csrfHash: <?= json_encode(csrf_hash()) ?>
 };
 </script>
-<script src="<?= base_url('assets/js/agenda.js') ?>?v=20261208-6"></script>
+<script src="<?= base_url('assets/js/agenda.js') ?>?v=20261214-1"></script>
 <?= $this->endSection() ?>
