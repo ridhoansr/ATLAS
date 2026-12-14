@@ -7,7 +7,6 @@ use CodeIgniter\Router\RouteCollection;
 // Agenda menggunakan satu URL; controller memilih tampilan berdasarkan sesi login.
 $routes->get('office/agenda', 'AgendaAksesController::index', ['as' => 'agenda-akses']);
 $routes->get('agenda/hari-libur', 'AgendaPublikController::dataHariLibur', ['as' => 'agenda-publik-hari-libur']);
-$routes->get('agenda/hari-libur', 'AgendaPublikController::dataHariLibur', ['as' => 'agenda-publik-hari-libur']);
 $routes->get('tugas', 'TugasPublikController::index', ['as' => 'tugas-publik']);
 
 // Halaman autentikasi.
