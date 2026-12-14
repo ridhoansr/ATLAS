@@ -87,7 +87,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     function parameterFilter() {
         const parameter = new URLSearchParams();
-        if (filterTahun && filterTahun.value) parameter.set('tahun', filterTahun.value);
+        if (filterTahun && filterTahun.value && filterTahun.value !== 'TANGGAL') parameter.set('tahun', filterTahun.value);
         if (kataKunci.value.trim()) parameter.set('q', kataKunci.value.trim());
         if (filterStatus.value) parameter.set('status', filterStatus.value);
         if (filterJenis.value) parameter.set('jenis_agenda_id', filterJenis.value);
@@ -179,7 +179,7 @@ document.addEventListener('DOMContentLoaded', function () {
             if (!respons.ok || !hasil.berhasil) throw new Error(hasil.pesan || 'Daftar agenda gagal dimuat.');
             const data = (hasil.data || []).map(item => ({...item, agenda_id:item.id, tanggal_mulai_asli:item.tanggal_mulai}));
             const labelKelompok = kelompokDaftar === 'SELESAI' ? 'Agenda selesai' : (kelompokDaftar === 'DATANG' ? 'Agenda akan datang' : 'Agenda belum selesai, termasuk agenda yang tanggalnya telah lewat');
-            muatDaftar(data, labelKelompok + ' · Tahun ' + (filterTahun ? filterTahun.value : new Date().getFullYear()));
+            muatDaftar(data, labelKelompok + (filterTahun && filterTahun.value ? ' · Tahun ' + filterTahun.value : ' · Mengikuti tanggal kalender'));
             const info = hasil.pagination || {};
             totalHalamanDaftar = Math.max(1, Number(info.total_halaman || 1));
             const total = Number(info.total_data || 0);
@@ -658,8 +658,10 @@ document.addEventListener('DOMContentLoaded', function () {
     });
     if (filterTahun) {
         filterTahun.addEventListener('change', function () {
-            const tahunDipilih = Number(filterTahun.value);
-            if (tahunDipilih >= 1900 && tahunDipilih <= 2200) {
+            const tahunDipilih = filterTahun.value === '' ? null : Number(filterTahun.value);
+            if (tahunDipilih !== null && tahunDipilih >= 1900 && tahunDipilih <= 2200) {
+                tanggalTerpilih = null;
+                tanggalAwalRentang = null;
                 kalender.gotoDate(new Date(tahunDipilih, 0, 1));
             }
             filterBerubah();
