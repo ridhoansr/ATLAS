@@ -24,9 +24,9 @@ class TransaksiKeuanganController extends SakuBaimanController {
  }
  public function create(){ $type=(string)($this->request->getGet('jenis')?:'expense');if(!in_array($type,['income','expense'],true))$type='expense';return view('atlas/keuangan-home/transactions/form',['title'=>'Tambah Transaksi','activeMenu'=>'transaksi','transaction'=>null,'items'=>[],'type'=>$type,'categories'=>$this->cats(),'subs'=>$this->subs()]); }
  public function edit(int $id){
-  $t=$this->db()->table('transactions')->where('id',$id)->get()->getRowArray();if(!$t)return redirect()->to(site_url('transaksi'))->with('error','Transaksi tidak ditemukan.');
-  if($this->isPeriodClosed($t['transaction_date']))return redirect()->to(site_url('transaksi'))->with('error','Periode transaksi sudah ditutup.');
-  if($t['source']==='recurring')return redirect()->to(site_url('transaksi'))->with('error','Transaksi berkala dikelola melalui menu Pemasukan Tetap atau Pengeluaran Tetap.');
+  $t=$this->db()->table('transactions')->where('id',$id)->get()->getRowArray();if(!$t)return redirect()->to(saku_url('transaksi'))->with('error','Transaksi tidak ditemukan.');
+  if($this->isPeriodClosed($t['transaction_date']))return redirect()->to(saku_url('transaksi'))->with('error','Periode transaksi sudah ditutup.');
+  if($t['source']==='recurring')return redirect()->to(saku_url('transaksi'))->with('error','Transaksi berkala dikelola melalui menu Pemasukan Tetap atau Pengeluaran Tetap.');
   $items=$this->db()->table('transaction_items')->where('transaction_id',$id)->get()->getResultArray();
   return view('atlas/keuangan-home/transactions/form',['title'=>'Edit Transaksi','activeMenu'=>'transaksi','transaction'=>$t,'items'=>$items,'type'=>$t['type'],'categories'=>$this->cats(),'subs'=>$this->subs()]);
  }
@@ -36,7 +36,7 @@ class TransaksiKeuanganController extends SakuBaimanController {
   $db=$this->db();$type=(string)$this->request->getPost('type');$date=(string)$this->request->getPost('transaction_date');$description=trim((string)$this->request->getPost('description'));$notes=trim((string)$this->request->getPost('notes'));$items=$this->request->getPost('items')??[];
   if(!in_array($type,['income','expense'],true)||!preg_match('/^\\d{4}-\\d{2}-\\d{2}$/',$date)||!is_array($items)||!count($items))return redirect()->back()->withInput()->with('error','Lengkapi tanggal, jenis, dan setidaknya satu item.');
   $old=null;
-  if($id){$old=$db->table('transactions')->where('id',$id)->get()->getRowArray();if(!$old)return redirect()->to(site_url('transaksi'))->with('error','Transaksi tidak ditemukan.');if($old['source']==='recurring')return redirect()->to(site_url('transaksi'))->with('error','Transaksi berkala dikelola di menu Pemasukan Tetap atau Pengeluaran Tetap.');if($this->isPeriodClosed($old['transaction_date'])||$this->isPeriodClosed($date))return redirect()->back()->with('error','Periode transaksi sudah ditutup.');}
+  if($id){$old=$db->table('transactions')->where('id',$id)->get()->getRowArray();if(!$old)return redirect()->to(saku_url('transaksi'))->with('error','Transaksi tidak ditemukan.');if($old['source']==='recurring')return redirect()->to(saku_url('transaksi'))->with('error','Transaksi berkala dikelola di menu Pemasukan Tetap atau Pengeluaran Tetap.');if($this->isPeriodClosed($old['transaction_date'])||$this->isPeriodClosed($date))return redirect()->back()->with('error','Periode transaksi sudah ditutup.');}
   elseif($this->isPeriodClosed($date))return redirect()->back()->with('error','Periode transaksi sudah ditutup.');
   $clean=[];$total=0;
   foreach($items as $it){$name=trim((string)($it['item_name']??''));$amount=(float)($it['amount']??0);$cid=(int)($it['category_id']??0);$sid=(int)($it['subcategory_id']??0);
@@ -57,22 +57,22 @@ class TransaksiKeuanganController extends SakuBaimanController {
   foreach($clean as $item)$db->table('transaction_items')->insert($item+['transaction_id'=>$tid,'created_at'=>$now]);
   if($db->transStatus()===false){$db->transRollback();return redirect()->back()->withInput()->with('error','Transaksi gagal disimpan.');}$db->transCommit();
   $this->audit($id?'update':'create','transaction',$tid,['type'=>$type,'date'=>$date,'amount'=>$total,'item_count'=>count($clean)]);
-  return redirect()->to(site_url('transaksi'))->with('success',$id?'Transaksi diperbarui.':'Transaksi berhasil ditambahkan.');
+  return redirect()->to(saku_url('transaksi'))->with('success',$id?'Transaksi diperbarui.':'Transaksi berhasil ditambahkan.');
  }
  public function show(int $id){
-  $t=$this->db()->table('transactions')->where('id',$id)->get()->getRowArray();if(!$t)return redirect()->to(site_url('transaksi'))->with('error','Transaksi tidak ditemukan.');
+  $t=$this->db()->table('transactions')->where('id',$id)->get()->getRowArray();if(!$t)return redirect()->to(saku_url('transaksi'))->with('error','Transaksi tidak ditemukan.');
   $items=$this->db()->table('transaction_items ti')->select('ti.*,c.name AS category_current,s.name AS subcategory_current')->join('categories c','c.id=ti.category_id','left')->join('subcategories s','s.id=ti.subcategory_id','left')->where('transaction_id',$id)->get()->getResultArray();
   return view('atlas/keuangan-home/transactions/show',['title'=>'Detail Transaksi','activeMenu'=>'transaksi','transaction'=>$t,'items'=>$items]);
  }
  public function delete(int $id){
   $db=$this->db();$r=$db->table('transactions')->where('id',$id)->get()->getRowArray();if(!$r)return redirect()->back()->with('error','Transaksi tidak ditemukan.');
-  if($r['source']==='recurring')return redirect()->to(site_url('transaksi'))->with('error','Transaksi berkala dikelola melalui menu Pemasukan Tetap atau Pengeluaran Tetap agar jadwal dan riwayat penerimaan tetap konsisten.');
+  if($r['source']==='recurring')return redirect()->to(saku_url('transaksi'))->with('error','Transaksi berkala dikelola melalui menu Pemasukan Tetap atau Pengeluaran Tetap agar jadwal dan riwayat penerimaan tetap konsisten.');
   if($this->isPeriodClosed($r['transaction_date']))return redirect()->back()->with('error','Periode sudah ditutup. Buka kembali sebelum menghapus.');
   $db->transBegin();
   $db->table('transactions')->where('id',$id)->delete();
   if($db->transStatus()===false){$db->transRollback();return redirect()->back()->with('error','Transaksi tidak dapat dihapus karena masih memiliki relasi data.');}$db->transCommit();
   $this->audit('delete','transaction',$id,['type'=>$r['type'],'date'=>$r['transaction_date'],'description'=>$r['description'],'amount'=>$r['total_amount']]);
-  return redirect()->to(site_url('transaksi'))->with('success','Transaksi dihapus dan seluruh ringkasan dihitung ulang.');
+  return redirect()->to(saku_url('transaksi'))->with('success','Transaksi dihapus dan seluruh ringkasan dihitung ulang.');
  }
  public function receipt(int $id){$r=$this->db()->table('transactions')->where('id',$id)->get()->getRowArray();if(!$r||empty($r['receipt_path']))return $this->response->setStatusCode(404);$path=WRITEPATH.'uploads/receipts/'.basename($r['receipt_path']);if(!is_file($path))return $this->response->setStatusCode(404);return $this->response->download($path,null);}
 }
