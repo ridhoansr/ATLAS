@@ -36,10 +36,10 @@ class LaporanKeuanganController extends SakuBaimanController
             "SELECT ti.transaction_id, ti.item_name, ti.amount, ti.notes AS item_notes,
                     COALESCE(ti.category_name_snapshot, c.name, '-') AS category_name,
                     COALESCE(ti.subcategory_name_snapshot, sc.name, '-') AS subcategory_name
-             FROM ft_transaction_items ti
-             LEFT JOIN ft_categories c ON c.id = ti.category_id
-             LEFT JOIN ft_subcategories sc ON sc.id = ti.subcategory_id
-             INNER JOIN ft_transactions t ON t.id = ti.transaction_id
+             FROM transaction_items ti
+             LEFT JOIN categories c ON c.id = ti.category_id
+             LEFT JOIN subcategories sc ON sc.id = ti.subcategory_id
+             INNER JOIN transactions t ON t.id = ti.transaction_id
              WHERE t.transaction_date >= ? AND t.transaction_date < ?
              ORDER BY t.transaction_date ASC, t.id ASC, ti.id ASC",
             [$start, $end]
@@ -67,10 +67,10 @@ class LaporanKeuanganController extends SakuBaimanController
                     COALESCE(b.subcategory_name_snapshot, sc.name, '-') AS subcategory_name,
                     b.amount AS budget,
                     COALESCE(realized.total, 0) AS realization
-             FROM ft_subcategories sc
-             LEFT JOIN ft_categories c ON c.id = sc.category_id
-             LEFT JOIN ft_budgets b ON b.id = (
-                 SELECT b2.id FROM ft_budgets b2
+             FROM subcategories sc
+             LEFT JOIN categories c ON c.id = sc.category_id
+             LEFT JOIN budgets b ON b.id = (
+                 SELECT b2.id FROM budgets b2
                  WHERE b2.subcategory_id = sc.id
                    AND (b2.budget_year * 100 + b2.budget_month) <= ?
                  ORDER BY b2.budget_year DESC, b2.budget_month DESC, b2.id DESC
@@ -78,8 +78,8 @@ class LaporanKeuanganController extends SakuBaimanController
              )
              LEFT JOIN (
                  SELECT ti.subcategory_id, SUM(ti.amount) AS total
-                 FROM ft_transaction_items ti
-                 INNER JOIN ft_transactions t ON t.id = ti.transaction_id
+                 FROM transaction_items ti
+                 INNER JOIN transactions t ON t.id = ti.transaction_id
                  WHERE t.type = 'expense' AND t.transaction_date >= ? AND t.transaction_date < ?
                  GROUP BY ti.subcategory_id
              ) realized ON realized.subcategory_id = sc.id
@@ -114,7 +114,7 @@ class LaporanKeuanganController extends SakuBaimanController
                     SUM(CASE WHEN type = 'income' THEN total_amount ELSE 0 END) AS income,
                     SUM(CASE WHEN type = 'expense' THEN total_amount ELSE 0 END) AS expense,
                     COUNT(*) AS transaction_count
-             FROM ft_transactions
+             FROM transactions
              WHERE transaction_date >= ? AND transaction_date < ?
              GROUP BY MONTH(transaction_date)",
             [$year . '-01-01', ($year + 1) . '-01-01']
@@ -147,10 +147,10 @@ class LaporanKeuanganController extends SakuBaimanController
             "SELECT ti.transaction_id, ti.item_name, ti.amount, ti.notes AS item_notes,
                     COALESCE(ti.category_name_snapshot, c.name, '-') AS category_name,
                     COALESCE(ti.subcategory_name_snapshot, sc.name, '-') AS subcategory_name
-             FROM ft_transaction_items ti
-             LEFT JOIN ft_categories c ON c.id = ti.category_id
-             LEFT JOIN ft_subcategories sc ON sc.id = ti.subcategory_id
-             INNER JOIN ft_transactions t ON t.id = ti.transaction_id
+             FROM transaction_items ti
+             LEFT JOIN categories c ON c.id = ti.category_id
+             LEFT JOIN subcategories sc ON sc.id = ti.subcategory_id
+             INNER JOIN transactions t ON t.id = ti.transaction_id
              WHERE t.transaction_date >= ? AND t.transaction_date < ?
              ORDER BY t.transaction_date ASC, t.id ASC, ti.id ASC",
             [$year . '-01-01', ($year + 1) . '-01-01']
