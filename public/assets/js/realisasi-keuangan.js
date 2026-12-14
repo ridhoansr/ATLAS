@@ -145,7 +145,17 @@
             fd.append('tanggal_transaksi', row.querySelector('.edit-tanggal').value);
             fd.append('uraian', row.querySelector('.edit-uraian').value);
             fd.append('nominal', angka(row.querySelector('.edit-nominal').value));
-            fd.append('alasan', 'Koreksi melalui tabel realisasi');
+            const konfirmasiAlasan = await Swal.fire({
+                title: 'Alasan koreksi (opsional)',
+                input: 'textarea',
+                inputPlaceholder: 'Tuliskan alasan koreksi jika diperlukan...',
+                showCancelButton: true,
+                confirmButtonText: 'Simpan koreksi',
+                cancelButtonText: 'Batal',
+                reverseButtons: true
+            });
+            if (!konfirmasiAlasan.isConfirmed) return;
+            fd.append('alasan', (konfirmasiAlasan.value || '').trim());
             try { await request(root.dataset.urlUbah.replace(/\/ubah\/?$/, '/' + row.dataset.transaksi + '/ubah'), {method:'POST', body:fd}); pesan('Koreksi disimpan.', 'success'); await muatTabel(); await bukaRiwayat(rekeningAktif); }
             catch(e) { pesan(e.message, 'error'); }
         }
