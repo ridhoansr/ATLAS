@@ -51,17 +51,25 @@ class DpaImporController extends BaseController
             return $this->json(['berhasil' => false, 'pesan' => 'Anda tidak memiliki izin melihat daftar DPA Murni.'], 403);
         }
 
-        $data = db_connect()->table('dpa d')
+        $db = db_connect();
+        $dpaTertunda = $db->table('dpa_impor')
+            ->select('dpa_id')
+            ->whereIn('status_impor', ['DIUNGGAH', 'EKSTRAKSI_GAGAL', 'HASIL_EKSTRAKSI', 'MENUNGGU_PEMERIKSAAN'])
+            ->groupBy('dpa_id')
+            ->get()->getResultArray();
+        $idTertunda = array_map(static fn ($baris) => (int) $baris['dpa_id'], $dpaTertunda);
+
+        $builder = $db->table('dpa d')
             ->select('d.id, d.nomor_dpa, d.tahun_anggaran, d.nama_dokumen, v.nomor_versi, v.nomor_dokumen')
             ->join('dpa_versi v', 'v.dpa_id = d.id')
             ->where('d.workspace_id', $this->workspaceId())
             ->where('d.status_aktif', 1)
             ->where('v.jenis_versi', 'MURNI')
-            ->where('v.status_versi', 'DISETUJUI')
-            ->whereNotIn('d.id', static function ($builder) {
-                $builder->select('i.dpa_id')->from('dpa_impor i')
-                    ->whereIn('i.status_impor', ['DIUNGGAH', 'EKSTRAKSI_GAGAL', 'HASIL_EKSTRAKSI', 'MENUNGGU_PEMERIKSAAN']);
-            })
+            ->where('v.status_versi', 'DISETUJUI');
+        if ($idTertunda) {
+            $builder->whereNotIn('d.id', $idTertunda);
+        }
+        $data = $builder
             ->orderBy('d.tahun_anggaran', 'DESC')
             ->orderBy('d.nomor_dpa', 'ASC')
             ->get()->getResultArray();
