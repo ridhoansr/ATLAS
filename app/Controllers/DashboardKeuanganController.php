@@ -81,7 +81,7 @@ class DashboardKeuanganController extends SakuBaimanController
 
         $trend = $db->query(
             "SELECT DATE_FORMAT(transaction_date,'%Y-%m') AS period,type,SUM(total_amount) AS total
-             FROM ft_transactions
+             FROM transactions
              WHERE transaction_date >= DATE_SUB(?, INTERVAL 5 MONTH) AND transaction_date < ?
              GROUP BY DATE_FORMAT(transaction_date,'%Y-%m'),type ORDER BY period",
             [$start, $end]
@@ -104,13 +104,13 @@ class DashboardKeuanganController extends SakuBaimanController
                     COALESCE(b.category_name_snapshot,c.name) AS category_name,
                     COALESCE(b.subcategory_name_snapshot,s.name) AS subcategory_name,
                     COALESCE(x.realization,0) AS realization
-             FROM ft_budgets b
-             JOIN ft_subcategories s ON s.id=b.subcategory_id
-             JOIN ft_categories c ON c.id=s.category_id
+             FROM budgets b
+             JOIN subcategories s ON s.id=b.subcategory_id
+             JOIN categories c ON c.id=s.category_id
              LEFT JOIN (
                  SELECT ti.subcategory_id,SUM(ti.amount) AS realization
-                 FROM ft_transaction_items ti
-                 JOIN ft_transactions t ON t.id=ti.transaction_id
+                 FROM transaction_items ti
+                 JOIN transactions t ON t.id=ti.transaction_id
                  WHERE t.type='expense' AND t.transaction_date>=? AND t.transaction_date<?
                  GROUP BY ti.subcategory_id
              ) x ON x.subcategory_id=s.id
