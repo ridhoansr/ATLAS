@@ -154,7 +154,7 @@ class AgendaController extends BaseController
                     'kata_kunci' => trim((string) $this->request->getGet('q')),
                     'tanggal_dari' => $this->request->getGet('dari'),
                     'tanggal_sampai' => $this->request->getGet('sampai'),
-                    'tahun' => $this->request->getGet('tahun') ?: date('Y'),
+                    'tahun' => $this->request->getGet('tahun'),
                     'kelompok' => $this->request->getGet('kelompok') ?: 'BERLANGSUNG',
                 ],
                 (int) $this->request->getGet('halaman'),
