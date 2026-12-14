@@ -146,7 +146,7 @@
             fd.append('uraian', row.querySelector('.edit-uraian').value);
             fd.append('nominal', angka(row.querySelector('.edit-nominal').value));
             fd.append('alasan', 'Koreksi melalui tabel realisasi');
-            try { await request(root.dataset.urlUbah + '/' + row.dataset.transaksi, {method:'POST', body:fd}); pesan('Koreksi disimpan.', 'success'); await muatTabel(); await bukaRiwayat(rekeningAktif); }
+            try { await request(root.dataset.urlUbah.replace(/\/ubah\/?$/, '/' + row.dataset.transaksi + '/ubah'), {method:'POST', body:fd}); pesan('Koreksi disimpan.', 'success'); await muatTabel(); await bukaRiwayat(rekeningAktif); }
             catch(e) { pesan(e.message, 'error'); }
         }
         const batal = event.target.closest('.batalkan-transaksi');
@@ -155,7 +155,7 @@
             const alasan = row.querySelector('.alasan-batal').value.trim();
             if (!alasan) { pesan('Isi alasan pembatalan pada kolom yang tersedia.', 'warning'); return; }
             const fd = new FormData(); fd.append('alasan', alasan);
-            try { await request(root.dataset.urlHapus + '/' + row.dataset.transaksi, {method:'POST', body:fd}); pesan('Transaksi dibatalkan.', 'success'); await muatTabel(); await bukaRiwayat(rekeningAktif); }
+            try { await request(root.dataset.urlHapus.replace(/\/hapus\/?$/, '/' + row.dataset.transaksi + '/hapus'), {method:'POST', body:fd}); pesan('Transaksi dibatalkan.', 'success'); await muatTabel(); await bukaRiwayat(rekeningAktif); }
             catch(e) { pesan(e.message, 'error'); }
         }
     });
