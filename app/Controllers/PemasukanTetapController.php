@@ -2,7 +2,7 @@
 
 namespace App\Controllers;
 
-class PemasukanTetapController extends BaseController
+class PemasukanTetapController extends SakuBaimanController
 {
     private function validDate(string $value): bool
     {
