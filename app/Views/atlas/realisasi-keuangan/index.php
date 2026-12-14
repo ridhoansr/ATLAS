@@ -8,7 +8,7 @@
      data-url-ubah="<?= site_url('office/realisasi-keuangan/ubah') ?>"
      data-url-hapus="<?= site_url('office/realisasi-keuangan/hapus') ?>">
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-        <div><h1 class="h4 mb-1">Realisasi Keuangan</h1><div class="text-secondary small">Pencatatan pembayaran langsung pada rekening akhir</div></div><a href="<?= site_url('office/realisasi-keuangan/impor') ?>" class="btn btn-outline-primary"><i class="bi bi-file-earmark-arrow-up me-1"></i>Impor DPA</a>
+        <div><h1 class="h4 mb-1">Realisasi Keuangan</h1><div class="text-secondary small">Pencatatan pembayaran langsung pada rekening akhir</div></div><div class="d-flex flex-wrap gap-2"><button type="button" class="btn btn-outline-warning d-none" id="tombolArsipkanDpa"><i class="bi bi-archive me-1"></i>Arsipkan DPA</button><a href="<?= site_url('office/realisasi-keuangan/impor') ?>" class="btn btn-outline-primary"><i class="bi bi-file-earmark-arrow-up me-1"></i>Impor DPA</a></div>
         <div class="d-flex align-items-center gap-2">
             <label for="pilihDpa" class="small text-secondary">Dokumen DPA</label>
             <select id="pilihDpa" class="form-select form-select-sm" style="min-width:240px"><option value="">Memuat DPA...</option></select>
@@ -36,4 +36,38 @@
     <div class="small text-secondary mt-2">Klik nilai realisasi pada rekening akhir untuk menambah pembayaran atau mengoreksi riwayat. Rekening induk dihitung otomatis.</div>
 </div>
 <script src="<?= base_url('assets/js/realisasi-keuangan.js') ?>?v=1.1.0"></script>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const pilih = document.getElementById('pilihDpa');
+    const tombol = document.getElementById('tombolArsipkanDpa');
+    const tokenMeta = document.querySelector('meta[name="csrf-name"]');
+    const hashMeta = document.querySelector('meta[name="csrf-hash"]');
+    if (!pilih || !tombol) return;
+    const perbarui = () => { tombol.classList.toggle('d-none', !pilih.value); };
+    pilih.addEventListener('change', perbarui);
+    new MutationObserver(perbarui).observe(pilih, {childList:true});
+    perbarui();
+    tombol.addEventListener('click', async () => {
+        const id = pilih.value;
+        if (!id) return;
+        const konfirmasi = await Swal.fire({title:'Arsipkan DPA?',text:'Seluruh versi DPA akan dipindahkan ke Arsip DPA. Dokumen PDF, rekening, transaksi realisasi, dan riwayat tetap disimpan. DPA yang diarsipkan tidak dapat digunakan untuk impor versi atau pencatatan baru sampai dipulihkan.',icon:'warning',showCancelButton:true,reverseButtons:true,confirmButtonText:'Ya, arsipkan',cancelButtonText:'Batal'});
+        if (!konfirmasi.isConfirmed) return;
+        tombol.disabled = true;
+        try {
+            const fd = new FormData();
+            if (tokenMeta && hashMeta) fd.append(tokenMeta.content, hashMeta.content);
+            const res = await fetch('<?= site_url('office/realisasi-keuangan/arsip') ?>/' + id + '/arsipkan', {method:'POST',body:fd,credentials:'same-origin',headers:{'X-Requested-With':'XMLHttpRequest','Accept':'application/json'}});
+            const hasil = await res.json();
+            if (!res.ok || !hasil.berhasil) throw new Error(hasil.pesan || 'DPA gagal diarsipkan.');
+            if (hashMeta && hasil.csrfHash) hashMeta.content = hasil.csrfHash;
+            await Swal.fire({icon:'success',title:'Berhasil',text:hasil.pesan});
+            window.location.reload();
+        } catch (e) {
+            tombol.disabled = false;
+            Swal.fire({icon:'error',title:'Gagal mengarsipkan DPA',text:e.message});
+        }
+    });
+});
+</script>
 <?= $this->endSection() ?>
