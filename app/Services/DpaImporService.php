@@ -255,12 +255,13 @@ class DpaImporService
                 throw new RuntimeException('Pagu rekening belum terbaca: ' . $kode . '. Lengkapi melalui Periksa & Koreksi.');
             }
             $this->rupiahKeSen($nominal);
-            if (isset($kelompok[$kodeSub][$kode])) {
+            // Validasi duplikasi memakai key internal yang aman untuk kode numerik.
+            $keyKode = 'rekening:' . $kode;
+            if (isset($kelompok[$kodeSub][$keyKode])) {
                 throw new RuntimeException('Kode rekening duplikat pada subkegiatan ' . $kodeSub . ': ' . $kode);
             }
             // Gunakan key internal berawalan teks agar PHP tidak mengubah kode
             // rekening numerik seperti "5" menjadi integer sebagai key array.
-            $keyKode = 'rekening:' . $kode;
             $kelompok[$kodeSub][$keyKode] = [
                 'kode' => $kode,
                 'uraian' => $uraian,
