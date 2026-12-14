@@ -5,7 +5,7 @@ namespace App\Controllers;
 class RekeningKeuanganController extends SakuBaimanController
 {
     private const TABLE = 'ft_accounts';
-    private const REAL_TABLE = 'real_storage_locations';
+    private const REAL_TABLE = 'ft_real_storage_locations';
 
     /** Pastikan rekening aplikasi awal tersedia dan migrasikan JSON lama sekali saja. */
     private function ensureAccounts(): void
