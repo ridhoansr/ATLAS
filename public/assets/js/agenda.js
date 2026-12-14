@@ -90,8 +90,10 @@ document.addEventListener('DOMContentLoaded', function () {
     function parameterFilter() {
         const parameter = new URLSearchParams();
         if (filterTahun && filterTahun.value && !(filterTanggalDari?.value || filterTanggalSampai?.value)) parameter.set('tahun', filterTahun.value);
-        if (filterTanggalDari?.value) parameter.set('dari', filterTanggalDari.value);
-        if (filterTanggalSampai?.value) parameter.set('sampai', filterTanggalSampai.value);
+        if (filterTanggalDari?.value && filterTanggalSampai?.value) {
+            parameter.set('dari', filterTanggalDari.value);
+            parameter.set('sampai', filterTanggalSampai.value);
+        }
         if (kataKunci.value.trim()) parameter.set('q', kataKunci.value.trim());
         if (filterStatus.value) parameter.set('status', filterStatus.value);
         if (filterJenis.value) parameter.set('jenis_agenda_id', filterJenis.value);
@@ -103,8 +105,9 @@ document.addEventListener('DOMContentLoaded', function () {
 
     async function ambilKejadian(dari, sampai) {
         const parameter = parameterFilter();
-        const batasDari = filterTanggalDari?.value || dari;
-        const batasSampai = filterTanggalSampai?.value || sampai;
+        const gunakanRentangTanggal = Boolean(filterTanggalDari?.value && filterTanggalSampai?.value);
+        const batasDari = gunakanRentangTanggal ? filterTanggalDari.value : dari;
+        const batasSampai = gunakanRentangTanggal ? filterTanggalSampai.value : sampai;
         parameter.set('dari', batasDari > dari ? batasDari : dari);
         parameter.set('sampai', batasSampai < sampai ? batasSampai : sampai);
         const respons = await fetch(konfigurasi.urlData + '?' + parameter.toString(), {
@@ -178,8 +181,10 @@ document.addEventListener('DOMContentLoaded', function () {
             parameter.set('kelompok', kelompokDaftar);
             parameter.set('halaman', String(halamanDaftar));
             parameter.set('per_halaman', '20');
-            if (filterTanggalDari?.value) parameter.set('dari', filterTanggalDari.value);
-            if (filterTanggalSampai?.value) parameter.set('sampai', filterTanggalSampai.value);
+            if (filterTanggalDari?.value && filterTanggalSampai?.value) {
+                parameter.set('dari', filterTanggalDari.value);
+                parameter.set('sampai', filterTanggalSampai.value);
+            }
             const respons = await fetch(konfigurasi.urlDaftar + '?' + parameter.toString(), {
                 credentials:'same-origin', headers:{'Accept':'application/json'}
             });
