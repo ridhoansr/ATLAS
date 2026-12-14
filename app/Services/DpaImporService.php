@@ -258,10 +258,17 @@ class DpaImporService
             if (isset($kelompok[$kodeSub][$kode])) {
                 throw new RuntimeException('Kode rekening duplikat pada subkegiatan ' . $kodeSub . ': ' . $kode);
             }
-            $kelompok[$kodeSub][$kode] = [
+            // Gunakan key internal berawalan teks agar PHP tidak mengubah kode
+            // rekening numerik seperti "5" menjadi integer sebagai key array.
+            $keyKode = 'rekening:' . $kode;
+            $kelompok[$kodeSub][$keyKode] = [
                 'kode' => $kode,
                 'uraian' => $uraian,
                 'pagu' => (string) $nominal,
+                'pagu_sebelum' => $baris['pagu_sebelum'] ?? null,
+                'pagu_sesudah' => $baris['pagu_sesudah'] ?? null,
+                'selisih_anggaran' => $baris['selisih_anggaran'] ?? $baris['selisih'] ?? null,
+                'status_perubahan' => $baris['status_perubahan'] ?? null,
                 'anak' => [],
             ];
         }
@@ -275,21 +282,26 @@ class DpaImporService
 
             // Cari induk terdekat berdasarkan awalan kode yang benar-benar ada.
             $induk = [];
-            foreach ($barisSub as $kode => $rekening) {
-                $induk[$kode] = null;
+            foreach ($barisSub as $keyRekening => $rekening) {
+                $kode = (string) $rekening['kode'];
+                $induk[$keyRekening] = null;
                 $panjangTerbaik = -1;
-                foreach ($barisSub as $calonKode => $_) {
-                    if ($calonKode !== $kode && str_starts_with($kode, $calonKode . '.')
-                        && strlen($calonKode) > $panjangTerbaik) {
-                        $induk[$kode] = $calonKode;
-                        $panjangTerbaik = strlen($calonKode);
+
+                foreach ($barisSub as $keyCalon => $calon) {
+                    $kodeCalon = (string) $calon['kode'];
+                    if ($keyCalon !== $keyRekening
+                        && str_starts_with($kode, $kodeCalon . '.')
+                        && strlen($kodeCalon) > $panjangTerbaik) {
+                        $induk[$keyRekening] = $keyCalon;
+                        $panjangTerbaik = strlen($kodeCalon);
                     }
                 }
             }
+
             $akar = [];
-            foreach ($barisSub as $kode => $rekening) {
-                if ($induk[$kode] === null) {
-                    $akar[] = $this->bangunPohonRekening($kode, $barisSub, $induk);
+            foreach ($barisSub as $keyRekening => $rekening) {
+                if ($induk[$keyRekening] === null) {
+                    $akar[] = $this->bangunPohonRekening($keyRekening, $barisSub, $induk);
                 }
             }
             if (!$akar) {
@@ -417,21 +429,23 @@ class DpaImporService
         }
     }
 
-    private function bangunPohonRekening(string $kode, array $baris, array $induk): array
+    private function bangunPohonRekening(string $keyRekening, array $baris, array $induk): array
     {
-        $node = $baris[$kode];
+        $node = $baris[$keyRekening];
         $anak = [];
-        foreach ($induk as $kodeAnak => $kodeInduk) {
-            // PHP mengubah key array kode numerik seperti '5' menjadi integer 5.
-            // Samakan tipe agar rekening anak tetap terhubung ke induknya.
-            if ((string) $kodeInduk === (string) $kode) {
-                $anak[] = $this->bangunPohonRekening($kodeAnak, $baris, $induk);
+
+        foreach ($induk as $keyAnak => $keyInduk) {
+            if ($keyInduk !== null && $keyInduk === $keyRekening) {
+                $anak[] = $this->bangunPohonRekening($keyAnak, $baris, $induk);
             }
         }
+
         if ($anak) {
             $node['anak'] = $anak;
+            // Pagu induk dihitung dari rekening daun agar tidak terjadi hitung ganda.
             $node['pagu'] = $this->formatRupiah($this->jumlahPaguAnak($anak));
         }
+
         return $node;
     }
 
@@ -461,6 +475,13 @@ class DpaImporService
                 'tingkat' => $indukId === null ? 1 : $this->tingkatRekening($indukId) + 1,
                 'urutan' => $urutan + 1,
                 'dibuat_pada' => $waktu,
+                'pagu_sebelum' => !empty($rekening['pagu_sebelum'])
+                    ? $this->formatRupiah($this->rupiahKeSen($rekening['pagu_sebelum'])) : null,
+                'pagu_sesudah' => !empty($rekening['pagu_sesudah'])
+                    ? $this->formatRupiah($this->rupiahKeSen($rekening['pagu_sesudah'])) : null,
+                'selisih_anggaran' => !empty($rekening['selisih_anggaran'])
+                    ? $this->formatRupiah($this->rupiahKeSen($rekening['selisih_anggaran'])) : null,
+                'status_perubahan' => $rekening['status_perubahan'] ?? null,
             ]);
             $rekeningId = (int) $this->db->insertID();
             $jumlahTersimpan++;
