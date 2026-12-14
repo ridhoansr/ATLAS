@@ -54,7 +54,7 @@ $tahunDipilih = (int) $tahun;
             <h5 class="panel-title mb-1">Periode Tabungan</h5>
             <div class="text-muted small">Pilih bulan untuk melihat aktivitas dan riwayat transfer. Saldo akhir tetap dihitung secara akumulatif sampai akhir periode.</div>
         </div>
-        <form method="get" action="<?= site_url('tabungan') ?>" class="savings-period-form">
+        <form method="get" action="<?= saku_url('tabungan') ?>" class="savings-period-form">
             <div class="savings-period-field">
                 <label for="filterBulan" class="form-label small mb-1">Bulan</label>
                 <select class="form-select" id="filterBulan" name="bulan">
@@ -111,7 +111,7 @@ $tahunDipilih = (int) $tahun;
     <div class="col-lg-4">
         <div class="card-saku panel">
             <h5 class="panel-title mb-3">Catat Transfer</h5>
-            <form method="post" action="<?= site_url('tabungan/simpan') ?>">
+            <form method="post" action="<?= saku_url('tabungan') ?>">
                 <?= csrf_field() ?>
                 <div class="mb-3">
                     <label class="form-label">Tanggal</label>
@@ -165,7 +165,7 @@ $tahunDipilih = (int) $tahun;
                                 <td><?= esc($r['description']) ?></td>
                                 <td class="text-end fw-bold"><?= saku_rupiah($r['amount']) ?></td>
                                 <td class="text-center">
-                                    <form method="post" action="<?= site_url('tabungan/' . $r['id'] . '/hapus') ?>" data-confirm="Hapus catatan transfer ini? Saldo tabungan akan dihitung ulang.">
+                                    <form method="post" action="<?= saku_url('tabungan/' . $r['id'] . '/hapus') ?>" data-confirm="Hapus catatan transfer ini? Saldo tabungan akan dihitung ulang.">
                                         <?= csrf_field() ?>
                                         <button type="submit" class="btn-danger-soft" aria-label="Hapus transfer"><i class="bi bi-trash"></i></button>
                                     </form>
