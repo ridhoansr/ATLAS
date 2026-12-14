@@ -1,8 +1,8 @@
 <?php
 
-namespace App\\Database\\Seeds;
+namespace App\Database\Seeds;
 
-use CodeIgniter\\Database\\Seeder;
+use CodeIgniter\Database\Seeder;
 
 /**
  * Melengkapi katalog hak akses workspace OFFICE.
@@ -17,7 +17,7 @@ class DataHakAksesOfficeLengkap extends Seeder
             ->get()->getRowArray();
 
         if (!$workspace) {
-            throw new \\RuntimeException('Workspace OFFICE belum tersedia.');
+            throw new \RuntimeException('Workspace OFFICE belum tersedia.');
         }
 
         $daftar = [
