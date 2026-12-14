@@ -1,4 +1,4 @@
-<?php $sakuBaimanAktif = str_starts_with(uri_string(), 'saku-baiman'); ?>
+<?php $sakuBaimanAktif = str_starts_with(uri_string(), 'home/saku-baiman'); ?>
 <!doctype html>
 <html lang="id">
 <head>
