@@ -1,0 +1,253 @@
+.rapor-halaman{--rapor-aksen:var(--bs-primary);}.rapor-kartu{border-radius:1rem;}.rapor-ikon{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:rgba(var(--bs-primary-rgb),.09);color:var(--bs-primary);font-size:1.25rem;}.rapor-anak-item{border:1px solid var(--bs-border-color);border-radius:14px;padding:1rem;transition:border-color .2s,transform .2s;}.rapor-anak-item:hover{border-color:rgba(var(--bs-primary-rgb),.45);transform:translateY(-2px);}.rapor-avatar{width:44px;height:44px;flex:0 0 44px;border-radius:13px;display:grid;place-items:center;background:var(--bs-tertiary-bg);font-size:1.2rem;color:var(--bs-primary);}.rapor-baris{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.85rem 0;border-bottom:1px solid var(--bs-border-color);}.rapor-baris:last-child{border-bottom:0;}.rapor-kosong{border:1px dashed var(--bs-border-color);border-radius:14px;text-align:center;padding:2.25rem 1rem;color:var(--bs-secondary-color);}.rapor-kosong>i{font-size:2rem;color:var(--bs-primary);}@media(max-width:575.98px){.rapor-halaman .btn{width:100%;}.rapor-halaman .app-content-header{padding-bottom:.5rem;}}
+.rapor-analisis-panel{height:100%;border:1px solid var(--bs-border-color);border-radius:1rem;padding:1rem;background:var(--bs-body-bg)}
+.rapor-chart-wrap{border:1px solid var(--bs-border-color);border-radius:.85rem;padding:1rem;background:var(--bs-tertiary-bg)}
+.rapor-chart{width:100%;min-height:230px;overflow:hidden}.rapor-svg-chart{display:block;width:100%;height:auto;min-height:210px}
+.rapor-chart-grid{stroke:var(--bs-border-color);stroke-dasharray:4 5}.rapor-chart-label{fill:var(--bs-secondary-color);font-size:11px}
+.rapor-chart-empty{min-height:210px;display:flex;align-items:center;justify-content:center;text-align:center;color:var(--bs-secondary-color);padding:1.5rem}
+[data-bs-theme="dark"] .rapor-analisis-panel{background:#252f3d}
+@media(max-width:575.98px){.rapor-analisis-panel,.rapor-chart-wrap{padding:.75rem}.rapor-svg-chart{min-height:180px}}
+
+/* Dashboard analisis — visual ATLAS futuristik */
+.rapor-dashboard>section.card{border:1px solid rgba(71,130,175,.13)!important;box-shadow:0 12px 34px rgba(20,52,88,.055)!important;overflow:hidden}
+.rapor-dashboard>section .card-header{position:relative}
+.rapor-dashboard>section .card-header:before{content:"";display:block;width:4px;height:34px;border-radius:5px;background:linear-gradient(180deg,#36c5f0,#26d6a2);position:absolute;left:0;top:1.25rem}
+.rapor-analisis-panel{position:relative;border:1px solid rgba(74,143,190,.2);border-radius:18px;padding:1.15rem;background:linear-gradient(145deg,rgba(247,251,255,.98),rgba(237,246,253,.92));box-shadow:inset 0 1px rgba(255,255,255,.9),0 8px 24px rgba(30,85,130,.055);overflow:hidden}
+.rapor-analisis-panel:after{content:"";position:absolute;right:-55px;top:-65px;width:155px;height:155px;border-radius:50%;background:radial-gradient(circle,rgba(54,197,240,.12),transparent 70%);pointer-events:none}
+.rapor-analisis-panel .form-label{font-weight:600;color:#52677e}
+.rapor-analisis-panel .form-select,.rapor-dashboard #filterPerbandingan .form-select{border-radius:10px;border-color:rgba(95,135,170,.25);background-color:rgba(255,255,255,.9);min-height:37px}
+.rapor-analisis-panel [data-apply]{border:0;background:linear-gradient(110deg,#1676c5,#19a6c5);box-shadow:0 5px 13px rgba(22,118,197,.2);padding:.48rem 1rem}
+.rapor-chart-wrap{position:relative;border:1px solid rgba(74,151,190,.28);border-radius:18px;padding:1rem;background:radial-gradient(ellipse at 8% 0%,rgba(54,197,240,.12),transparent 38%),radial-gradient(ellipse at 100% 100%,rgba(38,214,162,.09),transparent 40%),linear-gradient(145deg,#10243d,#142f4b 58%,#10263f);box-shadow:inset 0 1px rgba(255,255,255,.08),0 12px 28px rgba(12,38,65,.13);color:#e9f6ff}
+.rapor-chart-wrap strong{color:#f3fbff}.rapor-chart-wrap .text-secondary{color:#a8c2d8!important}
+.rapor-chart{min-height:260px}.rapor-svg-chart{display:block;width:100%;height:auto;min-height:260px;overflow:visible}
+.rapor-chart-grid{stroke:rgba(180,218,240,.15);stroke-dasharray:3 7;stroke-width:1}
+.rapor-chart-axis{fill:#a9c3d9;font-size:12px;font-weight:500}
+.rapor-chart-legend{display:flex;flex-wrap:wrap;gap:.65rem 1.1rem;padding:.4rem .5rem .15rem;border-top:1px solid rgba(180,218,240,.12);font-size:.78rem;color:#d8eafa}
+.rapor-chart-legend span{display:inline-flex;align-items:center;gap:.45rem}.rapor-chart-legend i{display:inline-block;width:9px;height:9px;border-radius:50%;box-shadow:0 0 10px currentColor}
+.rapor-chart-empty{color:#b7cde0}.rapor-chart-empty i{font-size:2rem;color:#36c5f0}
+[data-bs-theme="dark"] .rapor-analisis-panel{background:linear-gradient(145deg,#26394c,#202f41);border-color:rgba(91,176,220,.25)}
+[data-bs-theme="dark"] .rapor-analisis-panel .form-label{color:#c4d8e9}
+[data-bs-theme="dark"] .rapor-analisis-panel .form-select,[data-bs-theme="dark"] .rapor-dashboard #filterPerbandingan .form-select{background-color:#1d2c3c;border-color:#40576d;color:#eaf5ff}
+@media(max-width:575.98px){.rapor-analisis-panel{padding:.85rem}.rapor-chart-wrap{padding:.7rem;border-radius:14px}.rapor-svg-chart{min-height:220px}.rapor-chart{min-height:220px}}
+
+
+/* Penyempurnaan filter dan interaksi grafik analisis */
+.rapor-analisis-panel .row.g-2>[class*="col-"]{min-width:0}
+.rapor-analisis-panel .form-label{margin-bottom:.4rem}
+.rapor-analisis-panel .form-select{width:100%}
+.rapor-chart{position:relative;overflow:visible}
+.rapor-svg-chart path{filter:drop-shadow(0 0 4px rgba(54,197,240,.55)) drop-shadow(0 3px 7px rgba(0,0,0,.32))}
+.rapor-chart-value{fill:#f4fbff;font-size:12px;font-weight:700;paint-order:stroke;stroke:#10243d;stroke-width:3px;stroke-linejoin:round;pointer-events:none}
+.rapor-chart-tooltip{position:absolute;z-index:5;display:none;max-width:min(280px,85%);padding:.55rem .75rem;border:1px solid rgba(104,210,245,.5);border-radius:10px;background:rgba(7,23,42,.96);color:#f4fbff;font-size:.78rem;line-height:1.4;box-shadow:0 8px 24px rgba(0,0,0,.35),0 0 16px rgba(54,197,240,.18);backdrop-filter:blur(10px);transform:translate(-50%,-100%);pointer-events:none;white-space:normal}
+.rapor-chart-tooltip.is-visible{display:block}
+.rapor-chart-legend{margin-top:.35rem}
+@media(min-width:768px){.rapor-analisis-panel .row.g-2>[class*="col-"]{flex:0 0 auto;width:33.333333%}.rapor-analisis-panel .row.g-2>[data-apply]{width:100%}}
+@media(max-width:767.98px){.rapor-analisis-panel .row.g-2>[class*="col-"]{width:100%}.rapor-chart-value{font-size:10px}}
+
+
+/* Revisi akhir: grid filter konsisten dan kartu grafik terang */
+@media(min-width:768px){
+  .rapor-analisis-panel .row.g-2>[class*="col-"]{width:33.333333%;flex:0 0 33.333333%}
+  .rapor-analisis-panel .row.g-2>[data-apply]{width:100%;flex:0 0 100%}
+}
+@media(max-width:767.98px){
+  .rapor-analisis-panel .row.g-2>[class*="col-"]{width:100%;flex:0 0 100%}
+}
+.rapor-chart-wrap{
+  background:
+    radial-gradient(ellipse at 0% 0%,rgba(54,197,240,.10),transparent 42%),
+    radial-gradient(ellipse at 100% 100%,rgba(38,214,162,.08),transparent 42%),
+    linear-gradient(145deg,#ffffff 0%,#f4f9fd 58%,#edf5fb 100%) !important;
+  color:#20364b !important;
+  border:1px solid rgba(80,137,180,.22) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 12px 30px rgba(35,77,112,.12),0 3px 8px rgba(35,77,112,.06) !important;
+}
+.rapor-chart-wrap strong{color:#18344d !important}
+.rapor-chart-wrap .text-secondary{color:#6c8296 !important}
+.rapor-chart-grid{stroke:rgba(70,112,148,.17) !important;stroke-dasharray:4 6}
+.rapor-chart-axis{fill:#637c91 !important;font-size:12px;font-weight:600}
+.rapor-chart-value{fill:#183b56 !important;stroke:#f7fbff !important;stroke-width:3px !important;paint-order:stroke;filter:drop-shadow(0 1px 2px rgba(28,65,95,.18))}
+.rapor-chart-legend{color:#38566e !important;border-top-color:rgba(76,125,163,.18) !important}
+.rapor-chart-empty{color:#71879a !important}
+.rapor-chart-tooltip{background:rgba(255,255,255,.97) !important;color:#18344d !important;border-color:rgba(47,153,199,.42) !important;box-shadow:0 10px 26px rgba(30,70,105,.18),0 0 14px rgba(54,197,240,.12) !important}
+.rapor-svg-chart path{filter:drop-shadow(0 2px 4px rgba(20,118,165,.26)) drop-shadow(0 5px 8px rgba(20,70,110,.12))}
+
+
+/* Box grafik netral; efek kedalaman difokuskan pada garis data */
+.rapor-chart-wrap{
+  background:transparent !important;
+  color:var(--bs-body-color) !important;
+  border:1px solid var(--bs-border-color) !important;
+  box-shadow:none !important;
+}
+.rapor-chart-wrap strong{color:var(--bs-emphasis-color) !important}
+.rapor-chart-wrap .text-secondary{color:var(--bs-secondary-color) !important}
+.rapor-chart-grid{stroke:var(--bs-border-color) !important;opacity:.7}
+.rapor-chart-axis{fill:var(--bs-secondary-color) !important}
+.rapor-chart-value{fill:var(--bs-emphasis-color) !important;stroke:var(--bs-body-bg) !important}
+.rapor-chart-legend{color:var(--bs-body-color) !important;border-top-color:var(--bs-border-color) !important}
+.rapor-chart-tooltip{
+  background:var(--bs-body-bg) !important;
+  color:var(--bs-emphasis-color) !important;
+  border-color:var(--bs-border-color) !important;
+  box-shadow:0 8px 22px rgba(20,45,70,.16) !important;
+}
+/* Shadow berlapis pada garis memberi kesan terangkat/3D tanpa mengubah nilai data. */
+.rapor-svg-chart polyline,
+.rapor-svg-chart path{
+  filter:
+    drop-shadow(0 2px 1px rgba(7,35,58,.28))
+    drop-shadow(0 5px 3px rgba(16,89,128,.22))
+    drop-shadow(0 9px 7px rgba(20,65,95,.16))
+    drop-shadow(0 0 5px rgba(54,197,240,.20)) !important;
+}
+.rapor-svg-chart circle{
+  filter:
+    drop-shadow(0 2px 2px rgba(8,35,55,.28))
+    drop-shadow(0 4px 5px rgba(25,100,140,.20));
+}
+
+
+/* Box grafik sepenuhnya tanpa latar */
+.rapor-chart-wrap{
+  background:transparent !important;
+  background-image:none !important;
+  box-shadow:none !important;
+}
+
+
+/* Koreksi elemen yang benar: panel pembungkus filter dan chart tanpa latar */
+.rapor-analisis-panel{
+  background:transparent !important;
+  background-image:none !important;
+  box-shadow:none !important;
+}
+.rapor-analisis-panel::before,
+.rapor-analisis-panel::after{
+  content:none !important;
+  display:none !important;
+}
+.rapor-chart-wrap{
+  background:transparent !important;
+  background-color:transparent !important;
+  background-image:none !important;
+  box-shadow:none !important;
+}
+
+
+/* Override khusus elemen chart pada Section 1 dan Section 2 */
+.rapor-dashboard .rapor-chart-wrap,
+.rapor-dashboard .rapor-analisis-panel .rapor-chart-wrap,
+.rapor-dashboard #chartBanding,
+.rapor-dashboard .rapor-chart{
+  background: none !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}
+.rapor-dashboard .rapor-chart-wrap::before,
+.rapor-dashboard .rapor-chart-wrap::after,
+.rapor-dashboard .rapor-chart::before,
+.rapor-dashboard .rapor-chart::after{
+  content: none !important;
+  display: none !important;
+}
+
+
+/* Tinggi grafik analisis 500px dan skala nilai 60–100 */
+.rapor-chart,
+.rapor-chart-wrap .rapor-chart{
+  min-height:500px !important;
+}
+.rapor-svg-chart{
+  display:block;
+  width:100%;
+  height:500px !important;
+  min-height:500px !important;
+  max-height:500px;
+}
+@media(max-width:575.98px){
+  .rapor-chart,.rapor-chart-wrap .rapor-chart{min-height:500px !important}
+  .rapor-svg-chart{height:500px !important;min-height:500px !important}
+}
+
+
+/* Grafik selalu menggunakan seluruh lebar kontainer; tinggi tetap 500px */
+.rapor-dashboard .rapor-chart-wrap,
+.rapor-dashboard .rapor-chart,
+.rapor-dashboard .rapor-svg-chart{
+  width:100% !important;
+  max-width:none !important;
+}
+.rapor-dashboard .rapor-chart-wrap{
+  display:block !important;
+}
+.rapor-dashboard .rapor-svg-chart{
+  display:block !important;
+  height:500px !important;
+  min-height:500px !important;
+  max-height:500px !important;
+}
+
+
+/* Tren nilai anak: dua panel independen, mengikuti identitas visual ATLAS */
+.rapor-tren-card{height:100%;min-width:0;padding:1rem 1.05rem;border:1px solid var(--bs-border-color);border-radius:1rem;background:transparent;box-shadow:0 8px 24px rgba(30,75,110,.055)}
+.rapor-tren-head{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;margin-bottom:.75rem}
+.rapor-tren-head h5{font-size:1rem;font-weight:700;color:var(--bs-emphasis-color)}
+.rapor-tren-eyebrow{font-size:.66rem;letter-spacing:.12em;font-weight:700;color:var(--bs-secondary-color);margin-bottom:.25rem}
+.rapor-tren-filter{width:min(190px,48%);flex:0 0 auto}
+.rapor-tren-filter .form-select{border-radius:9px;border-color:var(--bs-border-color);background-color:var(--bs-body-bg)}
+.rapor-tren-chart.rapor-chart{position:relative;min-height:310px!important;width:100%;overflow:visible}
+.rapor-tren-chart .rapor-svg-chart{height:310px!important;min-height:310px!important;max-height:310px!important}
+.rapor-tren-chart .rapor-chart-legend{display:none}
+.rapor-tren-foot{padding-top:.55rem;border-top:1px solid var(--bs-border-color);font-size:.72rem;color:var(--bs-secondary-color)}
+@media(max-width:575.98px){.rapor-tren-card{padding:.85rem}.rapor-tren-head{flex-wrap:wrap}.rapor-tren-filter{width:100%}.rapor-tren-chart{min-height:280px}.rapor-tren-chart .rapor-svg-chart{height:280px!important;min-height:280px!important;max-height:280px!important}}
+
+
+/* Penyempurnaan keterbacaan dan lebar area plot dashboard Rapor Anak */
+.rapor-tren-card{padding:1rem .85rem}
+.rapor-tren-head h5{font-size:1.15rem!important;font-weight:750!important}
+.rapor-tren-eyebrow{font-size:.78rem!important;letter-spacing:.11em}
+.rapor-tren-filter .form-label{font-size:.95rem!important}
+.rapor-tren-filter .form-select{font-size:.98rem!important;min-height:40px}
+.rapor-tren-chart.rapor-chart{width:calc(100% + 1rem)!important;margin-left:-.5rem;margin-right:-.5rem}
+.rapor-tren-chart .rapor-svg-chart{width:100%!important;max-width:none!important}
+.rapor-tren-chart .rapor-chart-axis{font-size:16px!important;font-weight:600!important}
+.rapor-tren-chart .rapor-chart-value{font-size:17px!important;font-weight:800!important}
+/* Grafik analisis kedua memakai hampir seluruh lebar bagian dalam kartu. */
+.rapor-chart-wrap #bChart{width:calc(100% + 1rem)!important;max-width:none!important;margin-left:-.5rem;margin-right:-.5rem}
+.rapor-chart-wrap #bChart>.rapor-svg-chart{width:100%!important;max-width:none!important}
+.rapor-chart-wrap #bChart .rapor-chart-axis{font-size:15px!important}
+.rapor-chart-wrap #bChart .rapor-chart-value{font-size:16px!important}
+@media(max-width:575.98px){
+ .rapor-tren-card{padding:.85rem .65rem}
+ .rapor-tren-chart.rapor-chart{width:calc(100% + .7rem)!important;margin-left:-.35rem;margin-right:-.35rem}
+ .rapor-tren-chart .rapor-chart-axis{font-size:14px!important}
+ .rapor-tren-chart .rapor-chart-value{font-size:15px!important}
+ .rapor-chart-wrap #bChart{width:calc(100% + .7rem)!important;margin-left:-.35rem;margin-right:-.35rem}
+}
+
+
+/* Koreksi batas grafik: seluruh SVG dan label harus tetap di dalam kartu */
+.rapor-tren-card{overflow:hidden!important;min-width:0}
+.rapor-tren-chart.rapor-chart{box-sizing:border-box!important;width:100%!important;max-width:100%!important;margin-left:0!important;margin-right:0!important;overflow:hidden!important}
+.rapor-tren-chart .rapor-svg-chart{box-sizing:border-box!important;width:100%!important;max-width:100%!important;overflow:hidden!important}
+.rapor-chart-wrap #bChart{box-sizing:border-box!important;width:100%!important;max-width:100%!important;margin-left:0!important;margin-right:0!important;overflow:hidden!important}
+.rapor-chart-wrap #bChart>.rapor-svg-chart{box-sizing:border-box!important;width:100%!important;max-width:100%!important}
+
+
+/* Tipografi tren nilai anak diperbesar agar terbaca jelas */
+.rapor-tren-head h5{font-size:1.35rem!important;line-height:1.35!important}
+.rapor-tren-eyebrow{font-size:.95rem!important;letter-spacing:.1em!important}
+.rapor-tren-filter .form-label{font-size:1.08rem!important;font-weight:600}
+.rapor-tren-filter .form-select{font-size:1.08rem!important;min-height:44px}
+.rapor-tren-foot{font-size:.92rem!important;line-height:1.5}
+.rapor-tren-chart .rapor-chart-axis{font-size:19px!important;font-weight:600!important}
+.rapor-tren-chart .rapor-chart-value{font-size:21px!important;font-weight:800!important}
+@media(max-width:575.98px){
+ .rapor-tren-head h5{font-size:1.2rem!important}
+ .rapor-tren-eyebrow{font-size:.82rem!important}
+ .rapor-tren-filter .form-label,.rapor-tren-filter .form-select{font-size:1rem!important}
+ .rapor-tren-chart .rapor-chart-axis{font-size:16px!important}
+ .rapor-tren-chart .rapor-chart-value{font-size:18px!important}
+ .rapor-tren-foot{font-size:.85rem!important}
+}

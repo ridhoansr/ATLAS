@@ -135,6 +135,58 @@ $routes->group('', ['filter' => 'autentikasi'], static function (RouteCollection
 $routes->get('office/saving/(:segment)', 'SavingPublikController::index/$1', ['as' => 'saving-publik']);
 $routes->get('office/saving/(:segment)/data', 'SavingPublikController::data/$1');
 
+    // Modul HOME: keuangan pribadi dan rumah tangga.
+    $routes->group('home', ['filter' => 'workspace:HOME'], static function (RouteCollection $routes): void {
+        $routes->get('keuangan', 'KeuanganHomeController::index', ['filter' => 'izin:keuangan.lihat']);
+        $routes->get('keuangan/data', 'KeuanganHomeController::data', ['filter' => 'izin:keuangan.lihat']);
+        $routes->get('keuangan/transaksi', 'TransaksiKeuanganHomeController::index', ['filter' => 'izin:keuangan.lihat']);
+        $routes->get('keuangan/transaksi/data', 'TransaksiKeuanganHomeController::data', ['filter' => 'izin:keuangan.lihat']);
+        $routes->get('keuangan/transaksi/tambah', 'TransaksiKeuanganHomeController::tambah', ['filter' => 'izin:keuangan.tambah']);
+        $routes->get('keuangan/transaksi/(:num)/edit', 'TransaksiKeuanganHomeController::edit/$1', ['filter' => 'izin:keuangan.ubah']);
+        $routes->get('keuangan/transaksi/rincian/(:num)', 'TransaksiKeuanganHomeController::halamanDetail/$1', ['filter' => 'izin:keuangan.lihat']);
+        $routes->get('keuangan/transaksi/formulir', 'TransaksiKeuanganHomeController::formulir');
+        $routes->get('keuangan/transaksi/detail/(:num)', 'TransaksiKeuanganHomeController::detail/$1', ['filter' => 'izin:keuangan.lihat']);
+        $routes->get('keuangan/transaksi/bukti/(:num)', 'TransaksiKeuanganHomeController::bukti/$1', ['filter' => 'izin:keuangan.lihat']);
+        $routes->post('keuangan/transaksi/simpan', 'TransaksiKeuanganHomeController::simpan');
+        $routes->post('keuangan/transaksi/hapus/(:num)', 'TransaksiKeuanganHomeController::hapus/$1', ['filter' => 'izin:keuangan.hapus']);
+        $routes->get('keuangan/kategori', 'KategoriKeuanganHomeController::index', ['filter' => 'izin:keuangan.lihat']);
+        $routes->get('keuangan/kategori/data', 'KategoriKeuanganHomeController::data', ['filter' => 'izin:keuangan.lihat']);
+        $routes->post('keuangan/kategori/simpan', 'KategoriKeuanganHomeController::simpanKategori', ['filter' => 'izin:keuangan.ubah']);
+        $routes->post('keuangan/subkategori/simpan', 'KategoriKeuanganHomeController::simpanSubkategori', ['filter' => 'izin:keuangan.ubah']);
+        $routes->post('keuangan/master/status/(:segment)/(:num)', 'KategoriKeuanganHomeController::status/$1/$2', ['filter' => 'izin:keuangan.ubah']);
+
+        // Modul Rapor Anak HOME.
+        $routes->get('rapor', 'RaporAnakController::index', ['filter' => 'izin:rapor.lihat']);
+        $routes->get('rapor/kelola', 'RaporAnakController::kelola', ['filter' => 'izin:rapor.lihat']);
+        $routes->get('rapor/data', 'RaporAnakController::data', ['filter' => 'izin:rapor.lihat']);
+        $routes->get('rapor/analisis/opsi', 'RaporAnakController::opsiAnalisis', ['filter' => 'izin:rapor.lihat']);
+        $routes->get('rapor/analisis/data', 'RaporAnakController::analisis', ['filter' => 'izin:rapor.lihat']);
+        $routes->get('rapor/analisis/tren-anak', 'RaporAnakController::trenNilaiAnak', ['filter' => 'izin:rapor.lihat']);
+        $routes->get('rapor/sekolah/(:num)/kelas', 'RaporAnakController::kelas/$1', ['filter' => 'izin:rapor.lihat']);
+        $routes->get('rapor/sekolah/(:num)/data', 'RaporAnakController::dataSekolah/$1', ['filter' => 'izin:rapor.lihat']);
+        $routes->get('rapor/anak/(:num)/riwayat', 'RaporAnakController::riwayatAnak/$1', ['filter' => 'izin:rapor.lihat']);
+        $routes->get('rapor/riwayat/(:num)/nilai', 'RaporAnakController::nilai/$1', ['filter' => 'izin:rapor.lihat']);
+        $routes->post('rapor/anak/simpan', 'RaporAnakController::simpanAnak');
+        $routes->post('rapor/(:segment)/(:num)/status', 'RaporAnakController::ubahStatus/$1/$2');
+        $routes->post('rapor/sekolah/simpan', 'RaporAnakController::simpanSekolah');
+        $routes->post('rapor/kelas/simpan', 'RaporAnakController::simpanKelas');
+        $routes->post('rapor/mata-pelajaran/simpan', 'RaporAnakController::simpanMataPelajaran');
+        $routes->post('rapor/tahun-ajaran/simpan', 'RaporAnakController::simpanTahunAjaran');
+        $routes->post('rapor/riwayat/simpan', 'RaporAnakController::simpanRiwayat', ['filter' => 'izin:rapor.tambah']);
+        $routes->post('rapor/riwayat/(:num)/nilai', 'RaporAnakController::simpanNilai/$1', ['filter' => 'izin:rapor.ubah']);
+
+        // Modul Daftar Belanja Bulanan HOME hasil adaptasi Saku Baiman.
+        $routes->get('daftar-belanja', 'DaftarBelanjaHomeController::index', ['filter' => 'izin:belanja.lihat']);
+        $routes->post('daftar-belanja/buka-kunci', 'DaftarBelanjaHomeController::bukaKunci', ['filter' => 'izin:belanja.ubah']);
+        $routes->post('daftar-belanja/kunci', 'DaftarBelanjaHomeController::kunci', ['filter' => 'izin:belanja.lihat']);
+        $routes->post('daftar-belanja/status/(:num)', 'DaftarBelanjaHomeController::status/$1', ['filter' => 'izin:belanja.ubah']);
+        $routes->post('daftar-belanja/item/(:num)', 'DaftarBelanjaHomeController::ubahItem/$1', ['filter' => 'izin:belanja.ubah']);
+        $routes->post('daftar-belanja/produk/simpan', 'DaftarBelanjaHomeController::simpanProduk');
+        $routes->post('daftar-belanja/produk/(:num)', 'DaftarBelanjaHomeController::nonaktifkanProduk/$1', ['filter' => 'izin:belanja.hapus']);
+        $routes->post('daftar-belanja/urutkan', 'DaftarBelanjaHomeController::urutkan', ['filter' => 'izin:belanja.ubah']);
+    });
+
+
     // Setiap area memerlukan sesi workspace yang sesuai dan validasi keanggotaan.
     $routes->get('home', 'WorkspaceAreaController::home', ['filter' => ['workspace:HOME', 'izin:beranda.lihat']]);
     $routes->get('office', 'WorkspaceAreaController::office', ['filter' => ['workspace:OFFICE', 'izin:beranda.lihat']]);

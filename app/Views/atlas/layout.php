@@ -133,6 +133,23 @@
                     <li class="nav-item">
                         <a href="<?= site_url('/') ?>" class="nav-link active"><i class="nav-icon bi bi-grid-1x2"></i><p>Beranda</p></a>
                     </li>
+                    <?php if (session()->get('workspace_kode') === 'HOME'): ?>
+                    <li class="nav-header">MODUL HOME</li>
+                    <li class="nav-item"><a href="<?= site_url('home/keuangan') ?>" class="nav-link<?= str_starts_with(trim(uri_string(), '/'), 'home/keuangan') && !str_starts_with(trim(uri_string(), '/'), 'home/keuangan/transaksi') && !str_starts_with(trim(uri_string(), '/'), 'home/keuangan/kategori') ? ' active' : '' ?>"><i class="nav-icon bi bi-wallet2"></i><p>Keuangan</p></a></li>
+                    <li class="nav-item"><a href="<?= site_url('home/keuangan/transaksi') ?>" class="nav-link<?= str_starts_with(trim(uri_string(), '/'), 'home/keuangan/transaksi') ? ' active' : '' ?>"><i class="nav-icon bi bi-receipt"></i><p>Transaksi Keuangan</p></a></li>
+                    <li class="nav-item"><a href="<?= site_url('home/keuangan/kategori') ?>" class="nav-link<?= str_starts_with(trim(uri_string(), '/'), 'home/keuangan/kategori') ? ' active' : '' ?>"><i class="nav-icon bi bi-tags"></i><p>Kategori Keuangan</p></a></li>
+                    <li class="nav-item"><a href="<?= site_url('home/daftar-belanja') ?>" class="nav-link<?= str_starts_with(trim(uri_string(), '/'), 'home/daftar-belanja') ? ' active' : '' ?>"><i class="nav-icon bi bi-cart-check"></i><p>Daftar Belanja</p></a></li>
+                    <?php $raporAktif = str_starts_with(trim(uri_string(), '/'), 'home/rapor'); $raporDashboardAktif = trim(uri_string(), '/') === 'home/rapor'; $raporKelolaAktif = trim(uri_string(), '/') === 'home/rapor/kelola'; ?>
+                    <li class="nav-item<?= $raporAktif ? ' menu-open' : '' ?>">
+                        <a href="#" class="nav-link<?= $raporAktif ? ' active' : '' ?>" data-lte-toggle="treeview" aria-expanded="<?= $raporAktif ? 'true' : 'false' ?>">
+                            <i class="nav-icon bi bi-mortarboard"></i><p>Rapor Anak <i class="nav-arrow bi bi-chevron-right"></i></p>
+                        </a>
+                        <ul class="nav nav-treeview">
+                            <li class="nav-item"><a href="<?= site_url('home/rapor') ?>" class="nav-link<?= $raporDashboardAktif ? ' active' : '' ?>"><i class="nav-icon bi bi-speedometer2"></i><p>Dashboard Rapor</p></a></li>
+                            <li class="nav-item"><a href="<?= site_url('home/rapor/kelola') ?>" class="nav-link<?= $raporKelolaAktif ? ' active' : '' ?>"><i class="nav-icon bi bi-folder2-open"></i><p>Kelola Data Rapor</p></a></li>
+                        </ul>
+                    </li>
+                    <?php endif ?>
                     <?php if (session()->get('workspace_kode') === 'OFFICE'): ?>
                     <li class="nav-header">MODUL OFFICE</li>
                     <li class="nav-item"><a href="<?= site_url('office/agenda') ?>" class="nav-link"><i class="nav-icon bi bi-calendar3"></i><p>Agenda</p></a></li>
