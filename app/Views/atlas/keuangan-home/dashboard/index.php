@@ -1,5 +1,5 @@
-<?= $this->extend('layout') ?>
-<?= $this->section('content') ?>
+<?= $this->extend('atlas/layout') ?>
+<?= $this->section('konten') ?>
 
 <form class="filter-row dashboard-filter mb-3" method="get">
     <label class="form-label mb-0" for="dashboard-period">Periode</label>
