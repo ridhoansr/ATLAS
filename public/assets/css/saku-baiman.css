@@ -1,0 +1,72 @@
+/* Saku Baiman — identitas visual lama, dibatasi pada kontainer modul. */
+.saku-baiman-shell{--navy:#102b52;--blue:#2568b6;--teal:#16a69e;--gold:#d2ad64;--coral:#e77c68;--violet:#8974be;--bg:#f3f6fb;--ink:#23354d;--muted:#73839a;--line:#e5ebf3;--shadow:0 14px 36px rgba(20,49,85,.08);box-sizing:border-box;background:var(--bg);color:var(--ink);font-family:'DM Sans',sans-serif;font-size:14px;padding:4px;border-radius:14px}
+.saku-baiman-shell *,.saku-baiman-shell *:before,.saku-baiman-shell *:after{box-sizing:border-box}
+.saku-baiman-shell h1,.saku-baiman-shell h2,.saku-baiman-shell h3,.saku-baiman-shell h4,.saku-baiman-shell h5,.saku-baiman-shell h6{font-family:'Manrope',sans-serif;font-weight:700;color:var(--navy)}
+.saku-baiman-shell .card-saku{background:#fff;border:1px solid var(--line);border-radius:17px;box-shadow:var(--shadow);transition:transform .22s,box-shadow .22s,border-color .22s}
+.saku-baiman-shell .card-saku:hover{transform:translateY(-2px);box-shadow:0 18px 42px #1431551c;border-color:#d8e3f0}
+.saku-baiman-shell .panel{padding:19px}
+.saku-baiman-shell .panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:15px}
+.saku-baiman-shell .panel-title{font:700 15px 'Manrope',sans-serif;color:var(--navy);margin:0}
+.saku-baiman-shell .panel-subtitle,.saku-baiman-shell .small-muted{font-size:11px;color:var(--muted)}
+.saku-baiman-shell .metric-card{padding:17px;position:relative;overflow:hidden;min-height:128px}
+.saku-baiman-shell .metric-card:after{content:"";position:absolute;width:108px;height:108px;border-radius:50%;right:-40px;top:-40px;background:var(--tint);opacity:.8}
+.saku-baiman-shell .metric-top{display:flex;justify-content:space-between;align-items:flex-start;position:relative;z-index:1}
+.saku-baiman-shell .metric-label{font-size:12px;color:var(--muted);font-weight:700}
+.saku-baiman-shell .metric-icon{width:39px;height:39px;border-radius:13px;display:grid;place-items:center;background:var(--tint);color:var(--accent);font-size:19px;transition:transform .3s}
+.saku-baiman-shell .metric-card:hover .metric-icon{transform:translateY(-3px) rotate(-5deg)}
+.saku-baiman-shell .metric-value{font-family:'Manrope',sans-serif;font-size:clamp(17px,1.6vw,24px);line-height:1.25;font-weight:800;color:var(--navy);white-space:nowrap;letter-spacing:-.7px;position:relative;z-index:1;margin-top:13px;font-variant-numeric:tabular-nums}
+.saku-baiman-shell .metric-caption{font-size:10px;color:var(--muted);position:relative;z-index:1;margin-top:3px}
+.saku-baiman-shell .btn-saku{border:0;background:linear-gradient(110deg,#143c68,#286db8);color:#fff!important;border-radius:11px;padding:9px 13px;font-size:12px;font-weight:700;box-shadow:0 7px 16px #2568b630;transition:transform .2s,box-shadow .2s,filter .2s;text-decoration:none;display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+.saku-baiman-shell .btn-saku:hover{transform:translateY(-2px);box-shadow:0 11px 22px #2568b647;filter:brightness(1.08)}
+.saku-baiman-shell .btn-soft{background:#edf3fb;color:#285987;border:1px solid #e1eaf5;border-radius:10px;padding:7px 10px;font-size:11px;font-weight:700;text-decoration:none;display:inline-flex;align-items:center;gap:6px;transition:.2s;white-space:nowrap}
+.saku-baiman-shell .btn-soft:hover{background:#dfebfa;color:#173d6a;transform:translateY(-1px)}
+.saku-baiman-shell .btn-danger-soft{background:#fff1ef;color:#b95144;border:1px solid #f9dfdb;border-radius:10px;padding:7px 10px;font-size:11px;font-weight:700}
+.saku-baiman-shell .btn-danger-soft:hover{background:#ffe4df;color:#963c32}
+.saku-baiman-shell .form-control,.saku-baiman-shell .form-select{border-color:#dce5ef;border-radius:10px;padding:9px 11px;font-size:13px;color:var(--ink)}
+.saku-baiman-shell .form-control:focus,.saku-baiman-shell .form-select:focus{border-color:#7eacd9;box-shadow:0 0 0 .2rem #2568b61a}
+.saku-baiman-shell .form-label{font-size:11px;font-weight:700;color:#53657d}
+.saku-baiman-shell .filter-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.saku-baiman-shell .filter-row>*{max-width:190px}
+.saku-baiman-shell .page-actions{display:flex;gap:7px;flex-wrap:wrap}
+.saku-baiman-shell .table-saku{margin:0}
+.saku-baiman-shell .table-saku thead th{background:#f2f6fb;border:0;color:#637891;font-size:10px;letter-spacing:.6px;text-transform:uppercase;padding:11px;white-space:nowrap}
+.saku-baiman-shell .table-saku tbody td{border-color:#eef2f7;padding:11px;vertical-align:middle;font-size:12px}
+.saku-baiman-shell .table-saku tbody tr:hover{background:#f8fbff}
+.saku-baiman-shell .badge-soft{border-radius:50px;padding:5px 8px;font-size:10px;font-weight:700}
+.saku-baiman-shell .badge-income{background:#e6f6ef;color:#21805a}
+.saku-baiman-shell .badge-expense{background:#fff0eb;color:#c15c48}
+.saku-baiman-shell .badge-gold{background:#fbf3df;color:#9b762d}
+.saku-baiman-shell .badge-muted{background:#eff3f8;color:#64758a}
+.saku-baiman-shell .chart-wrap{height:265px;position:relative}
+.saku-baiman-shell .budget-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.saku-baiman-shell .budget-item{padding:18px;background:linear-gradient(145deg,#fff 0%,#f7faff 100%);border:1px solid #e5edf6;border-radius:16px;box-shadow:0 5px 18px rgba(30,70,120,.055);min-width:0}
+.saku-baiman-shell .budget-item-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.saku-baiman-shell .budget-name{display:flex;flex-wrap:wrap;align-items:center;gap:5px;color:#243b59;font-size:14px;line-height:1.5}
+.saku-baiman-shell .budget-category{color:#2868b4;font-weight:700}
+.saku-baiman-shell .budget-separator{color:#a0aec0}
+.saku-baiman-shell .budget-name strong{color:#243b59;font-weight:700}
+.saku-baiman-shell .budget-percent{flex-shrink:0;font-size:17px;font-weight:800}
+.saku-baiman-shell .budget-values{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-top:17px}
+.saku-baiman-shell .budget-values>div{display:flex;flex-direction:column;gap:4px;min-width:0}
+.saku-baiman-shell .budget-values strong{color:#263d5b;font-size:14px;font-weight:700;overflow-wrap:anywhere}
+.saku-baiman-shell .budget-value-label{color:#8291a5;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.4px}
+.saku-baiman-shell .budget-progress{height:9px;margin-top:13px;overflow:hidden;border-radius:20px;background:#edf1f6}
+.saku-baiman-shell .budget-progress span{display:block;height:100%;border-radius:inherit;transition:width .5s ease}
+.saku-baiman-shell .budget-status{margin-top:10px;font-size:12px;font-weight:600}
+.saku-baiman-shell .budget-status.status-warning{color:#c18d32}
+.saku-baiman-shell .budget-status.status-reached{color:#d09a32}
+.saku-baiman-shell .budget-status.status-over{color:#e36d5c}
+.saku-baiman-shell .budget-subcategories{margin-top:15px;padding-top:12px;border-top:1px solid #edf1f6}
+.saku-baiman-shell .budget-sub-label{display:block;margin-bottom:9px;color:#8a99ad;font-size:10px;font-weight:800;letter-spacing:.8px}
+.saku-baiman-shell .budget-chips{display:flex;flex-wrap:wrap;gap:7px}
+.saku-baiman-shell .budget-chip{display:inline-flex;align-items:center;padding:5px 10px;color:#526780;background:#edf4fc;border:1px solid #e1ebf7;border-radius:20px;font-size:11px;font-weight:600}
+.saku-baiman-shell .progress-saku{height:8px;background:#edf1f6;border-radius:20px;overflow:hidden}
+.saku-baiman-shell .progress-saku>span{display:block;height:100%;border-radius:20px}
+.saku-baiman-shell .empty-state{padding:30px 15px;text-align:center;color:#8a99aa}
+.saku-baiman-shell .empty-state i{font-size:28px;color:#b5c3d3;display:block;margin-bottom:7px}
+.saku-baiman-shell .gold-panel{background:linear-gradient(130deg,#102b52,#1c456e);color:#fff}
+.saku-baiman-shell .gold-value{color:#f0d69b}
+.saku-baiman-shell .fade-up{animation:sakuFadeUp .45s ease both}
+@keyframes sakuFadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:991px){.saku-baiman-shell .budget-grid{grid-template-columns:1fr;gap:12px}}
+@media(max-width:575px){.saku-baiman-shell{padding:2px}.saku-baiman-shell .metric-card{padding:13px;min-height:116px}.saku-baiman-shell .metric-value{font-size:clamp(15px,4.6vw,20px)}.saku-baiman-shell .panel{padding:14px}.saku-baiman-shell .filter-row>*{max-width:none;width:100%}.saku-baiman-shell .filter-row .btn-saku{justify-content:center}.saku-baiman-shell .budget-item{padding:15px}.saku-baiman-shell .budget-values strong{font-size:13px}}
