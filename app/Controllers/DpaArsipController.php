@@ -63,7 +63,7 @@ class DpaArsipController extends BaseController
 
     public function arsipkan(int $id): ResponseInterface
     {
-        if (!$this->boleh('impor')) return $this->json(['berhasil' => false, 'pesan' => 'Anda tidak memiliki izin mengarsipkan DPA.'], 403);
+        if (!$this->boleh('arsip')) return $this->json(['berhasil' => false, 'pesan' => 'Anda tidak memiliki izin mengarsipkan DPA.'], 403);
         $db = db_connect();
         $dpa = $db->table('dpa')->where('id', $id)->where('workspace_id', $this->workspaceId())->where('dihapus_pada', null)->get()->getRowArray();
         if (!$dpa) return $this->json(['berhasil' => false, 'pesan' => 'DPA tidak ditemukan.'], 404);
@@ -97,7 +97,7 @@ class DpaArsipController extends BaseController
 
     public function pulihkan(int $id): ResponseInterface
     {
-        if (!$this->boleh('impor')) return $this->json(['berhasil' => false, 'pesan' => 'Anda tidak memiliki izin memulihkan DPA.'], 403);
+        if (!$this->boleh('arsip')) return $this->json(['berhasil' => false, 'pesan' => 'Anda tidak memiliki izin memulihkan DPA.'], 403);
         $db = db_connect();
         $dpa = $db->table('dpa')->where('id', $id)->where('workspace_id', $this->workspaceId())
             ->where('status_aktif', 0)->where('dihapus_pada', null)->get()->getRowArray();

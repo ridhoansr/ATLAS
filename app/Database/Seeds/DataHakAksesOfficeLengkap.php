@@ -38,6 +38,7 @@ class DataHakAksesOfficeLengkap extends Seeder
             ['realisasi.ubah', 'Mengubah Realisasi Keuangan', 'Realisasi Keuangan', 52],
             ['realisasi.batal', 'Membatalkan Realisasi Keuangan', 'Realisasi Keuangan', 53],
             ['realisasi.impor', 'Mengimpor dan Mengelola DPA/DPPA', 'Impor DPA/DPPA', 60],
+            ['realisasi.arsip', 'Mengarsipkan dan Memulihkan DPA/DPPA', 'Arsip DPA/DPPA', 62],
             ['realisasi.pemeriksaan', 'Memeriksa dan Memutuskan Impor DPA/DPPA', 'Impor DPA/DPPA', 61],
             ['saving.lihat', 'Melihat Saving', 'Saving', 70],
             ['saving.tambah', 'Menambah Kategori dan Transaksi Saving', 'Saving', 71],
