@@ -111,10 +111,12 @@
 #kalender-agenda .fc-daygrid-day-number{text-decoration:none!important}
 #kalender-agenda .fc-daygrid-day:not(.fc-day-sat):not(.fc-day-sun) .fc-daygrid-day-number{color:#202b38!important}
 
-/* Header dan angka tanggal kalender admin tampil hitam tanpa garis bawah. */
+/* Header dan angka tanggal akhir pekan berwarna merah. */
 #kalender-agenda .fc-col-header-cell-cushion{color:#202b38!important;text-decoration:none!important}
 #kalender-agenda .fc-day-sat .fc-daygrid-day-number,
-#kalender-agenda .fc-day-sun .fc-daygrid-day-number{color:#202b38!important;text-decoration:none!important}
+#kalender-agenda .fc-day-sun .fc-daygrid-day-number,
+#kalender-agenda .fc-col-header-cell.fc-day-sat .fc-col-header-cell-cushion,
+#kalender-agenda .fc-col-header-cell.fc-day-sun .fc-col-header-cell-cushion{color:#dc3545!important;font-weight:700;text-decoration:none!important}
 
 
 /* Penyesuaian kalender untuk tema gelap ATLAS. */
@@ -126,9 +128,13 @@
     --fc-list-event-hover-bg-color:#35445a;
     --fc-today-bg-color:rgba(50,184,207,.13);
 }
-[data-bs-theme="dark"] #kalender-agenda .fc-toolbar-title,
+[data-bs-theme="dark"] #kalender-agenda .fc-toolbar-title{color:#e5ebf3!important}
 [data-bs-theme="dark"] #kalender-agenda .fc-col-header-cell-cushion,
 [data-bs-theme="dark"] #kalender-agenda .fc-daygrid-day-number{color:#e5ebf3!important}
+[data-bs-theme="dark"] #kalender-agenda .fc-col-header-cell.fc-day-sat .fc-col-header-cell-cushion,
+[data-bs-theme="dark"] #kalender-agenda .fc-col-header-cell.fc-day-sun .fc-col-header-cell-cushion,
+[data-bs-theme="dark"] #kalender-agenda .fc-day-sat .fc-daygrid-day-number,
+[data-bs-theme="dark"] #kalender-agenda .fc-day-sun .fc-daygrid-day-number{color:#dc3545!important}
 [data-bs-theme="dark"] #kalender-agenda .fc-daygrid-day,
 [data-bs-theme="dark"] #kalender-agenda .fc-scrollgrid,
 [data-bs-theme="dark"] #kalender-agenda .fc-list{background:#252f3d}
