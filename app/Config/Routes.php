@@ -88,6 +88,13 @@ $routes->group('', ['filter' => 'autentikasi'], static function (RouteCollection
         $routes->post('tugas/item/(:num)/hapus', 'TugasController::hapusItem/$1', ['filter' => 'izin:tugas.hapus']);
         $routes->post('tugas/item/urutkan', 'TugasController::urutkanItem', ['filter' => 'izin:tugas.ubah']);
 
+        // Arsip DPA: pengarsipan manual, pemulihan, dan ekspor ringkasan PDF.
+        $routes->get('realisasi-keuangan/arsip', 'DpaArsipController::index', ['filter' => 'izin:realisasi.lihat']);
+        $routes->get('realisasi-keuangan/arsip/data', 'DpaArsipController::daftar', ['filter' => 'izin:realisasi.lihat']);
+        $routes->post('realisasi-keuangan/arsip/(:num)/arsipkan', 'DpaArsipController::arsipkan/$1', ['filter' => 'izin:realisasi.impor']);
+        $routes->post('realisasi-keuangan/arsip/(:num)/pulihkan', 'DpaArsipController::pulihkan/$1', ['filter' => 'izin:realisasi.impor']);
+        $routes->get('realisasi-keuangan/arsip/(:num)/pdf', 'DpaArsipController::pdf/$1', ['filter' => 'izin:realisasi.lihat']);
+
         // Modul Realisasi Keuangan OFFICE.
         $routes->get('realisasi-keuangan', 'RealisasiKeuanganController::index', ['filter' => 'izin:realisasi.lihat']);
         $routes->get('realisasi-keuangan/dpa', 'RealisasiKeuanganController::daftarDpa', ['filter' => 'izin:realisasi.lihat']);
