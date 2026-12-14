@@ -294,6 +294,13 @@ class RealisasiKeuanganService
         }
 
         $jumlah = (clone $builder)->countAllResults();
+        $ringkasanQuery = clone $builder;
+        $ringkasan = $ringkasanQuery->select('h.aksi, COUNT(*) AS jumlah', false)
+            ->groupBy('h.aksi')->get()->getResultArray();
+        $ringkasanAksi = ['TAMBAH' => 0, 'UBAH' => 0, 'BATAL' => 0];
+        foreach ($ringkasan as $item) {
+            if (isset($ringkasanAksi[$item['aksi']])) $ringkasanAksi[$item['aksi']] = (int) $item['jumlah'];
+        }
         $halaman = max(1, (int) ($filter['halaman'] ?? 1));
         $batas = min(100, max(10, (int) ($filter['batas'] ?? 20)));
         $data = $builder->orderBy('h.dibuat_pada', 'DESC')->orderBy('h.id', 'DESC')
@@ -302,6 +309,7 @@ class RealisasiKeuanganService
         return [
             'data' => $data,
             'jumlah' => $jumlah,
+            'ringkasan' => $ringkasanAksi,
             'halaman' => $halaman,
             'batas' => $batas,
             'total_halaman' => (int) ceil($jumlah / $batas),
