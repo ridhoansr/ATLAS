@@ -85,6 +85,7 @@ body{background:#f3f6fa;color:#24364b}
 <div class="col-6 col-md-3 col-xl-2">
 <label for="agenda-publik-tahun" class="form-label small fw-semibold">Tahun</label>
 <select class="form-select form-select-sm" id="agenda-publik-tahun" name="tahun">
+<option value="TANGGAL" <?= $filterTahun === 'TANGGAL' ? 'selected' : '' ?>>Sesuai Tanggal Dipilih</option>
 <?php for ($y=$tahunMaksimum; $y >= $tahunMinimum; $y--): ?>
 <option value="<?= $y ?>" <?= (int)$filterTahun === $y ? 'selected' : '' ?>><?= $y ?></option>
 <?php endfor ?>
@@ -162,6 +163,12 @@ document.addEventListener('DOMContentLoaded',function(){
  const inputDari=document.getElementById('agenda-publik-dari');
  const inputSampai=document.getElementById('agenda-publik-sampai');
  const tombol=document.getElementById('agenda-publik-pilih-rentang');
+ const filterTahun=document.getElementById('agenda-publik-tahun');
+ const formFilter=document.querySelector('.filter-agenda');
+ if(filterTahun&&formFilter){
+  [inputDari,inputSampai].forEach(input=>input.addEventListener('change',()=>{if(inputDari.value||inputSampai.value)filterTahun.value='TANGGAL';}));
+  filterTahun.addEventListener('change',()=>{if(filterTahun.value!=='TANGGAL'){inputDari.value='';inputSampai.value='';}});
+ }
  if(!el||typeof FullCalendar==='undefined')return;
  let modeRentang=false,tanggalAwal=null;
  const events=data.map((a,i)=>({id:String(a.id)+'-'+i,title:a.judul,start:a.sepanjang_hari?a.tanggal_mulai:a.tanggal_mulai+(a.waktu_mulai?'T'+a.waktu_mulai:''),end:a.sepanjang_hari?a.tanggal_selesai:(a.waktu_selesai?a.tanggal_selesai+'T'+a.waktu_selesai:undefined),allDay:Boolean(a.sepanjang_hari),backgroundColor:a.warna||'#2878C7',borderColor:a.warna||'#2878C7',extendedProps:a}));
