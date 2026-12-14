@@ -2,7 +2,7 @@
 
 namespace App\Controllers;
 
-class PengeluaranTetapController extends BaseController
+class PengeluaranTetapController extends SakuBaimanController
 {
     private function materialize(string $period): void
     {
