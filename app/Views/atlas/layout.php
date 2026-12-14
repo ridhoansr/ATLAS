@@ -198,8 +198,12 @@
                     <li class="nav-header">PENGATURAN</li>
                     <li class="nav-item"><a href="<?= site_url('peran-hak-akses') ?>" class="nav-link"><i class="nav-icon bi bi-shield-lock"></i><p>Peran dan Hak Akses</p></a></li>
                     <li class="nav-item"><a href="<?= site_url('pengguna') ?>" class="nav-link"><i class="nav-icon bi bi-people"></i><p>Manajemen Pengguna</p></a></li>
+                    <?php endif ?>
                     <?php if (session()->get('workspace_kode') === 'OFFICE'): ?>
+                    <?php if ($bolehMenu('agenda.lihat')): ?>
                     <li class="nav-item"><a href="<?= site_url('office/agenda/jenis') ?>" class="nav-link"><i class="nav-icon bi bi-tags"></i><p>Master Jenis Agenda</p></a></li>
+                    <?php endif ?>
+                    <?php if ($bolehMenu('petugas.lihat')): ?>
                     <li class="nav-item"><a href="<?= site_url('office/petugas') ?>" class="nav-link"><i class="nav-icon bi bi-person-badge"></i><p>Master Petugas</p></a></li>
                     <?php endif ?>
                     <?php endif ?>
