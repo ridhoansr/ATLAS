@@ -2,7 +2,7 @@
 
 namespace App\Controllers;
 
-class RekeningKeuanganController extends BaseController
+class RekeningKeuanganController extends SakuBaimanController
 {
     private const TABLE = 'ft_accounts';
     private const REAL_TABLE = 'real_storage_locations';
