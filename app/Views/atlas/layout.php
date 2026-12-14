@@ -146,7 +146,32 @@
                     </li>
                     <?php if (session()->get('workspace_kode') === 'HOME'): ?>
                     <li class="nav-header">MODUL HOME</li>
-                    <?php // Menu keuangan lama disembunyikan sementara sampai integrasi Saku Baiman selesai. ?>
+                    <?php
+                    $sakuBaimanAktif = str_starts_with(trim(uri_string(), '/'), 'home/saku-baiman');
+                    $menuSakuBaiman = [
+                        ['url' => 'home/saku-baiman', 'label' => 'Dashboard', 'ikon' => 'bi-columns-gap', 'path' => 'home/saku-baiman'],
+                        ['url' => 'home/saku-baiman/transaksi', 'label' => 'Transaksi', 'ikon' => 'bi-arrow-left-right', 'path' => 'home/saku-baiman/transaksi'],
+                        ['url' => 'home/saku-baiman/tabungan', 'label' => 'Tabungan', 'ikon' => 'bi-piggy-bank', 'path' => 'home/saku-baiman/tabungan'],
+                        ['url' => 'home/saku-baiman/pemasukan-tetap', 'label' => 'Pemasukan Tetap', 'ikon' => 'bi-calendar-plus', 'path' => 'home/saku-baiman/pemasukan-tetap'],
+                        ['url' => 'home/saku-baiman/pengeluaran-tetap', 'label' => 'Pengeluaran Tetap', 'ikon' => 'bi-calendar-check', 'path' => 'home/saku-baiman/pengeluaran-tetap'],
+                        ['url' => 'home/saku-baiman/rekening', 'label' => 'Rekening', 'ikon' => 'bi-bank', 'path' => 'home/saku-baiman/rekening'],
+                        ['url' => 'home/saku-baiman/penutupan-buku', 'label' => 'Penutupan Buku', 'ikon' => 'bi-journal-check', 'path' => 'home/saku-baiman/penutupan-buku'],
+                        ['url' => 'home/saku-baiman/laporan', 'label' => 'Laporan', 'ikon' => 'bi-bar-chart-line', 'path' => 'home/saku-baiman/laporan'],
+                    ];
+                    ?>
+                    <?php if ($bolehMenu('keuangan.lihat')): ?>
+                    <li class="nav-item<?= $sakuBaimanAktif ? ' menu-open' : '' ?>">
+                        <a href="<?= site_url('home/saku-baiman') ?>" class="nav-link<?= $sakuBaimanAktif ? ' active' : '' ?>" data-lte-toggle="treeview" aria-expanded="<?= $sakuBaimanAktif ? 'true' : 'false' ?>">
+                            <i class="nav-icon bi bi-wallet2"></i><p>Saku Baiman <i class="nav-arrow bi bi-chevron-right"></i></p>
+                        </a>
+                        <ul class="nav nav-treeview">
+                            <?php foreach ($menuSakuBaiman as $item): ?>
+                            <?php $aktifSaku = trim(uri_string(), '/') === $item['path'] || ($item['path'] !== 'home/saku-baiman' && str_starts_with(trim(uri_string(), '/'), $item['path'] . '/')); ?>
+                            <li class="nav-item"><a href="<?= site_url($item['url']) ?>" class="nav-link<?= $aktifSaku ? ' active' : '' ?>"><i class="nav-icon bi <?= esc($item['ikon']) ?>"></i><p><?= esc($item['label']) ?></p></a></li>
+                            <?php endforeach ?>
+                        </ul>
+                    </li>
+                    <?php endif ?>
                     <?php if ($bolehMenu('belanja.lihat')): ?>
                     <li class="nav-item"><a href="<?= site_url('home/daftar-belanja') ?>" class="nav-link<?= str_starts_with(trim(uri_string(), '/'), 'home/daftar-belanja') ? ' active' : '' ?>"><i class="nav-icon bi bi-cart-check"></i><p>Daftar Belanja</p></a></li>
                     <?php endif ?>
