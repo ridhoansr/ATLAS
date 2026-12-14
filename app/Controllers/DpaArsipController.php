@@ -31,7 +31,7 @@ class DpaArsipController extends BaseController
 
     public function index()
     {
-        if (!$this->bolehKelola()) {
+        if (!$this->boleh('lihat')) {
             return redirect()->to(site_url('office/realisasi-keuangan'))
                 ->with('pesan_gagal', 'Anda tidak memiliki izin mengelola arsip DPA.');
         }
@@ -41,7 +41,7 @@ class DpaArsipController extends BaseController
 
     public function daftar(): ResponseInterface
     {
-        if (!$this->bolehKelola()) {
+        if (!$this->boleh('lihat')) {
             return $this->json(['berhasil' => false, 'pesan' => 'Anda tidak memiliki izin melihat arsip DPA.'], 403);
         }
 
