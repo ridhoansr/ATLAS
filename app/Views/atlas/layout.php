@@ -129,18 +129,29 @@
         </div>
         <div class="sidebar-wrapper">
             <nav class="mt-2">
-                <ul class="nav sidebar-menu flex-column" role="menu">
+                                <?php
+                    $layananIzinMenu = new \\App\\Libraries\\LayananHakAkses();
+                    $penggunaMenuId = (int) session()->get('pengguna_id');
+                    $workspaceMenuId = (int) session()->get('workspace_id');
+                    $bolehMenu = static fn(string $kode): bool => $layananIzinMenu->boleh($penggunaMenuId, $workspaceMenuId, $kode);
+                    $pemilikMenu = db_connect()->table('pengguna_workspace pw')
+                        ->join('peran r', 'r.id = pw.peran_id')
+                        ->where('pw.pengguna_id', $penggunaMenuId)
+                        ->where('r.kode_peran', 'PEMILIK')
+                        ->countAllResults() > 0;
+                ?>
+                    <ul class="nav sidebar-menu flex-column" role="menu">
                     <li class="nav-item">
                         <a href="<?= site_url('/') ?>" class="nav-link active"><i class="nav-icon bi bi-grid-1x2"></i><p>Beranda</p></a>
                     </li>
                     <?php if (session()->get('workspace_kode') === 'HOME'): ?>
                     <li class="nav-header">MODUL HOME</li>
-                    <li class="nav-item"><a href="<?= site_url('home/keuangan') ?>" class="nav-link<?= str_starts_with(trim(uri_string(), '/'), 'home/keuangan') && !str_starts_with(trim(uri_string(), '/'), 'home/keuangan/transaksi') && !str_starts_with(trim(uri_string(), '/'), 'home/keuangan/kategori') ? ' active' : '' ?>"><i class="nav-icon bi bi-wallet2"></i><p>Keuangan</p></a></li>
-                    <li class="nav-item"><a href="<?= site_url('home/keuangan/transaksi') ?>" class="nav-link<?= str_starts_with(trim(uri_string(), '/'), 'home/keuangan/transaksi') ? ' active' : '' ?>"><i class="nav-icon bi bi-receipt"></i><p>Transaksi Keuangan</p></a></li>
-                    <li class="nav-item"><a href="<?= site_url('home/keuangan/kategori') ?>" class="nav-link<?= str_starts_with(trim(uri_string(), '/'), 'home/keuangan/kategori') ? ' active' : '' ?>"><i class="nav-icon bi bi-tags"></i><p>Kategori Keuangan</p></a></li>
-                    <li class="nav-item"><a href="<?= site_url('home/daftar-belanja') ?>" class="nav-link<?= str_starts_with(trim(uri_string(), '/'), 'home/daftar-belanja') ? ' active' : '' ?>"><i class="nav-icon bi bi-cart-check"></i><p>Daftar Belanja</p></a></li>
+                    <?php if ($bolehMenu('keuangan.lihat')): ?><li class="nav-item"><a href="<?= site_url('home/keuangan') ?>" class="nav-link<?= str_starts_with(trim(uri_string(), '/'), 'home/keuangan') && !str_starts_with(trim(uri_string(), '/'), 'home/keuangan/transaksi') && !str_starts_with(trim(uri_string(), '/'), 'home/keuangan/kategori') ? ' active' : '' ?>"><i class="nav-icon bi bi-wallet2"></i><p>Keuangan</p></a></li><?php endif ?>
+                    <?php if ($bolehMenu('keuangan.lihat')): ?><li class="nav-item"><a href="<?= site_url('home/keuangan/transaksi') ?>" class="nav-link<?= str_starts_with(trim(uri_string(), '/'), 'home/keuangan/transaksi') ? ' active' : '' ?>"><i class="nav-icon bi bi-receipt"></i><p>Transaksi Keuangan</p></a></li><?php endif ?>
+                    <?php if ($bolehMenu('keuangan.lihat')): ?><li class="nav-item"><a href="<?= site_url('home/keuangan/kategori') ?>" class="nav-link<?= str_starts_with(trim(uri_string(), '/'), 'home/keuangan/kategori') ? ' active' : '' ?>"><i class="nav-icon bi bi-tags"></i><p>Kategori Keuangan</p></a></li><?php endif ?>
+                    <?php if ($bolehMenu('belanja.lihat')): ?><li class="nav-item"><a href="<?= site_url('home/daftar-belanja') ?>" class="nav-link<?= str_starts_with(trim(uri_string(), '/'), 'home/daftar-belanja') ? ' active' : '' ?>"><i class="nav-icon bi bi-cart-check"></i><p>Daftar Belanja</p></a></li><?php endif ?>
                     <?php $raporAktif = str_starts_with(trim(uri_string(), '/'), 'home/rapor'); $raporDashboardAktif = trim(uri_string(), '/') === 'home/rapor'; $raporKelolaAktif = trim(uri_string(), '/') === 'home/rapor/kelola'; ?>
-                    <li class="nav-item<?= $raporAktif ? ' menu-open' : '' ?>">
+                    <?php if ($bolehMenu('rapor.lihat')): ?><li class="nav-item<?= $raporAktif ? ' menu-open' : '' ?>">
                         <a href="#" class="nav-link<?= $raporAktif ? ' active' : '' ?>" data-lte-toggle="treeview" aria-expanded="<?= $raporAktif ? 'true' : 'false' ?>">
                             <i class="nav-icon bi bi-mortarboard"></i><p>Rapor Anak <i class="nav-arrow bi bi-chevron-right"></i></p>
                         </a>
@@ -149,13 +160,13 @@
                             <li class="nav-item"><a href="<?= site_url('home/rapor/kelola') ?>" class="nav-link<?= $raporKelolaAktif ? ' active' : '' ?>"><i class="nav-icon bi bi-folder2-open"></i><p>Kelola Data Rapor</p></a></li>
                         </ul>
                     </li>
-                    <?php endif ?>
+<?php endif ?>                    <?php endif ?>
                     <?php if (session()->get('workspace_kode') === 'OFFICE'): ?>
                     <li class="nav-header">MODUL OFFICE</li>
-                    <li class="nav-item"><a href="<?= site_url('office/agenda') ?>" class="nav-link"><i class="nav-icon bi bi-calendar3"></i><p>Agenda</p></a></li>
-                    <li class="nav-item"><a href="<?= site_url('office/tugas') ?>" class="nav-link"><i class="nav-icon bi bi-list-check"></i><p>Tugas</p></a></li>
+                    <?php if ($bolehMenu('agenda.lihat')): ?><li class="nav-item"><a href="<?= site_url('office/agenda') ?>" class="nav-link"><i class="nav-icon bi bi-calendar3"></i><p>Agenda</p></a></li><?php endif ?>
+                    <?php if ($bolehMenu('tugas.lihat')): ?><li class="nav-item"><a href="<?= site_url('office/tugas') ?>" class="nav-link"><i class="nav-icon bi bi-list-check"></i><p>Tugas</p></a></li><?php endif ?>
                     <?php $segmenAktif = trim(uri_string(), '/'); $realisasiAktif = str_starts_with($segmenAktif, 'office/realisasi-keuangan') || $segmenAktif === 'office/riwayat-perubahan'; ?>
-                    <li class="nav-item<?= $realisasiAktif ? ' menu-open' : '' ?>">
+                    <?php if ($bolehMenu('realisasi.lihat')): ?><li class="nav-item<?= $realisasiAktif ? ' menu-open' : '' ?>">
                         <a href="#" class="nav-link<?= $realisasiAktif ? ' active' : '' ?>" data-lte-toggle="treeview" aria-expanded="<?= $realisasiAktif ? 'true' : 'false' ?>">
                             <i class="nav-icon bi bi-cash-stack"></i>
                             <p>Realisasi Keuangan <i class="nav-arrow bi bi-chevron-right"></i></p>
@@ -167,14 +178,14 @@
                             <li class="nav-item"><a href="<?= site_url('office/riwayat-perubahan') ?>" class="nav-link<?= $segmenAktif === 'office/riwayat-perubahan' ? ' active' : '' ?>"><i class="nav-icon bi bi-clock-history"></i><p>Riwayat Perubahan</p></a></li>
                         </ul>
                     </li>
-                    <li class="nav-item"><a href="<?= site_url('office/saving') ?>" class="nav-link<?= str_starts_with(trim(uri_string(), '/'), 'office/saving') ? ' active' : '' ?>"><i class="nav-icon bi bi-wallet2"></i><p>Saving</p></a></li>
+                    <?php if ($bolehMenu('saving.lihat')): ?><?php endif ?><li class="nav-item"><a href="<?= site_url('office/saving') ?>" class="nav-link<?= str_starts_with(trim(uri_string(), '/'), 'office/saving') ? ' active' : '' ?>"><i class="nav-icon bi bi-wallet2"></i><p>Saving</p></a></li><?php endif ?>
                     <?php endif ?>
                     <li class="nav-header">PENGATURAN</li>
-                    <li class="nav-item"><a href="<?= site_url('peran-hak-akses') ?>" class="nav-link"><i class="nav-icon bi bi-shield-lock"></i><p>Peran dan Hak Akses</p></a></li>
-                    <li class="nav-item"><a href="<?= site_url('pengguna') ?>" class="nav-link"><i class="nav-icon bi bi-people"></i><p>Manajemen Pengguna</p></a></li>
+                    <?php if ($pemilikMenu): ?><li class="nav-item"><a href="<?= site_url('peran-hak-akses') ?>" class="nav-link"><i class="nav-icon bi bi-shield-lock"></i><p>Peran dan Hak Akses</p></a></li><?php endif ?>
+                    <?php if ($pemilikMenu): ?><li class="nav-item"><a href="<?= site_url('pengguna') ?>" class="nav-link"><i class="nav-icon bi bi-people"></i><p>Manajemen Pengguna</p></a></li><?php endif ?>
                     <?php if (session()->get('workspace_kode') === 'OFFICE'): ?>
-                    <li class="nav-item"><a href="<?= site_url('office/agenda/jenis') ?>" class="nav-link"><i class="nav-icon bi bi-tags"></i><p>Master Jenis Agenda</p></a></li>
-                    <li class="nav-item"><a href="<?= site_url('office/petugas') ?>" class="nav-link"><i class="nav-icon bi bi-person-badge"></i><p>Master Petugas</p></a></li>
+                    <?php if ($bolehMenu('agenda.lihat')): ?><li class="nav-item"><a href="<?= site_url('office/agenda/jenis') ?>" class="nav-link"><i class="nav-icon bi bi-tags"></i><p>Master Jenis Agenda</p></a></li><?php endif ?>
+                    <?php if ($bolehMenu('petugas.lihat')): ?><li class="nav-item"><a href="<?= site_url('office/petugas') ?>" class="nav-link"><i class="nav-icon bi bi-person-badge"></i><p>Master Petugas</p></a></li><?php endif ?>
                     <?php endif ?>
                 </ul>
             </nav>
