@@ -372,7 +372,7 @@ class DpaImporService
         $this->db->transBegin();
         try {
             $impor = $this->db->table('dpa_impor i')
-                ->select('i.*, d.workspace_id, v.status_versi, v.id AS versi_id, v.nomor_versi')
+                ->select('i.*, d.workspace_id, v.status_versi, v.id AS versi_id, v.nomor_versi, v.dpa_id AS versi_dpa_id, v.versi_dasar_id')
                 ->join('dpa d', 'd.id = i.dpa_id')
                 ->join('dpa_versi v', 'v.id = i.dpa_versi_id')
                 ->where('i.id', $imporId)
@@ -387,6 +387,18 @@ class DpaImporService
             }
 
             $waktu = date('Y-m-d H:i:s');
+
+            // Saat versi baru disetujui, rekening dengan subkegiatan dan kode
+            // yang persis sama mewarisi identitas versi dasar. Dengan demikian,
+            // realisasi historis tetap tampil tanpa memindahkan transaksi.
+            $jumlahIdentitasDipertahankan = 0;
+            if ($keputusan === 'DISETUJUI' && !empty($impor['versi_dasar_id'])) {
+                $jumlahIdentitasDipertahankan = $this->wariskanIdentitasRekeningTidakBerubah(
+                    (int) $impor['versi_dasar_id'],
+                    (int) $impor['versi_id']
+                );
+            }
+
             $statusVersi = $keputusan === 'DISETUJUI' ? 'DISETUJUI' : 'DITOLAK';
             $ubahVersi = $this->db->table('dpa_versi')->where('id', (int) $impor['versi_id'])
                 ->where('status_versi', 'DRAFT')->update([
@@ -423,11 +435,70 @@ class DpaImporService
                 'dpa_versi_id' => (int) $impor['versi_id'],
                 'nomor_versi' => (int) $impor['nomor_versi'],
                 'status' => $statusVersi,
+                'jumlah_identitas_rekening_dipertahankan' => $jumlahIdentitasDipertahankan,
             ];
         } catch (\Throwable $e) {
             $this->db->transRollback();
             throw $e;
         }
+    }
+
+    /**
+     * Mewariskan identitas rekening dari versi dasar untuk rekening yang
+     * benar-benar sama berdasarkan kode subkegiatan dan kode rekening.
+     * Rekening yang berubah kode/struktur tidak dipetakan otomatis.
+     */
+    private function wariskanIdentitasRekeningTidakBerubah(int $versiDasarId, int $versiBaruId): int
+    {
+        $ambilRekening = function (int $versiId): array {
+            return $this->db->table('dpa_rekening r')
+                ->select('r.id, r.rekening_identitas_id, r.kode_rekening, s.kode_subkegiatan')
+                ->join('dpa_subkegiatan s', 's.id = r.dpa_subkegiatan_id')
+                ->join('dpa_kegiatan k', 'k.id = s.dpa_kegiatan_id')
+                ->where('k.dpa_versi_id', $versiId)
+                ->get()->getResultArray();
+        };
+
+        $rekeningLama = $ambilRekening($versiDasarId);
+        $rekeningBaru = $ambilRekening($versiBaruId);
+
+        $kelompokLama = [];
+        foreach ($rekeningLama as $rekening) {
+            if (empty($rekening['rekening_identitas_id'])) {
+                continue;
+            }
+            $kunci = 'sub:' . (string) $rekening['kode_subkegiatan']
+                . '|rekening:' . (string) $rekening['kode_rekening'];
+            $kelompokLama[$kunci][] = $rekening;
+        }
+
+        $jumlah = 0;
+        foreach ($rekeningBaru as $rekening) {
+            $kunci = 'sub:' . (string) $rekening['kode_subkegiatan']
+                . '|rekening:' . (string) $rekening['kode_rekening'];
+            $kandidat = $kelompokLama[$kunci] ?? [];
+
+            // Hanya wariskan jika pasangan lama dan baru tepat satu.
+            if (count($kandidat) !== 1 || empty($rekening['rekening_identitas_id'])) {
+                continue;
+            }
+
+            $identitasLama = (int) $kandidat[0]['rekening_identitas_id'];
+            if ((int) $rekening['rekening_identitas_id'] === $identitasLama) {
+                continue;
+            }
+
+            $this->db->table('dpa_rekening')
+                ->where('id', (int) $rekening['id'])
+                ->where('rekening_identitas_id', (int) $rekening['rekening_identitas_id'])
+                ->update(['rekening_identitas_id' => $identitasLama]);
+
+            if ($this->db->affectedRows() > 0) {
+                $jumlah++;
+            }
+        }
+
+        return $jumlah;
     }
 
     private function bangunPohonRekening(string $keyRekening, array $baris, array $induk): array
