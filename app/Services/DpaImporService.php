@@ -75,6 +75,7 @@ class DpaImporService
                 'dpa_id' => $dpaId,
                 'nomor_versi' => $nomorVersi,
                 'jenis_versi' => $jenis,
+                'nomor_dokumen' => trim((string) ($input['nomor_dokumen'] ?? $input['nomor_dpa'])),
                 'status_versi' => 'DRAFT',
                 'dokumen_pdf' => $input['lokasi_file'] ?? null,
                 'catatan' => $input['catatan'] ?? null,
@@ -163,7 +164,7 @@ class DpaImporService
     public function detailPemeriksaan(int $imporId, int $workspaceId): array
     {
         $impor = $this->db->table('dpa_impor i')
-            ->select('i.id, i.nama_file_asli, i.status_impor, i.hasil_validasi, d.nomor_dpa, d.tahun_anggaran, v.id AS versi_id, v.nomor_versi, v.jenis_versi, v.status_versi, v.dokumen_pdf')
+            ->select('i.id, i.nama_file_asli, i.status_impor, i.hasil_validasi, d.nomor_dpa, d.tahun_anggaran, v.id AS versi_id, v.nomor_versi, v.jenis_versi, v.nomor_dokumen, v.status_versi, v.dokumen_pdf')
             ->join('dpa d', 'd.id = i.dpa_id')
             ->join('dpa_versi v', 'v.id = i.dpa_versi_id')
             ->where('i.id', $imporId)
@@ -314,6 +315,7 @@ class DpaImporService
         $input = [
             'impor_id' => $imporId,
             'nomor_dpa' => $impor['nomor_dpa'],
+            'nomor_dokumen' => $hasil['nomor_dokumen'] ?? $impor['nomor_dpa'],
             'tahun_anggaran' => $impor['tahun_anggaran'],
             'jenis_versi' => $hasil['jenis_versi'] ?? '',
             'nama_dokumen' => $impor['nama_file_asli'],
