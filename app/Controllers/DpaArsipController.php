@@ -15,12 +15,12 @@ class DpaArsipController extends BaseController
             ? (int) session()->get('workspace_id') : 0;
     }
 
-    private function bolehKelola(): bool
+    private function boleh(string $aksi): bool
     {
         return (new \App\Libraries\LayananHakAkses())->boleh(
             (int) session()->get('pengguna_id'),
             $this->workspaceId(),
-            'realisasi.impor'
+            'realisasi.' . $aksi
         );
     }
 
@@ -63,7 +63,7 @@ class DpaArsipController extends BaseController
 
     public function arsipkan(int $id): ResponseInterface
     {
-        if (!$this->bolehKelola()) return $this->json(['berhasil' => false, 'pesan' => 'Anda tidak memiliki izin mengarsipkan DPA.'], 403);
+        if (!$this->boleh('impor')) return $this->json(['berhasil' => false, 'pesan' => 'Anda tidak memiliki izin mengarsipkan DPA.'], 403);
         $db = db_connect();
         $dpa = $db->table('dpa')->where('id', $id)->where('workspace_id', $this->workspaceId())->where('dihapus_pada', null)->get()->getRowArray();
         if (!$dpa) return $this->json(['berhasil' => false, 'pesan' => 'DPA tidak ditemukan.'], 404);
@@ -97,7 +97,7 @@ class DpaArsipController extends BaseController
 
     public function pulihkan(int $id): ResponseInterface
     {
-        if (!$this->bolehKelola()) return $this->json(['berhasil' => false, 'pesan' => 'Anda tidak memiliki izin memulihkan DPA.'], 403);
+        if (!$this->boleh('impor')) return $this->json(['berhasil' => false, 'pesan' => 'Anda tidak memiliki izin memulihkan DPA.'], 403);
         $db = db_connect();
         $dpa = $db->table('dpa')->where('id', $id)->where('workspace_id', $this->workspaceId())
             ->where('status_aktif', 0)->where('dihapus_pada', null)->get()->getRowArray();
@@ -125,7 +125,7 @@ class DpaArsipController extends BaseController
 
     public function pdf(int $id)
     {
-        if (!$this->bolehKelola()) return redirect()->to(site_url('office/realisasi-keuangan/arsip'));
+        if (!$this->boleh('lihat')) return redirect()->to(site_url('office/realisasi-keuangan'));
         $db = db_connect();
         $dpa = $db->table('dpa d')->select('d.*, p.nama_lengkap AS nama_pengarsip')
             ->join('pengguna p', 'p.id = d.diarsipkan_oleh', 'left')
