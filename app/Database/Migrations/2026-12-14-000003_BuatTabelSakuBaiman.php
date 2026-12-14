@@ -95,8 +95,14 @@ class BuatTabelSakuBaiman extends Migration
             'is_active'=>['type'=>'TINYINT','constraint'=>1,'default'=>1],
             'notes'=>['type'=>'TEXT','null'=>true], 'created_at'=>$dt, 'updated_at'=>$dt,
         ];
-        $this->buat('recurring_incomes', $kolomRutin, [['is_active','start_date','end_date'], ['category_id','subcategory_id']], [], [\n            ['category_id','categories','id','RESTRICT','RESTRICT'],\n            ['subcategory_id','subcategories','id','RESTRICT','RESTRICT'],\n        ]);
-        $this->buat('recurring_expenses', $kolomRutin, [['is_active','start_date','end_date'], 'category_id', 'subcategory_id'], [], [\n            ['category_id','categories','id','RESTRICT','RESTRICT'],\n            ['subcategory_id','subcategories','id','RESTRICT','RESTRICT'],\n        ]);
+        $this->buat('recurring_incomes', $kolomRutin, [['is_active','start_date','end_date'], ['category_id','subcategory_id']], [], [
+            ['category_id','categories','id','RESTRICT','RESTRICT'],
+            ['subcategory_id','subcategories','id','RESTRICT','RESTRICT'],
+        ]);
+        $this->buat('recurring_expenses', $kolomRutin, [['is_active','start_date','end_date'], 'category_id', 'subcategory_id'], [], [
+            ['category_id','categories','id','RESTRICT','RESTRICT'],
+            ['subcategory_id','subcategories','id','RESTRICT','RESTRICT'],
+        ]);
 
         $this->buat('recurring_income_occurrences', [
             'id'=>$id, 'recurring_income_id'=>['type'=>'BIGINT','unsigned'=>true],
