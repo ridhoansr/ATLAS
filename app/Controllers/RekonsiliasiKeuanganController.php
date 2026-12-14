@@ -29,7 +29,7 @@ class RekonsiliasiKeuanganController extends SakuBaimanController
             ->where('movement_date <', $end)->get()->getRow('total');
 
         $runningCash = $income - $expense - $savingIn + $savingOut;
-        $accounts = $db->table('accounts')->selectSum('balance', 'total')->get()->getRow('total');
+        $accounts = $db->table('ft_accounts')->selectSum('balance', 'total')->get()->getRow('total');
         return [
             'period' => $period,
             'cash_balance' => $runningCash,
