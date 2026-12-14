@@ -21,15 +21,17 @@ class AgendaPublikController extends BaseController
         $jenisId = (int) $this->request->getGet('jenis_agenda_id');
         $kesalahanFilter = null;
 
-        if ($tahun !== '' && (!ctype_digit($tahun) || (int) $tahun < 1900 || (int) $tahun > 2200)) {
+        if ($tahun !== '' && $tahun !== 'TANGGAL' && (!ctype_digit($tahun) || (int) $tahun < 1900 || (int) $tahun > 2200)) {
             $kesalahanFilter = 'Tahun yang dipilih tidak valid.';
         }
-        if (($tanggalDari !== '' && $tanggalSampai === '') || ($tanggalDari === '' && $tanggalSampai !== '')) {
+        if ($tahun === 'TANGGAL' && ($tanggalDari === '' || $tanggalSampai === '')) {
+            $kesalahanFilter = 'Pilih tanggal mulai dan tanggal akhir untuk menggunakan filter sesuai tanggal dipilih.';
+        } elseif (($tanggalDari !== '' && $tanggalSampai === '') || ($tanggalDari === '' && $tanggalSampai !== '')) {
             $kesalahanFilter = 'Tanggal mulai dan tanggal akhir harus diisi bersama-sama.';
         } elseif ($tanggalDari !== '' && $tanggalSampai !== '') {
             if (!$this->tanggalValid($tanggalDari) || !$this->tanggalValid($tanggalSampai) || $tanggalSampai < $tanggalDari) {
                 $kesalahanFilter = 'Rentang tanggal tidak valid. Periksa tanggal mulai dan tanggal akhir.';
-            } elseif ($tahun !== '' && (
+            } elseif ($tahun !== '' && $tahun !== 'TANGGAL' && (
                 (int) substr($tanggalDari, 0, 4) !== (int) $tahun ||
                 (int) substr($tanggalSampai, 0, 4) !== (int) $tahun
             )) {
@@ -37,7 +39,7 @@ class AgendaPublikController extends BaseController
             }
         }
 
-        $tahunEfektif = $tahun !== '' ? (int) $tahun : $tahunSekarang;
+        $tahunEfektif = ($tahun !== '' && $tahun !== 'TANGGAL') ? (int) $tahun : $tahunSekarang;
         $dari = $tanggalDari !== '' ? $tanggalDari : $tahunEfektif . '-01-01';
         $sampai = $tanggalSampai !== '' ? $tanggalSampai : $tahunEfektif . '-12-31';
 
@@ -121,7 +123,7 @@ class AgendaPublikController extends BaseController
             'judul' => 'Agenda Publik',
             'daftarAgenda' => $daftarAgenda,
             'daftarJenis' => $daftarJenis,
-            'filterTahun' => (string) $tahunEfektif,
+            'filterTahun' => $tahun === 'TANGGAL' ? 'TANGGAL' : (string) $tahunEfektif,
             'tanggalDari' => $tanggalDari,
             'tanggalSampai' => $tanggalSampai,
             'kataKunci' => $kataKunci,
