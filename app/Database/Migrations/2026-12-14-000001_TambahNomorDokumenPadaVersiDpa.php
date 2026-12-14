@@ -20,6 +20,9 @@ class TambahNomorDokumenPadaVersiDpa extends Migration
         ]);
 
         $this->db->query('ALTER TABLE dpa_versi ADD INDEX idx_dpa_versi_nomor_dokumen (nomor_dokumen)');
+
+        // Isi nomor dokumen DPA Murni historis dari identitas induk yang sudah tersimpan.
+        $this->db->query("UPDATE dpa_versi v INNER JOIN dpa d ON d.id = v.dpa_id SET v.nomor_dokumen = d.nomor_dpa WHERE v.jenis_versi = 'MURNI' AND (v.nomor_dokumen IS NULL OR v.nomor_dokumen = '')");
     }
 
     public function down()
