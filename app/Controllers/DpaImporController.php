@@ -44,6 +44,31 @@ class DpaImporController extends BaseController
         ]);
     }
 
+    /** Daftar DPA Murni yang telah disetujui dan dapat menjadi induk versi berikutnya. */
+    public function daftarDpaMurni(): ResponseInterface
+    {
+        if (!$this->boleh('impor')) {
+            return $this->json(['berhasil' => false, 'pesan' => 'Anda tidak memiliki izin melihat daftar DPA Murni.'], 403);
+        }
+
+        $data = db_connect()->table('dpa d')
+            ->select('d.id, d.nomor_dpa, d.tahun_anggaran, d.nama_dokumen, v.nomor_versi, v.nomor_dokumen')
+            ->join('dpa_versi v', 'v.dpa_id = d.id')
+            ->where('d.workspace_id', $this->workspaceId())
+            ->where('d.status_aktif', 1)
+            ->where('v.jenis_versi', 'MURNI')
+            ->where('v.status_versi', 'DISETUJUI')
+            ->whereNotIn('d.id', static function ($builder) {
+                $builder->select('i.dpa_id')->from('dpa_impor i')
+                    ->whereIn('i.status_impor', ['DIUNGGAH', 'EKSTRAKSI_GAGAL', 'HASIL_EKSTRAKSI', 'MENUNGGU_PEMERIKSAAN']);
+            })
+            ->orderBy('d.tahun_anggaran', 'DESC')
+            ->orderBy('d.nomor_dpa', 'ASC')
+            ->get()->getResultArray();
+
+        return $this->json(['berhasil' => true, 'data' => $data]);
+    }
+
     public function daftar(): ResponseInterface
     {
         if (!$this->boleh('impor') && !$this->boleh('periksa') && !$this->boleh('setujui')) {
@@ -67,14 +92,17 @@ class DpaImporController extends BaseController
             return $this->json(['berhasil' => false, 'pesan' => 'Anda tidak memiliki izin mengimpor dokumen DPA.'], 403);
         }
 
-        $nomor = trim((string) $this->request->getPost('nomor_dpa'));
-        $tahun = (int) $this->request->getPost('tahun_anggaran');
         $jenis = strtoupper(trim((string) $this->request->getPost('jenis_versi')));
+        $nomorDokumen = trim((string) $this->request->getPost('nomor_dokumen'));
+        $dpaIndukId = (int) $this->request->getPost('dpa_id_induk');
+        $tahunInput = (int) $this->request->getPost('tahun_anggaran');
         $file = $this->request->getFile('dokumen');
 
-        if ($nomor === '' || $tahun < 2000 || $tahun > 2200
-            || !in_array($jenis, ['MURNI', 'PERGESERAN', 'PERUBAHAN'], true)) {
-            return $this->json(['berhasil' => false, 'pesan' => 'Nomor DPA, tahun, atau jenis dokumen tidak valid.'], 422);
+        if (!in_array($jenis, ['MURNI', 'PERGESERAN', 'PERUBAHAN'], true) || $nomorDokumen === '') {
+            return $this->json(['berhasil' => false, 'pesan' => 'Jenis dan nomor dokumen wajib diisi.'], 422);
+        }
+        if (mb_strlen($nomorDokumen) > 150) {
+            return $this->json(['berhasil' => false, 'pesan' => 'Nomor dokumen maksimal 150 karakter.'], 422);
         }
         if (!$file || !$file->isValid() || $file->hasMoved()) {
             return $this->json(['berhasil' => false, 'pesan' => 'Pilih file PDF yang valid.'], 422);
@@ -99,29 +127,64 @@ class DpaImporController extends BaseController
             return $this->json(['berhasil' => false, 'pesan' => 'File yang sama sudah pernah diunggah pada workspace ini.'], 409);
         }
 
-        $dpa = $db->table('dpa')->where('workspace_id', $workspaceId)
-            ->where('nomor_dpa', $nomor)->where('tahun_anggaran', $tahun)
-            ->get()->getRowArray();
-
-        if ($dpa) {
-            $versiTerakhir = $db->table('dpa_versi')->where('dpa_id', $dpa['id'])
-                ->orderBy('nomor_versi', 'DESC')->get()->getRowArray();
-            if (!$versiTerakhir && $jenis !== 'MURNI') {
-                return $this->json(['berhasil' => false, 'pesan' => 'Versi pertama dokumen wajib DPA Murni.'], 422);
+        $dpa = null;
+        if ($jenis === 'MURNI') {
+            $tahun = $tahunInput;
+            if ($tahun < 2000 || $tahun > 2200 || $dpaIndukId > 0) {
+                return $this->json(['berhasil' => false, 'pesan' => 'Tahun anggaran DPA Murni tidak valid.'], 422);
             }
-            if ($versiTerakhir && $jenis === 'MURNI') {
-                return $this->json(['berhasil' => false, 'pesan' => 'DPA Murni sudah tercatat. Pilih Pergeseran atau Perubahan.'], 422);
+            $sudahAda = $db->table('dpa')
+                ->where('workspace_id', $workspaceId)
+                ->where('nomor_dpa', $nomorDokumen)
+                ->where('tahun_anggaran', $tahun)
+                ->countAllResults();
+            if ($sudahAda > 0) {
+                return $this->json(['berhasil' => false, 'pesan' => 'Nomor DPA Murni untuk tahun tersebut sudah terdaftar. Pilih DPA Murni yang tersedia jika ingin mengunggah versi berikutnya.'], 409);
             }
-        } elseif ($jenis !== 'MURNI') {
-            return $this->json(['berhasil' => false, 'pesan' => 'Dokumen pertama untuk nomor dan tahun ini harus DPA Murni.'], 422);
+        } else {
+            if ($dpaIndukId < 1) {
+                return $this->json(['berhasil' => false, 'pesan' => 'Pilih DPA Murni yang akan menjadi induk dokumen ini.'], 422);
+            }
+            $dpa = $db->table('dpa d')
+                ->select('d.*')
+                ->where('d.id', $dpaIndukId)
+                ->where('d.workspace_id', $workspaceId)
+                ->where('d.status_aktif', 1)
+                ->get()->getRowArray();
+            if (!$dpa) {
+                return $this->json(['berhasil' => false, 'pesan' => 'DPA Murni tidak ditemukan atau tidak aktif pada workspace ini.'], 404);
+            }
+            $tahun = (int) $dpa['tahun_anggaran'];
+            $versiMurni = $db->table('dpa_versi')
+                ->where('dpa_id', $dpaIndukId)
+                ->where('jenis_versi', 'MURNI')
+                ->where('status_versi', 'DISETUJUI')
+                ->countAllResults();
+            if ($versiMurni < 1) {
+                return $this->json(['berhasil' => false, 'pesan' => 'DPA Murni induk harus sudah diperiksa dan disetujui.'], 422);
+            }
+            $imporBerjalan = $db->table('dpa_impor')
+                ->where('dpa_id', $dpaIndukId)
+                ->whereIn('status_impor', ['DIUNGGAH', 'EKSTRAKSI_GAGAL', 'HASIL_EKSTRAKSI', 'MENUNGGU_PEMERIKSAAN'])
+                ->countAllResults();
+            if ($imporBerjalan > 0) {
+                return $this->json(['berhasil' => false, 'pesan' => 'Masih ada dokumen DPA yang belum selesai diperiksa. Selesaikan pemeriksaan tersebut sebelum mengunggah versi berikutnya.'], 409);
+            }
+            $nomorDipakai = $db->table('dpa_versi')
+                ->where('dpa_id', $dpaIndukId)
+                ->where('nomor_dokumen', $nomorDokumen)
+                ->countAllResults();
+            if ($nomorDipakai > 0) {
+                return $this->json(['berhasil' => false, 'pesan' => 'Nomor dokumen tersebut sudah digunakan pada rangkaian DPA ini.'], 409);
+            }
         }
 
         $db->transBegin();
         try {
-            if (!$dpa) {
+            if ($jenis === 'MURNI') {
                 $db->table('dpa')->insert([
                     'workspace_id' => $workspaceId,
-                    'nomor_dpa' => $nomor,
+                    'nomor_dpa' => $nomorDokumen,
                     'tahun_anggaran' => $tahun,
                     'nama_dokumen' => $file->getClientName(),
                     'status_aktif' => 1,
@@ -150,7 +213,12 @@ class DpaImporController extends BaseController
                 'hash_file' => $hash,
                 'metode_ekstraksi' => 'BELUM_DIEKSTRAK',
                 'status_impor' => 'DIUNGGAH',
-                'hasil_ekstraksi' => json_encode(['jenis_versi' => $jenis], JSON_UNESCAPED_UNICODE),
+                'hasil_ekstraksi' => json_encode([
+                    'jenis_versi' => $jenis,
+                    'nomor_dokumen' => $nomorDokumen,
+                    'dpa_id_induk' => $dpaId,
+                    'tahun_anggaran' => $tahun,
+                ], JSON_UNESCAPED_UNICODE),
                 'diunggah_oleh' => $penggunaId,
                 'dibuat_pada' => $waktu,
                 'diubah_pada' => $waktu,
