@@ -8,9 +8,6 @@ use CodeIgniter\Router\RouteCollection;
 $routes->get('agenda', 'AgendaPublikController::index', ['as' => 'agenda-publik']);
 $routes->get('agenda/hari-libur', 'AgendaPublikController::dataHariLibur', ['as' => 'agenda-publik-hari-libur']);
 $routes->get('tugas', 'TugasPublikController::index', ['as' => 'tugas-publik']);
-// View publik Saving tetap berada di jalur OFFICE, tetapi tidak memakai filter login/workspace.
-$routes->get('office/saving/(:segment)', 'SavingPublikController::index/$1', ['as' => 'saving-publik']);
-$routes->get('office/saving/(:segment)/data', 'SavingPublikController::data/$1');
 
 // Halaman autentikasi.
 $routes->get('masuk', 'AuthController::masuk', ['as' => 'masuk']);
@@ -134,6 +131,10 @@ $routes->group('', ['filter' => 'autentikasi'], static function (RouteCollection
         $routes->post('saving/buka-buku', 'SavingController::bukaBuku', ['filter' => 'izin:saving.tutup_buku']);
         $routes->post('saving/tutup-buku', 'SavingController::tutupBuku', ['filter' => 'izin:saving.tutup_buku']);
     });
+
+// View publik Saving tetap berada di jalur OFFICE, tetapi tidak memakai filter login/workspace.
+$routes->get('office/saving/(:segment)', 'SavingPublikController::index/$1', ['as' => 'saving-publik']);
+$routes->get('office/saving/(:segment)/data', 'SavingPublikController::data/$1');
 
     // Setiap area memerlukan sesi workspace yang sesuai dan validasi keanggotaan.
     $routes->get('home', 'WorkspaceAreaController::home', ['filter' => ['workspace:HOME', 'izin:beranda.lihat']]);
