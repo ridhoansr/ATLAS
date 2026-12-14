@@ -60,3 +60,14 @@ if (! function_exists('saku_month_name')) {
         return $namaBulan[$bulan] ?? '-';
     }
 }
+
+if (! function_exists('saku_url')) {
+    /**
+     * Membentuk URL internal yang tetap berada di ruang Saku Baiman HOME.
+     */
+    function saku_url(string $path = ''): string
+    {
+        $path = trim($path, '/');
+        return site_url('home/saku-baiman' . ($path !== '' ? '/' . $path : ''));
+    }
+}
