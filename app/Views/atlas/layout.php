@@ -1,3 +1,4 @@
+<?php $sakuBaimanAktif = str_starts_with(uri_string(), 'saku-baiman'); ?>
 <!doctype html>
 <html lang="id">
 <head>
@@ -25,6 +26,10 @@
     <link href="<?= base_url('assets/bootstrap-icons/bootstrap-icons.min.css') ?>?v=1.13.2" rel="stylesheet">
     <link href="<?= base_url('assets/overlayscrollbars/css/overlayscrollbars.min.css') ?>?v=2.17.1" rel="stylesheet">
     <link href="<?= base_url('assets/sweetalert2/sweetalert2.min.css') ?>?v=11.26.26" rel="stylesheet">
+    <?php if ($sakuBaimanAktif): ?>
+        <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+        <link href="<?= base_url('assets/css/saku-baiman.css') ?>?v=1.0.0" rel="stylesheet">
+    <?php endif; ?>
     <style>
         :root{--atlas-navy:#172b4d;--atlas-blue:#24466d;--atlas-cyan:#32b8cf;--atlas-surface:#f3f6fa}
         body{background:var(--atlas-surface)}
@@ -253,7 +258,7 @@
     </aside>
     <main class="app-main">
         <div class="app-content-header"><div class="container-fluid"><h3 class="mb-0"><?= esc($judul ?? 'Beranda') ?></h3></div></div>
-        <div class="app-content"><div class="container-fluid"><?= $this->renderSection('konten') ?></div></div>
+        <div class="app-content"><div class="container-fluid"><?php if ($sakuBaimanAktif): ?><div class="saku-baiman-shell"><?= $this->renderSection('konten') ?></div><?php else: ?><?= $this->renderSection('konten') ?><?php endif; ?></div></div>
     </main>
     <div class="toast-container position-fixed top-0 end-0 p-3" style="z-index:1090">
         <?php foreach (['pesan_sukses' => 'success', 'pesan_gagal' => 'danger', 'pesan_info' => 'info'] as $kunci => $jenis): ?>
