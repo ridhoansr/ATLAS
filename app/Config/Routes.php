@@ -8,6 +8,8 @@ use CodeIgniter\Router\RouteCollection;
 $routes->get('agenda', 'AgendaPublikController::index', ['as' => 'agenda-publik']);
 $routes->get('agenda/hari-libur', 'AgendaPublikController::dataHariLibur', ['as' => 'agenda-publik-hari-libur']);
 $routes->get('tugas', 'TugasPublikController::index', ['as' => 'tugas-publik']);
+$routes->get('saving/(:segment)', 'SavingPublikController::index/$1', ['as' => 'saving-publik']);
+$routes->get('saving/(:segment)/data', 'SavingPublikController::data/$1');
 
 // Halaman autentikasi.
 $routes->get('masuk', 'AuthController::masuk', ['as' => 'masuk']);
@@ -114,6 +116,19 @@ $routes->group('', ['filter' => 'autentikasi'], static function (RouteCollection
         $routes->post('realisasi-keuangan/simpan', 'RealisasiKeuanganController::simpan', ['filter' => 'izin:realisasi.catat']);
         $routes->post('realisasi-keuangan/(:num)/ubah', 'RealisasiKeuanganController::ubah/$1', ['filter' => 'izin:realisasi.ubah']);
         $routes->post('realisasi-keuangan/(:num)/hapus', 'RealisasiKeuanganController::hapus/$1', ['filter' => 'izin:realisasi.batal']);
+
+        // Modul Saving OFFICE: pencatatan kas, kategori, transaksi, dan tutup buku.
+        $routes->get('saving', 'SavingController::index', ['filter' => 'izin:saving.lihat']);
+        $routes->get('saving/data', 'SavingController::data', ['filter' => 'izin:saving.lihat']);
+        $routes->get('saving/kategori/(:num)/transaksi', 'SavingController::halamanTransaksi/$1', ['filter' => 'izin:saving.lihat']);
+        $routes->post('saving/kategori', 'SavingController::kategori', ['filter' => 'izin:saving.tambah']);
+        $routes->post('saving/kategori/(:num)/hapus', 'SavingController::hapusKategori/$1', ['filter' => 'izin:saving.hapus']);
+        $routes->post('saving/kategori/(:num)/saldo-awal', 'SavingController::saldoAwal/$1', ['filter' => 'izin:saving.ubah']);
+        $routes->post('saving/transaksi', 'SavingController::transaksi', ['filter' => 'izin:saving.tambah']);
+        $routes->post('saving/transaksi/(:num)/hapus', 'SavingController::hapusTransaksi/$1', ['filter' => 'izin:saving.hapus']);
+        $routes->get('saving/pdf', 'SavingController::downloadPdf', ['filter' => 'izin:saving.lihat']);
+        $routes->post('saving/buka-buku', 'SavingController::bukaBuku', ['filter' => 'izin:saving.tutup_buku']);
+        $routes->post('saving/tutup-buku', 'SavingController::tutupBuku', ['filter' => 'izin:saving.tutup_buku']);
     });
 
     // Setiap area memerlukan sesi workspace yang sesuai dan validasi keanggotaan.
