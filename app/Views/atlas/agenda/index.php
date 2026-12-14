@@ -15,11 +15,12 @@
             <input type="search" class="form-control" id="agenda-kata-kunci" placeholder="Cari agenda...">
         </div>
         <select class="form-select form-select-sm agenda-filter" id="agenda-filter-tahun" aria-label="Filter tahun agenda">
-            <option value="TANGGAL">Sesuai Tanggal Dipilih</option>
             <?php for ($tahun = (int) date('Y'); $tahun >= 1900; $tahun--): ?>
                 <option value="<?= $tahun ?>" <?= $tahun === (int) date('Y') ? 'selected' : '' ?>><?= $tahun ?></option>
             <?php endfor ?>
         </select>
+        <input type="date" class="form-control form-control-sm agenda-filter" id="agenda-filter-tanggal-dari" aria-label="Tanggal mulai" title="Tanggal mulai">
+        <input type="date" class="form-control form-control-sm agenda-filter" id="agenda-filter-tanggal-sampai" aria-label="Tanggal akhir" title="Tanggal akhir">
         <select class="form-select form-select-sm agenda-filter" id="agenda-filter-status">
             <option value="">Semua status</option>
             <option value="TERJADWAL">Terjadwal</option>
@@ -151,5 +152,5 @@ window.ATLAS_AGENDA = {
     csrfHash: <?= json_encode(csrf_hash()) ?>
 };
 </script>
-<script src="<?= base_url('assets/js/agenda.js') ?>?v=20261214-2"></script>
+<script src="<?= base_url('assets/js/agenda.js') ?>?v=20261214-3"></script>
 <?= $this->endSection() ?>
