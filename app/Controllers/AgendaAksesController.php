@@ -1,8 +1,8 @@
 <?php
 
-namespace App\\Controllers;
+namespace App\Controllers;
 
-use App\\Libraries\\LayananHakAkses;
+use App\Libraries\\LayananHakAkses;
 
 class AgendaAksesController extends BaseController
 {
