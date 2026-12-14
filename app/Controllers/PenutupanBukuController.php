@@ -1,6 +1,6 @@
 <?php
 namespace App\Controllers;
-class PenutupanBukuController extends BaseController {
+class PenutupanBukuController extends SakuBaimanController {
  public function index(){return view('books/index',['title'=>'Penutupan Buku','activeMenu'=>'books','rows'=>$this->db()->table('book_closings')->orderBy('period','DESC')->get()->getResultArray()]);}
  public function close(){
   $p=(string)$this->request->getPost('period');if(!preg_match('/^\\d{4}-(0[1-9]|1[0-2])$/',$p))return redirect()->back()->with('error','Periode tidak valid.');$db=$this->db();$old=$db->table('book_closings')->where('period',$p)->get()->getRowArray();if($old&&empty($old['reopened_at']))return redirect()->back()->with('error','Periode sudah ditutup.');
