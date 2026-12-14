@@ -1,7 +1,7 @@
 <?php
 namespace App\Controllers;
 
-class Rekap extends Dashboard
+class RekapKeuanganController extends DashboardKeuanganController
 {
     private const SESSION_IDLE_SECONDS = 1800; // 30 minutes
     private const MAX_ATTEMPTS = 5;

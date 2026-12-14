@@ -1,7 +1,7 @@
 <?php
 namespace App\Controllers;
 
-class Dashboard extends BaseController
+class DashboardKeuanganController extends BaseController
 {
     public function index()
     {
