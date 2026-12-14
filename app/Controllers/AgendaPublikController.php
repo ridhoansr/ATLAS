@@ -132,7 +132,7 @@ class AgendaPublikController extends BaseController
             'kesalahanFilter' => $kesalahanFilter,
             'tahunMinimum' => $tahunMinimum,
             'tahunMaksimum' => max($tahunSekarang + 5, $tahunEfektif),
-            'tanggalKalenderAwal' => $tanggalDari !== '' ? $tanggalDari : $tahunEfektif . '-01-01',
+            'tanggalKalenderAwal' => $tanggalDari !== '' ? $tanggalDari : date('Y-m-d'),
         ]);
     }
 
