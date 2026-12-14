@@ -22,6 +22,8 @@ document.addEventListener('DOMContentLoaded', function () {
     const keterangan = document.getElementById('agenda-keterangan-daftar');
     const kataKunci = document.getElementById('agenda-kata-kunci');
     const filterTahun = document.getElementById('agenda-filter-tahun');
+    const filterTanggalDari = document.getElementById('agenda-filter-tanggal-dari');
+    const filterTanggalSampai = document.getElementById('agenda-filter-tanggal-sampai');
     const tabDaftar = document.getElementById('agenda-tab-daftar');
     const filterStatus = document.getElementById('agenda-filter-status');
     const filterJenis = document.getElementById('agenda-filter-jenis');
@@ -87,7 +89,9 @@ document.addEventListener('DOMContentLoaded', function () {
 
     function parameterFilter() {
         const parameter = new URLSearchParams();
-        if (filterTahun && filterTahun.value && filterTahun.value !== 'TANGGAL') parameter.set('tahun', filterTahun.value);
+        if (filterTahun && filterTahun.value && !(filterTanggalDari?.value || filterTanggalSampai?.value)) parameter.set('tahun', filterTahun.value);
+        if (filterTanggalDari?.value) parameter.set('dari', filterTanggalDari.value);
+        if (filterTanggalSampai?.value) parameter.set('sampai', filterTanggalSampai.value);
         if (kataKunci.value.trim()) parameter.set('q', kataKunci.value.trim());
         if (filterStatus.value) parameter.set('status', filterStatus.value);
         if (filterJenis.value) parameter.set('jenis_agenda_id', filterJenis.value);
@@ -99,8 +103,10 @@ document.addEventListener('DOMContentLoaded', function () {
 
     async function ambilKejadian(dari, sampai) {
         const parameter = parameterFilter();
-        parameter.set('dari', dari);
-        parameter.set('sampai', sampai);
+        const batasDari = filterTanggalDari?.value || dari;
+        const batasSampai = filterTanggalSampai?.value || sampai;
+        parameter.set('dari', batasDari > dari ? batasDari : dari);
+        parameter.set('sampai', batasSampai < sampai ? batasSampai : sampai);
         const respons = await fetch(konfigurasi.urlData + '?' + parameter.toString(), {
             headers: {'Accept': 'application/json'},
             credentials: 'same-origin'
@@ -172,12 +178,8 @@ document.addEventListener('DOMContentLoaded', function () {
             parameter.set('kelompok', kelompokDaftar);
             parameter.set('halaman', String(halamanDaftar));
             parameter.set('per_halaman', '20');
-            if (filterTahun && filterTahun.value === 'TANGGAL' && kalender.view) {
-                const tanggalDari = tanggalLokal(kalender.view.activeStart);
-                const tanggalSampai = tanggalLokal(new Date(kalender.view.activeEnd.getTime() - 86400000));
-                parameter.set('dari', tanggalDari);
-                parameter.set('sampai', tanggalSampai);
-            }
+            if (filterTanggalDari?.value) parameter.set('dari', filterTanggalDari.value);
+            if (filterTanggalSampai?.value) parameter.set('sampai', filterTanggalSampai.value);
             const respons = await fetch(konfigurasi.urlDaftar + '?' + parameter.toString(), {
                 credentials:'same-origin', headers:{'Accept':'application/json'}
             });
@@ -185,7 +187,7 @@ document.addEventListener('DOMContentLoaded', function () {
             if (!respons.ok || !hasil.berhasil) throw new Error(hasil.pesan || 'Daftar agenda gagal dimuat.');
             const data = (hasil.data || []).map(item => ({...item, agenda_id:item.id, tanggal_mulai_asli:item.tanggal_mulai}));
             const labelKelompok = kelompokDaftar === 'SELESAI' ? 'Agenda selesai' : (kelompokDaftar === 'DATANG' ? 'Agenda akan datang' : 'Agenda belum selesai, termasuk agenda yang tanggalnya telah lewat');
-            muatDaftar(data, labelKelompok + (filterTahun && filterTahun.value === 'TANGGAL' ? ' · Sesuai tanggal kalender' : ' · Tahun ' + (filterTahun ? filterTahun.value : new Date().getFullYear())));
+            muatDaftar(data, labelKelompok + ((filterTanggalDari?.value || filterTanggalSampai?.value) ? ' · Filter tanggal' : ' · Tahun ' + (filterTahun ? filterTahun.value : new Date().getFullYear())));
             const info = hasil.pagination || {};
             totalHalamanDaftar = Math.max(1, Number(info.total_halaman || 1));
             const total = Number(info.total_data || 0);
@@ -642,6 +644,8 @@ document.addEventListener('DOMContentLoaded', function () {
         filterPJ.value = '';
         filterPeserta.value = '';
         filterPengulangan.value = '';
+        if (filterTanggalDari) filterTanggalDari.value = '';
+        if (filterTanggalSampai) filterTanggalSampai.value = '';
         petunjukRentang.classList.add('d-none');
         tombolRentang.classList.remove('active');
         kalender.getEventById('agenda-rentang-terpilih')?.remove();
@@ -659,12 +663,12 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     kataKunci.addEventListener('input', filterBerubah);
-    [filterStatus, filterJenis, filterPJ, filterPeserta, filterPengulangan].forEach(function (filter) {
+    [filterStatus, filterJenis, filterPJ, filterPeserta, filterPengulangan, filterTanggalDari, filterTanggalSampai].forEach(function (filter) {
         filter.addEventListener('change', filterBerubah);
     });
     if (filterTahun) {
         filterTahun.addEventListener('change', function () {
-            const tahunDipilih = filterTahun.value === 'TANGGAL' ? null : Number(filterTahun.value);
+            const tahunDipilih = Number(filterTahun.value);
             if (tahunDipilih !== null && tahunDipilih >= 1900 && tahunDipilih <= 2200) {
                 tanggalTerpilih = null;
                 tanggalAwalRentang = null;
