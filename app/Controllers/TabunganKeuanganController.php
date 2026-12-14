@@ -75,7 +75,7 @@ class TabunganKeuanganController extends SakuBaimanController
         // Untuk periode lain, gunakan tanggal pertama pada bulan yang dipilih.
         $tanggalForm = date('Y-m') === $periode ? date('Y-m-d') : $tanggalAwal;
 
-        return view('savings/index', [
+        return view('atlas/keuangan-home/savings/index', [
             'title' => 'Tabungan',
             'activeMenu' => 'tabungan',
             'bulan' => $bulan,
