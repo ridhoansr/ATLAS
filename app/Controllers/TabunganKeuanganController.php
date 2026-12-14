@@ -178,7 +178,7 @@ class TabunganKeuanganController extends SakuBaimanController
             'date' => $date,
         ]);
 
-        return redirect()->to(site_url('tabungan') . '?bulan=' . (int) date('m', strtotime($date)) . '&tahun=' . (int) date('Y', strtotime($date)))
+        return redirect()->to(saku_url('tabungan') . '?bulan=' . (int) date('m', strtotime($date)) . '&tahun=' . (int) date('Y', strtotime($date)))
             ->with('success', 'Transfer tabungan berhasil disimpan.');
     }
 
@@ -213,7 +213,7 @@ class TabunganKeuanganController extends SakuBaimanController
         $bulan = (int) date('m', strtotime($row['movement_date']));
         $tahun = (int) date('Y', strtotime($row['movement_date']));
 
-        return redirect()->to(site_url('tabungan') . '?bulan=' . $bulan . '&tahun=' . $tahun)
+        return redirect()->to(saku_url('tabungan') . '?bulan=' . $bulan . '&tahun=' . $tahun)
             ->with('success', 'Catatan transfer dihapus dan saldo dihitung ulang.');
     }
 }
