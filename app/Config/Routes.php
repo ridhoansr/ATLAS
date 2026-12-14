@@ -4,8 +4,9 @@ use CodeIgniter\Router\RouteCollection;
 
 /** @var RouteCollection $routes */
 
-// Halaman publik baca-saja tanpa autentikasi.
-$routes->get('agenda', 'AgendaPublikController::index', ['as' => 'agenda-publik']);
+// Agenda menggunakan satu URL; controller memilih tampilan berdasarkan sesi login.
+$routes->get('office/agenda', 'AgendaAksesController::index', ['as' => 'agenda-akses']);
+$routes->get('agenda/hari-libur', 'AgendaPublikController::dataHariLibur', ['as' => 'agenda-publik-hari-libur']);
 $routes->get('agenda/hari-libur', 'AgendaPublikController::dataHariLibur', ['as' => 'agenda-publik-hari-libur']);
 $routes->get('tugas', 'TugasPublikController::index', ['as' => 'tugas-publik']);
 
@@ -53,7 +54,6 @@ $routes->group('', ['filter' => 'autentikasi'], static function (RouteCollection
         $routes->get('agenda/arsip', 'AgendaController::arsip', ['filter' => 'izin:agenda.lihat']);
         $routes->get('agenda/arsip/data', 'AgendaController::dataArsip', ['filter' => 'izin:agenda.lihat']);
         $routes->post('agenda/arsip/(:num)/pulihkan', 'AgendaController::pulihkan/$1', ['filter' => 'izin:agenda.hapus']);
-        $routes->get('agenda', 'AgendaController::index', ['filter' => 'izin:agenda.lihat']);
         $routes->get('agenda/hari-libur', 'HariLiburController::data', ['filter' => 'izin:agenda.lihat']);
         $routes->get('agenda/data', 'AgendaController::dataKalender', ['filter' => 'izin:agenda.lihat']);
         $routes->get('agenda/daftar', 'AgendaController::daftar', ['filter' => 'izin:agenda.lihat']);
