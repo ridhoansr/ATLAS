@@ -101,10 +101,6 @@ $routes->group('', ['filter' => 'autentikasi'], static function (RouteCollection
         $routes->post('realisasi-keuangan/impor/(:num)/draft', 'DpaImporController::simpanDraft/$1', ['filter' => 'izin:realisasi.impor']);
         $routes->get('realisasi-keuangan/impor/(:num)/pemeriksaan', 'DpaImporController::detailPemeriksaan/$1');
         $routes->post('realisasi-keuangan/impor/(:num)/putusan', 'DpaImporController::putusanPemeriksaan/$1');
-        $routes->get('realisasi-keuangan/pemetaan', 'DpaPemetaanController::index', ['filter' => 'izin:realisasi.lihat']);
-        $routes->get('realisasi-keuangan/pemetaan/data/(:num)', 'DpaPemetaanController::data/$1', ['filter' => 'izin:realisasi.lihat']);
-        $routes->post('realisasi-keuangan/pemetaan/simpan', 'DpaPemetaanController::simpan', ['filter' => 'izin:realisasi.impor']);
-        $routes->post('realisasi-keuangan/pemetaan/(:num)/validasi', 'DpaPemetaanController::validasi/$1', ['filter' => 'izin:realisasi.periksa']);
         $routes->get('realisasi-keuangan/data/(:num)', 'RealisasiKeuanganController::data/$1', ['filter' => 'izin:realisasi.lihat']);
         $routes->get('realisasi-keuangan/riwayat/(:num)', 'RealisasiKeuanganController::riwayat/$1', ['filter' => 'izin:realisasi.lihat']);
         $routes->post('realisasi-keuangan/simpan', 'RealisasiKeuanganController::simpan', ['filter' => 'izin:realisasi.catat']);
