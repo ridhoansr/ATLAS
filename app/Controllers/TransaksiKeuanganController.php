@@ -20,15 +20,15 @@ class TransaksiKeuanganController extends SakuBaimanController {
       ->orderBy('t.transaction_date','DESC')
       ->orderBy('t.id','DESC');
   if(preg_match('/^\\d{4}-\\d{2}$/',$period))$b->where('t.transaction_date >=',$period.'-01')->where('t.transaction_date <',date('Y-m-d',strtotime($period.'-01 +1 month')));
-  return view('transactions/index',['title'=>'Transaksi','activeMenu'=>'transaksi','rows'=>$b->get()->getResultArray(),'period'=>$period]);
+  return view('atlas/keuangan-home/transactions/index',['title'=>'Transaksi','activeMenu'=>'transaksi','rows'=>$b->get()->getResultArray(),'period'=>$period]);
  }
- public function create(){ $type=(string)($this->request->getGet('jenis')?:'expense');if(!in_array($type,['income','expense'],true))$type='expense';return view('transactions/form',['title'=>'Tambah Transaksi','activeMenu'=>'transaksi','transaction'=>null,'items'=>[],'type'=>$type,'categories'=>$this->cats(),'subs'=>$this->subs()]); }
+ public function create(){ $type=(string)($this->request->getGet('jenis')?:'expense');if(!in_array($type,['income','expense'],true))$type='expense';return view('atlas/keuangan-home/transactions/form',['title'=>'Tambah Transaksi','activeMenu'=>'transaksi','transaction'=>null,'items'=>[],'type'=>$type,'categories'=>$this->cats(),'subs'=>$this->subs()]); }
  public function edit(int $id){
   $t=$this->db()->table('transactions')->where('id',$id)->get()->getRowArray();if(!$t)return redirect()->to(site_url('transaksi'))->with('error','Transaksi tidak ditemukan.');
   if($this->isPeriodClosed($t['transaction_date']))return redirect()->to(site_url('transaksi'))->with('error','Periode transaksi sudah ditutup.');
   if($t['source']==='recurring')return redirect()->to(site_url('transaksi'))->with('error','Transaksi berkala dikelola melalui menu Pemasukan Tetap atau Pengeluaran Tetap.');
   $items=$this->db()->table('transaction_items')->where('transaction_id',$id)->get()->getResultArray();
-  return view('transactions/form',['title'=>'Edit Transaksi','activeMenu'=>'transaksi','transaction'=>$t,'items'=>$items,'type'=>$t['type'],'categories'=>$this->cats(),'subs'=>$this->subs()]);
+  return view('atlas/keuangan-home/transactions/form',['title'=>'Edit Transaksi','activeMenu'=>'transaksi','transaction'=>$t,'items'=>$items,'type'=>$t['type'],'categories'=>$this->cats(),'subs'=>$this->subs()]);
  }
  public function store(){return $this->save(null);}
  public function update(int $id){return $this->save($id);}
@@ -62,7 +62,7 @@ class TransaksiKeuanganController extends SakuBaimanController {
  public function show(int $id){
   $t=$this->db()->table('transactions')->where('id',$id)->get()->getRowArray();if(!$t)return redirect()->to(site_url('transaksi'))->with('error','Transaksi tidak ditemukan.');
   $items=$this->db()->table('transaction_items ti')->select('ti.*,c.name AS category_current,s.name AS subcategory_current')->join('categories c','c.id=ti.category_id','left')->join('subcategories s','s.id=ti.subcategory_id','left')->where('transaction_id',$id)->get()->getResultArray();
-  return view('transactions/show',['title'=>'Detail Transaksi','activeMenu'=>'transaksi','transaction'=>$t,'items'=>$items]);
+  return view('atlas/keuangan-home/transactions/show',['title'=>'Detail Transaksi','activeMenu'=>'transaksi','transaction'=>$t,'items'=>$items]);
  }
  public function delete(int $id){
   $db=$this->db();$r=$db->table('transactions')->where('id',$id)->get()->getRowArray();if(!$r)return redirect()->back()->with('error','Transaksi tidak ditemukan.');
