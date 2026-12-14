@@ -1,27 +1,8 @@
 <?php
 namespace App\Controllers;
 
-class DashboardKeuanganController extends BaseController
+class DashboardKeuanganController extends SakuBaimanController
 {
-    /**
-     * Mengambil koneksi database untuk modul Saku Baiman.
-     * BaseController ATLAS tidak menyediakan helper db() milik aplikasi lama.
-     */
-    protected function db()
-    {
-        return db_connect();
-    }
-
-    /**
-     * Memastikan periode laporan menggunakan format YYYY-MM yang valid.
-     */
-    protected function validPeriod(string $periode): string
-    {
-        return preg_match('/^\\d{4}-(0[1-9]|1[0-2])$/', $periode) === 1
-            ? $periode
-            : date('Y-m');
-    }
-
     public function index()
     {
         $period = $this->validPeriod((string) ($this->request->getGet('periode') ?: date('Y-m')));
