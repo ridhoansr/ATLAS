@@ -146,11 +146,7 @@
                     </li>
                     <?php if (session()->get('workspace_kode') === 'HOME'): ?>
                     <li class="nav-header">MODUL HOME</li>
-                    <?php if ($bolehMenu('keuangan.lihat')): ?>
-                    <li class="nav-item"><a href="<?= site_url('home/keuangan') ?>" class="nav-link<?= str_starts_with(trim(uri_string(), '/'), 'home/keuangan') && !str_starts_with(trim(uri_string(), '/'), 'home/keuangan/transaksi') && !str_starts_with(trim(uri_string(), '/'), 'home/keuangan/kategori') ? ' active' : '' ?>"><i class="nav-icon bi bi-wallet2"></i><p>Keuangan</p></a></li>
-                    <li class="nav-item"><a href="<?= site_url('home/keuangan/transaksi') ?>" class="nav-link<?= str_starts_with(trim(uri_string(), '/'), 'home/keuangan/transaksi') ? ' active' : '' ?>"><i class="nav-icon bi bi-receipt"></i><p>Transaksi Keuangan</p></a></li>
-                    <li class="nav-item"><a href="<?= site_url('home/keuangan/kategori') ?>" class="nav-link<?= str_starts_with(trim(uri_string(), '/'), 'home/keuangan/kategori') ? ' active' : '' ?>"><i class="nav-icon bi bi-tags"></i><p>Kategori Keuangan</p></a></li>
-                    <?php endif ?>
+                    <?php // Menu keuangan lama disembunyikan sementara sampai integrasi Saku Baiman selesai. ?>
                     <?php if ($bolehMenu('belanja.lihat')): ?>
                     <li class="nav-item"><a href="<?= site_url('home/daftar-belanja') ?>" class="nav-link<?= str_starts_with(trim(uri_string(), '/'), 'home/daftar-belanja') ? ' active' : '' ?>"><i class="nav-icon bi bi-cart-check"></i><p>Daftar Belanja</p></a></li>
                     <?php endif ?>
