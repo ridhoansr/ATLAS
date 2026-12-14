@@ -42,7 +42,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 '<td class="fw-semibold">' + aman(d.nomor_dpa) + '<div class="small text-secondary">' + aman(d.nama_dokumen || '') + '</div></td>' +
                 '<td>' + aman(d.tahun_anggaran) + '</td><td>' + aman(d.jumlah_versi) + ' versi</td>' +
                 '<td class="small">' + aman(tanggal(d.diarsipkan_pada)) + '</td><td>' + aman(d.nama_pengarsip || '-') + '</td>' +
-                '<td class="text-end text-nowrap"><a class="btn btn-sm btn-outline-secondary me-1" target="_blank" href="' + url + '/' + d.id + '/pdf"><i class="bi bi-file-pdf me-1"></i>PDF</a>' +
+                '<td class="text-end text-nowrap"><a class="btn btn-sm btn-outline-secondary me-1" target="_blank" href="' + url + '/' + d.id + '/pdf"><i class="bi bi-file-earmark-pdf me-1"></i>Download PDF</a>' +
                 '<button class="btn btn-sm btn-outline-primary" data-pulihkan="' + d.id + '"><i class="bi bi-arrow-counterclockwise me-1"></i>Pulihkan</button></td></tr>').join('') :
                 '<tr><td colspan="6" class="text-center text-secondary py-5"><i class="bi bi-archive fs-3 d-block mb-2"></i>Belum ada DPA yang diarsipkan.</td></tr>';
         } catch (e) {
