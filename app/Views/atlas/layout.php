@@ -215,8 +215,27 @@
                     <li class="nav-item"><a href="<?= site_url('office/saving') ?>" class="nav-link<?= str_starts_with(trim(uri_string(), '/'), 'office/saving') ? ' active' : '' ?>"><i class="nav-icon bi bi-wallet2"></i><p>Saving</p></a></li>
                     <?php endif ?>
                     <?php endif ?>
-                    <?php if ($pemilikMenu): ?>
+                    <?php if (session()->get('workspace_kode') === 'HOME'): ?>
+                    <?php $pengaturanSakuAktif = str_starts_with(trim(uri_string(), '/'), 'home/saku-baiman/kategori') || str_starts_with(trim(uri_string(), '/'), 'home/saku-baiman/anggaran'); ?>
                     <li class="nav-header">PENGATURAN</li>
+                    <li class="nav-item<?= $pengaturanSakuAktif ? ' menu-open' : '' ?>">
+                        <a href="#" class="nav-link<?= $pengaturanSakuAktif ? ' active' : '' ?>" data-lte-toggle="treeview" aria-expanded="<?= $pengaturanSakuAktif ? 'true' : 'false' ?>">
+                            <i class="nav-icon bi bi-gear"></i><p>Pengaturan <i class="nav-arrow bi bi-chevron-right"></i></p>
+                        </a>
+                        <ul class="nav nav-treeview">
+                            <li class="nav-item<?= $pengaturanSakuAktif ? ' menu-open' : '' ?>">
+                                <a href="#" class="nav-link<?= $pengaturanSakuAktif ? ' active' : '' ?>" data-lte-toggle="treeview" aria-expanded="<?= $pengaturanSakuAktif ? 'true' : 'false' ?>">
+                                    <i class="nav-icon bi bi-wallet2"></i><p>Saku Baiman <i class="nav-arrow bi bi-chevron-right"></i></p>
+                                </a>
+                                <ul class="nav nav-treeview">
+                                    <li class="nav-item"><a href="<?= site_url('home/saku-baiman/kategori') ?>" class="nav-link<?= str_starts_with(trim(uri_string(), '/'), 'home/saku-baiman/kategori') ? ' active' : '' ?>"><i class="nav-icon bi bi-tags"></i><p>Kategori</p></a></li>
+                                    <li class="nav-item"><a href="<?= site_url('home/saku-baiman/anggaran') ?>" class="nav-link<?= str_starts_with(trim(uri_string(), '/'), 'home/saku-baiman/anggaran') ? ' active' : '' ?>"><i class="nav-icon bi bi-wallet"></i><p>Anggaran</p></a></li>
+                                </ul>
+                            </li>
+                        </ul>
+                    </li>
+                    <?php endif ?>
+                    <?php if ($pemilikMenu): ?>
                     <li class="nav-item"><a href="<?= site_url('peran-hak-akses') ?>" class="nav-link"><i class="nav-icon bi bi-shield-lock"></i><p>Peran dan Hak Akses</p></a></li>
                     <li class="nav-item"><a href="<?= site_url('pengguna') ?>" class="nav-link"><i class="nav-icon bi bi-people"></i><p>Manajemen Pengguna</p></a></li>
                     <?php endif ?>
