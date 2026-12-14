@@ -1,5 +1,5 @@
-<?= $this->extend('layout') ?>
-<?= $this->section('content') ?>
+<?= $this->extend('atlas/layout') ?>
+<?= $this->section('konten') ?>
 
 <?php
 $bulanDipilih = (int) $bulan;
