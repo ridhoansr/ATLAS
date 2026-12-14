@@ -56,6 +56,45 @@ class RealisasiKeuanganController extends BaseController
         }
     }
 
+    public function pdf(int $dpaId)
+    {
+        $workspaceId = $this->workspaceId();
+        if (!$workspaceId) return redirect()->to(site_url('workspace'));
+
+        try {
+            $data = (new RealisasiKeuanganService())->daftar($workspaceId, $dpaId);
+        } catch (RuntimeException $e) {
+            return redirect()->to(site_url('office/realisasi-keuangan'))->with('pesan_gagal', $e->getMessage());
+        }
+
+        $rekening = $data['rekening'] ?? [];
+        $akar = array_filter($rekening, static fn($r) => empty($r['rekening_induk_id']));
+        $totalPagu = array_sum(array_map(static fn($r) => (float) $r['jumlah_anggaran'], $akar));
+        $totalRealisasi = array_sum(array_map(static fn($r) => (float) $r['realisasi'], $akar));
+        $formatRupiah = static fn($nilai) => 'Rp ' . number_format((float) $nilai, 0, ',', '.');
+
+        $options = new Options();
+        $options->set('isRemoteEnabled', false);
+        $options->set('defaultFont', 'DejaVu Sans');
+        $pdf = new Dompdf($options);
+        $pdf->loadHtml(view('atlas/realisasi-keuangan/realisasi_pdf', [
+            'dpa' => $data['dpa'],
+            'versi' => $data['versi'],
+            'rekening' => $rekening,
+            'totalPagu' => $totalPagu,
+            'totalRealisasi' => $totalRealisasi,
+            'formatRupiah' => $formatRupiah,
+        ]), 'UTF-8');
+        $pdf->setPaper('A4', 'landscape');
+        $pdf->render();
+
+        $nama = 'realisasi-' . preg_replace('/[^A-Za-z0-9_-]/', '-', (string) $data['dpa']['nomor_dpa'])
+            . '-' . $data['dpa']['tahun_anggaran'] . '.pdf';
+        return $this->response->setHeader('Content-Type', 'application/pdf')
+            ->setHeader('Content-Disposition', 'attachment; filename="' . $nama . '"')
+            ->setBody($pdf->output());
+    }
+
     public function riwayat(int $rekeningId): ResponseInterface
     {
         $workspaceId = $this->workspaceId();
