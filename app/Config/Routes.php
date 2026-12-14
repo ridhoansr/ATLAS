@@ -178,7 +178,7 @@ $routes->get('office/saving/(:segment)/data', 'SavingPublikController::data/$1')
         // Modul Daftar Belanja Bulanan HOME hasil adaptasi Saku Baiman.
         $routes->get('daftar-belanja', 'DaftarBelanjaHomeController::index', ['filter' => 'izin:belanja.lihat']);
         $routes->post('daftar-belanja/buka-kunci', 'DaftarBelanjaHomeController::bukaKunci', ['filter' => 'izin:belanja.ubah']);
-        $routes->post('daftar-belanja/kunci', 'DaftarBelanjaHomeController::kunci', ['filter' => 'izin:belanja.lihat']);
+        $routes->post('daftar-belanja/kunci', 'DaftarBelanjaHomeController::kunci', ['filter' => 'izin:belanja.ubah']);
         $routes->post('daftar-belanja/status/(:num)', 'DaftarBelanjaHomeController::status/$1', ['filter' => 'izin:belanja.ubah']);
         $routes->post('daftar-belanja/item/(:num)', 'DaftarBelanjaHomeController::ubahItem/$1', ['filter' => 'izin:belanja.ubah']);
         $routes->post('daftar-belanja/produk/simpan', 'DaftarBelanjaHomeController::simpanProduk', ['filter' => 'izin:belanja.tambah']);

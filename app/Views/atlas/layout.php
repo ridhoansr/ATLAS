@@ -130,7 +130,7 @@
         <div class="sidebar-wrapper">
             <nav class="mt-2">
                                 <?php
-                    $layananIzinMenu = new \\App\\Libraries\\LayananHakAkses();
+                    $layananIzinMenu = new \App\Libraries\LayananHakAkses();
                     $penggunaMenuId = (int) session()->get('pengguna_id');
                     $workspaceMenuId = (int) session()->get('workspace_id');
                     $bolehMenu = static fn(string $kode): bool => $layananIzinMenu->boleh($penggunaMenuId, $workspaceMenuId, $kode);
