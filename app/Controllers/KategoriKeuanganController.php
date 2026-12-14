@@ -1,6 +1,6 @@
 <?php
 namespace App\Controllers;
-class Categories extends BaseController {
+class KategoriKeuanganController extends BaseController {
  public function index(){
   $db=$this->db();$cats=$db->table('categories')->orderBy('type')->orderBy('sort_order')->orderBy('name')->get()->getResultArray();
   $subs=$db->table('subcategories s')->select('s.*,c.name AS category_name,c.type AS category_type')->join('categories c','c.id=s.category_id')->orderBy('c.sort_order')->orderBy('s.sort_order')->get()->getResultArray();

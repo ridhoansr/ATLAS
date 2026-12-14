@@ -2,7 +2,7 @@
 
 namespace App\Controllers;
 
-class Recurring extends BaseController
+class PengeluaranTetapController extends BaseController
 {
     private function materialize(string $period): void
     {

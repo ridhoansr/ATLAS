@@ -1,6 +1,6 @@
 <?php
 namespace App\Controllers;
-class Transactions extends BaseController {
+class TransaksiKeuanganController extends BaseController {
  private function cats(){return $this->db()->table('categories')->where('is_active',1)->orderBy('sort_order')->orderBy('name')->get()->getResultArray();}
  private function subs(){return $this->db()->table('subcategories')->where('is_active',1)->orderBy('sort_order')->orderBy('name')->get()->getResultArray();}
  public function index(){

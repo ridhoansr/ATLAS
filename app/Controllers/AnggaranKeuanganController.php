@@ -1,7 +1,7 @@
 <?php
 namespace App\Controllers;
 
-class Budgets extends BaseController
+class AnggaranKeuanganController extends BaseController
 {
     public function index()
     {

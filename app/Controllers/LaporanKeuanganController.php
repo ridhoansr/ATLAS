@@ -10,7 +10,7 @@ use PhpOffice\PhpSpreadsheet\Style\Border;
 use PhpOffice\PhpSpreadsheet\Style\Fill;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 
-class Reports extends BaseController
+class LaporanKeuanganController extends BaseController
 {
     private const NAVY = '142B4A';
     private const BLUE = '2867D8';

@@ -2,7 +2,7 @@
 
 namespace App\Controllers;
 
-class Savings extends BaseController
+class TabunganKeuanganController extends BaseController
 {
     /**
      * Menampilkan saldo akhir dan aktivitas tabungan berdasarkan periode.

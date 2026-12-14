@@ -2,7 +2,7 @@
 
 namespace App\Controllers;
 
-class RecurringIncome extends BaseController
+class PemasukanTetapController extends BaseController
 {
     private function validDate(string $value): bool
     {

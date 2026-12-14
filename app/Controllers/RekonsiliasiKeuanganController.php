@@ -6,7 +6,7 @@ namespace App\Controllers;
  * Rekonsiliasi total saldo aplikasi dengan total saldo riil dari beberapa sumber.
  * Controller tambahan; tidak mengubah controller Rekening maupun transaksi.
  */
-class Reconciliation extends BaseController
+class RekonsiliasiKeuanganController extends BaseController
 {
     private function currentApplicationTotal(): array
     {
