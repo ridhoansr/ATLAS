@@ -422,7 +422,9 @@ class DpaImporService
         $node = $baris[$kode];
         $anak = [];
         foreach ($induk as $kodeAnak => $kodeInduk) {
-            if ($kodeInduk === $kode) {
+            // PHP mengubah key array kode numerik seperti '5' menjadi integer 5.
+            // Samakan tipe agar rekening anak tetap terhubung ke induknya.
+            if ((string) $kodeInduk === (string) $kode) {
                 $anak[] = $this->bangunPohonRekening($kodeAnak, $baris, $induk);
             }
         }
