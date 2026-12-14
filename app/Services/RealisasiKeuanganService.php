@@ -256,6 +256,84 @@ class RealisasiKeuanganService
             ->get()->getResultArray();
     }
 
+    /**
+     * Daftar audit transaksi realisasi untuk halaman Riwayat Perubahan.
+     * Seluruh hasil dibatasi pada workspace pemanggil.
+     */
+    public function daftarPerubahan(int $workspaceId, array $filter): array
+    {
+        $builder = $this->db->table('realisasi_riwayat h')
+            ->select('h.id, h.realisasi_id, h.aksi, h.alasan, h.dibuat_pada, h.dilakukan_oleh,
+                t.tanggal_transaksi, t.uraian, t.nominal, t.status_transaksi,
+                r.kode_rekening, r.uraian_rekening, d.nomor_dpa, d.tahun_anggaran,
+                u.nama_lengkap')
+            ->join('realisasi_keuangan t', 't.id = h.realisasi_id')
+            ->join('dpa_rekening r', 'r.id = t.dpa_rekening_id')
+            ->join('dpa_subkegiatan s', 's.id = r.dpa_subkegiatan_id')
+            ->join('dpa_kegiatan k', 'k.id = s.dpa_kegiatan_id')
+            ->join('dpa_versi v', 'v.id = k.dpa_versi_id')
+            ->join('dpa d', 'd.id = v.dpa_id')
+            ->join('pengguna u', 'u.id = h.dilakukan_oleh', 'left')
+            ->where('d.workspace_id', $workspaceId);
+
+        if (!empty($filter['tanggal_mulai'])) $builder->where('h.dibuat_pada >=', $filter['tanggal_mulai'] . ' 00:00:00');
+        if (!empty($filter['tanggal_akhir'])) $builder->where('h.dibuat_pada <=', $filter['tanggal_akhir'] . ' 23:59:59');
+        if (!empty($filter['tahun_anggaran'])) $builder->where('d.tahun_anggaran', (int) $filter['tahun_anggaran']);
+        if (!empty($filter['dpa_id'])) $builder->where('d.id', (int) $filter['dpa_id']);
+        if (!empty($filter['aksi'])) $builder->where('h.aksi', $filter['aksi']);
+        if (!empty($filter['pengguna_id'])) $builder->where('h.dilakukan_oleh', (int) $filter['pengguna_id']);
+        if (!empty($filter['q'])) {
+            $q = trim((string) $filter['q']);
+            $builder->groupStart()
+                ->like('r.kode_rekening', $q)
+                ->orLike('r.uraian_rekening', $q)
+                ->orLike('t.uraian', $q)
+                ->orLike('d.nomor_dpa', $q)
+                ->orLike('u.nama_lengkap', $q)
+                ->groupEnd();
+        }
+
+        $jumlah = (clone $builder)->countAllResults();
+        $halaman = max(1, (int) ($filter['halaman'] ?? 1));
+        $batas = min(100, max(10, (int) ($filter['batas'] ?? 20)));
+        $data = $builder->orderBy('h.dibuat_pada', 'DESC')->orderBy('h.id', 'DESC')
+            ->limit($batas, ($halaman - 1) * $batas)->get()->getResultArray();
+
+        return [
+            'data' => $data,
+            'jumlah' => $jumlah,
+            'halaman' => $halaman,
+            'batas' => $batas,
+            'total_halaman' => (int) ceil($jumlah / $batas),
+        ];
+    }
+
+    /**
+     * Detail satu catatan audit; tidak dapat mengambil data workspace lain.
+     */
+    public function detailPerubahan(int $riwayatId, int $workspaceId): array
+    {
+        $row = $this->db->table('realisasi_riwayat h')
+            ->select('h.*, t.tanggal_transaksi, t.uraian, t.nominal, t.status_transaksi,
+                r.kode_rekening, r.uraian_rekening, s.kode_subkegiatan, s.uraian_subkegiatan,
+                d.nomor_dpa, d.tahun_anggaran, u.nama_lengkap')
+            ->join('realisasi_keuangan t', 't.id = h.realisasi_id')
+            ->join('dpa_rekening r', 'r.id = t.dpa_rekening_id')
+            ->join('dpa_subkegiatan s', 's.id = r.dpa_subkegiatan_id')
+            ->join('dpa_kegiatan k', 'k.id = s.dpa_kegiatan_id')
+            ->join('dpa_versi v', 'v.id = k.dpa_versi_id')
+            ->join('dpa d', 'd.id = v.dpa_id')
+            ->join('pengguna u', 'u.id = h.dilakukan_oleh', 'left')
+            ->where('h.id', $riwayatId)
+            ->where('d.workspace_id', $workspaceId)
+            ->get()->getRowArray();
+
+        if (!$row) throw new RuntimeException('Riwayat perubahan tidak ditemukan.');
+        $row['data_sebelumnya'] = json_decode((string) ($row['data_sebelumnya'] ?? ''), true) ?: [];
+        $row['data_baru'] = json_decode((string) ($row['data_baru'] ?? ''), true) ?: [];
+        return $row;
+    }
+
     private function rekeningAkhir(int $id, int $workspaceId): array
     {
         $row = $this->db->table('dpa_rekening r')
