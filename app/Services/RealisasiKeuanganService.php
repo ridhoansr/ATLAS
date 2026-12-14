@@ -26,6 +26,16 @@ class RealisasiKeuanganService
             ->orderBy('nomor_versi', 'DESC')->get()->getRowArray();
         if (!$versi) return ['dpa' => $dpa, 'versi' => null, 'rekening' => []];
 
+        // Pemulihan idempotent untuk versi yang telanjur disetujui sebelum
+        // pewarisan identitas diterapkan. Hanya kode rekening dan subkegiatan
+        // yang sama persis yang disambungkan ke identitas versi dasar.
+        if (!empty($versi['versi_dasar_id'])) {
+            $this->pastikanIdentitasVersiDasar(
+                (int) $versi['versi_dasar_id'],
+                (int) $versi['id']
+            );
+        }
+
         $kegiatan = $this->db->table('dpa_kegiatan')
             ->where('dpa_versi_id', $versi['id'])->get()->getRowArray();
 
@@ -112,6 +122,52 @@ class RealisasiKeuanganService
             'jumlah_rekening_diharapkan' => $jumlahRekeningDiharapkan,
             'jumlah_kandidat_impor' => $jumlahKandidatImpor,
         ];
+    }
+
+    /**
+     * Menautkan snapshot rekening versi aktif ke identitas versi dasar
+     * untuk rekening yang tidak berubah. Aman dipanggil berulang kali.
+     */
+    private function pastikanIdentitasVersiDasar(int $versiDasarId, int $versiAktifId): void
+    {
+        $lama = $this->db->table('dpa_rekening r')
+            ->select('r.rekening_identitas_id, r.kode_rekening, s.kode_subkegiatan')
+            ->join('dpa_subkegiatan s', 's.id = r.dpa_subkegiatan_id')
+            ->join('dpa_kegiatan k', 'k.id = s.dpa_kegiatan_id')
+            ->where('k.dpa_versi_id', $versiDasarId)
+            ->where('r.rekening_identitas_id IS NOT NULL', null, false)
+            ->get()->getResultArray();
+
+        $baru = $this->db->table('dpa_rekening r')
+            ->select('r.id, r.rekening_identitas_id, r.kode_rekening, s.kode_subkegiatan')
+            ->join('dpa_subkegiatan s', 's.id = r.dpa_subkegiatan_id')
+            ->join('dpa_kegiatan k', 'k.id = s.dpa_kegiatan_id')
+            ->where('k.dpa_versi_id', $versiAktifId)
+            ->where('r.rekening_identitas_id IS NOT NULL', null, false)
+            ->get()->getResultArray();
+
+        $indeksLama = [];
+        foreach ($lama as $row) {
+            $key = 'sub:' . (string) $row['kode_subkegiatan']
+                . '|rekening:' . (string) $row['kode_rekening'];
+            $indeksLama[$key][] = (int) $row['rekening_identitas_id'];
+        }
+
+        foreach ($baru as $row) {
+            $key = 'sub:' . (string) $row['kode_subkegiatan']
+                . '|rekening:' . (string) $row['kode_rekening'];
+            $identitasLama = $indeksLama[$key] ?? [];
+
+            if (count($identitasLama) !== 1
+                || (int) $row['rekening_identitas_id'] === $identitasLama[0]) {
+                continue;
+            }
+
+            $this->db->table('dpa_rekening')
+                ->where('id', (int) $row['id'])
+                ->where('rekening_identitas_id', (int) $row['rekening_identitas_id'])
+                ->update(['rekening_identitas_id' => $identitasLama[0]]);
+        }
     }
 
     public function tambah(array $data, int $workspaceId, int $penggunaId): int
