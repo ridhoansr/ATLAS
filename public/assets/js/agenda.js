@@ -172,6 +172,12 @@ document.addEventListener('DOMContentLoaded', function () {
             parameter.set('kelompok', kelompokDaftar);
             parameter.set('halaman', String(halamanDaftar));
             parameter.set('per_halaman', '20');
+            if (filterTahun && filterTahun.value === 'TANGGAL' && kalender.view) {
+                const tanggalDari = tanggalLokal(kalender.view.activeStart);
+                const tanggalSampai = tanggalLokal(new Date(kalender.view.activeEnd.getTime() - 86400000));
+                parameter.set('dari', tanggalDari);
+                parameter.set('sampai', tanggalSampai);
+            }
             const respons = await fetch(konfigurasi.urlDaftar + '?' + parameter.toString(), {
                 credentials:'same-origin', headers:{'Accept':'application/json'}
             });
@@ -179,7 +185,7 @@ document.addEventListener('DOMContentLoaded', function () {
             if (!respons.ok || !hasil.berhasil) throw new Error(hasil.pesan || 'Daftar agenda gagal dimuat.');
             const data = (hasil.data || []).map(item => ({...item, agenda_id:item.id, tanggal_mulai_asli:item.tanggal_mulai}));
             const labelKelompok = kelompokDaftar === 'SELESAI' ? 'Agenda selesai' : (kelompokDaftar === 'DATANG' ? 'Agenda akan datang' : 'Agenda belum selesai, termasuk agenda yang tanggalnya telah lewat');
-            muatDaftar(data, labelKelompok + (filterTahun && filterTahun.value ? ' · Tahun ' + filterTahun.value : ' · Mengikuti tanggal kalender'));
+            muatDaftar(data, labelKelompok + (filterTahun && filterTahun.value === 'TANGGAL' ? ' · Sesuai tanggal kalender' : ' · Tahun ' + (filterTahun ? filterTahun.value : new Date().getFullYear())));
             const info = hasil.pagination || {};
             totalHalamanDaftar = Math.max(1, Number(info.total_halaman || 1));
             const total = Number(info.total_data || 0);
@@ -658,7 +664,7 @@ document.addEventListener('DOMContentLoaded', function () {
     });
     if (filterTahun) {
         filterTahun.addEventListener('change', function () {
-            const tahunDipilih = filterTahun.value === '' ? null : Number(filterTahun.value);
+            const tahunDipilih = filterTahun.value === 'TANGGAL' ? null : Number(filterTahun.value);
             if (tahunDipilih !== null && tahunDipilih >= 1900 && tahunDipilih <= 2200) {
                 tanggalTerpilih = null;
                 tanggalAwalRentang = null;
