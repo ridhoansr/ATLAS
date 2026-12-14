@@ -476,11 +476,11 @@ class DpaImporService
                 'tingkat' => $indukId === null ? 1 : $this->tingkatRekening($indukId) + 1,
                 'urutan' => $urutan + 1,
                 'dibuat_pada' => $waktu,
-                'pagu_sebelum' => !empty($rekening['pagu_sebelum'])
+                'pagu_sebelum' => isset($rekening['pagu_sebelum']) && trim((string) $rekening['pagu_sebelum']) !== ''
                     ? $this->formatRupiah($this->rupiahKeSen($rekening['pagu_sebelum'])) : null,
-                'pagu_sesudah' => !empty($rekening['pagu_sesudah'])
+                'pagu_sesudah' => isset($rekening['pagu_sesudah']) && trim((string) $rekening['pagu_sesudah']) !== ''
                     ? $this->formatRupiah($this->rupiahKeSen($rekening['pagu_sesudah'])) : null,
-                'selisih_anggaran' => !empty($rekening['selisih_anggaran'])
+                'selisih_anggaran' => isset($rekening['selisih_anggaran']) && trim((string) $rekening['selisih_anggaran']) !== ''
                     ? $this->formatRupiah($this->rupiahKeSen($rekening['selisih_anggaran'])) : null,
                 'status_perubahan' => $rekening['status_perubahan'] ?? null,
             ]);
