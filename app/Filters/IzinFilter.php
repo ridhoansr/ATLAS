@@ -1,11 +1,11 @@
 <?php
 
-namespace App\\Filters;
+namespace App\Filters;
 
-use App\\Libraries\\LayananHakAkses;
-use CodeIgniter\\Filters\\FilterInterface;
-use CodeIgniter\\HTTP\\RequestInterface;
-use CodeIgniter\\HTTP\\ResponseInterface;
+use App\Libraries\LayananHakAkses;
+use CodeIgniter\Filters\FilterInterface;
+use CodeIgniter\HTTP\RequestInterface;
+use CodeIgniter\HTTP\ResponseInterface;
 
 class IzinFilter implements FilterInterface
 {
