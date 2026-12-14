@@ -6,15 +6,15 @@
             <div class="panel-subtitle">Kelola pemasukan dan pengeluaran.</div>
         </div>
         <div class="page-actions">
-            <a class="btn-saku" href="<?= site_url('transaksi/tambah?jenis=income') ?>"><i class="bi bi-plus-circle"></i>Tambah Pemasukan</a>
-            <a class="btn-saku" href="<?= site_url('transaksi/tambah?jenis=expense') ?>"><i class="bi bi-plus-circle"></i>Tambah Pengeluaran</a>
+            <a class="btn-saku" href="<?= saku_url('transaksi/tambah?jenis=income') ?>"><i class="bi bi-plus-circle"></i>Tambah Pemasukan</a>
+            <a class="btn-saku" href="<?= saku_url('transaksi/tambah?jenis=expense') ?>"><i class="bi bi-plus-circle"></i>Tambah Pengeluaran</a>
         </div>
     </div>
 
     <form class="filter-row mb-3" method="get">
         <input class="form-control" type="month" name="periode" value="<?= esc($period) ?>">
         <button class="btn-soft"><i class="bi bi-funnel"></i>Filter</button>
-        <a class="btn-soft" href="<?= site_url('transaksi') ?>">Reset</a>
+        <a class="btn-soft" href="<?= saku_url('transaksi') ?>">Reset</a>
     </form>
 
     <div class="table-responsive">
@@ -62,12 +62,12 @@
                     <td class="text-end fw-bold text-nowrap"><?= saku_rupiah($r['total_amount']) ?></td>
                     <td class="text-end">
                         <div class="d-inline-flex gap-1">
-                            <a class="btn-soft" href="<?= site_url('transaksi/' . $r['id']) ?>" title="Detail"><i class="bi bi-eye"></i></a>
+                            <a class="btn-soft" href="<?= saku_url('transaksi/' . $r['id']) ?>" title="Detail"><i class="bi bi-eye"></i></a>
                             <?php if ($r['source'] !== 'recurring'): ?>
-                                <a class="btn-soft" href="<?= site_url('transaksi/' . $r['id'] . '/edit') ?>" title="Edit"><i class="bi bi-pencil"></i></a>
+                                <a class="btn-soft" href="<?= saku_url('transaksi/' . $r['id'] . '/edit') ?>" title="Edit"><i class="bi bi-pencil"></i></a>
                             <?php endif ?>
                             <?php if ($r['source'] !== 'recurring'): ?>
-                                <form method="post" action="<?= site_url('transaksi/' . $r['id'] . '/hapus') ?>" data-confirm="Hapus transaksi ini secara permanen? Saldo, laporan, dan anggaran akan dihitung ulang.">
+                                <form method="post" action="<?= saku_url('transaksi/' . $r['id'] . '/hapus') ?>" data-confirm="Hapus transaksi ini secara permanen? Saldo, laporan, dan anggaran akan dihitung ulang.">
                                     <?= csrf_field() ?>
                                     <button class="btn-danger-soft" title="Hapus"><i class="bi bi-trash"></i></button>
                                 </form>
