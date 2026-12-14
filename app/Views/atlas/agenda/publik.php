@@ -48,7 +48,7 @@ body{background:#f3f6fa;color:#24364b}
 <h1 class="h2 fw-bold mb-2">Agenda Kegiatan</h1>
 <p class="text-white-50 mb-3">Informasi jadwal dan kegiatan yang dipublikasikan oleh ATLAS.</p>
 <nav class="d-flex flex-wrap gap-2">
-<a href="<?= site_url('agenda') ?>" class="btn btn-light btn-sm rounded-pill px-3"><i class="bi bi-calendar3 me-1"></i>Agenda</a>
+<a href="<?= site_url('office/agenda') ?>" class="btn btn-light btn-sm rounded-pill px-3"><i class="bi bi-calendar3 me-1"></i>Agenda</a>
 <a href="<?= site_url('tugas') ?>" class="btn btn-outline-light btn-sm rounded-pill px-3"><i class="bi bi-list-check me-1"></i>Progres Tugas</a>
 </nav>
 </div>
@@ -58,7 +58,7 @@ body{background:#f3f6fa;color:#24364b}
 <div class="alert alert-warning public-card" role="alert"><i class="bi bi-exclamation-triangle-fill me-2"></i><?= esc($kesalahanFilter) ?></div>
 <?php endif ?>
 <section class="public-card bg-white p-3 p-md-4 mb-3">
-<form method="get" action="<?= site_url('agenda') ?>" class="filter-agenda">
+<form method="get" action="<?= site_url('office/agenda') ?>" class="filter-agenda">
 <div class="row g-3 align-items-end">
 <div class="col-12 col-md-4 col-xl-3">
 <label for="agenda-publik-q" class="form-label small fw-semibold">Pencarian</label>
@@ -93,7 +93,7 @@ body{background:#f3f6fa;color:#24364b}
 <div class="col-6 col-md-5 col-xl-3">
 <div class="filter-actions">
 <button class="btn btn-sm btn-primary flex-grow-1 px-3" type="submit"><i class="bi bi-search me-1"></i>Terapkan filter</button>
-<a class="btn btn-sm btn-outline-secondary px-3" href="<?= site_url('agenda') ?>" title="Reset filter"><i class="bi bi-arrow-counterclockwise"></i></a>
+<a class="btn btn-sm btn-outline-secondary px-3" href="<?= site_url('office/agenda') ?>" title="Reset filter"><i class="bi bi-arrow-counterclockwise"></i></a>
 </div>
 </div>
 <div class="col-6 col-md-3 col-xl-3">
