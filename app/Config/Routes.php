@@ -8,8 +8,9 @@ use CodeIgniter\Router\RouteCollection;
 $routes->get('agenda', 'AgendaPublikController::index', ['as' => 'agenda-publik']);
 $routes->get('agenda/hari-libur', 'AgendaPublikController::dataHariLibur', ['as' => 'agenda-publik-hari-libur']);
 $routes->get('tugas', 'TugasPublikController::index', ['as' => 'tugas-publik']);
-$routes->get('saving/(:segment)', 'SavingPublikController::index/$1', ['as' => 'saving-publik']);
-$routes->get('saving/(:segment)/data', 'SavingPublikController::data/$1');
+// View publik Saving tetap berada di jalur OFFICE, tetapi tidak memakai filter login/workspace.
+$routes->get('office/saving/(:segment)', 'SavingPublikController::index/$1', ['as' => 'saving-publik']);
+$routes->get('office/saving/(:segment)/data', 'SavingPublikController::data/$1');
 
 // Halaman autentikasi.
 $routes->get('masuk', 'AuthController::masuk', ['as' => 'masuk']);
