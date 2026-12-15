@@ -26,7 +26,14 @@ class WorkspaceAreaController extends BaseController
             'ikonWorkspace' => 'bi-briefcase',
             'ringkasanTugas' => null,
             'tugasTenggat' => [],
-            'punyaAksesTugas' => false,\n            'punyaAksesAgenda' => false,\n            'punyaAksesRealisasi' => false,\n            'punyaAksesSaving' => false,\n            'ringkasanAgenda' => ['hari_ini' => 0, 'mendatang' => 0, 'selesai' => 0, 'total' => 0],\n            'ringkasanAnggaran' => ['total_pagu' => 0, 'total_realisasi' => 0, 'sisa_pagu' => 0, 'persentase' => 0, 'per_dpa' => []],\n            'ringkasanSaldo' => ['kategori' => [], 'gabungan' => 0],\n            'tahunAnggaran' => (int) date('Y'),
+            'punyaAksesTugas' => false,
+            'punyaAksesAgenda' => false,
+            'punyaAksesRealisasi' => false,
+            'punyaAksesSaving' => false,
+            'ringkasanAgenda' => ['hari_ini' => 0, 'mendatang' => 0, 'selesai' => 0, 'total' => 0],
+            'ringkasanAnggaran' => ['total_pagu' => 0, 'total_realisasi' => 0, 'sisa_pagu' => 0, 'persentase' => 0, 'per_dpa' => []],
+            'ringkasanSaldo' => ['kategori' => [], 'gabungan' => 0],
+            'tahunAnggaran' => (int) date('Y'),
         ];
 
         $hakAkses = new \App\Libraries\LayananHakAkses();
