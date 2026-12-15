@@ -20,7 +20,7 @@ class DpaArsipController extends BaseController
         return (new \App\Libraries\LayananHakAkses())->boleh(
             (int) session()->get('pengguna_id'),
             $this->workspaceId(),
-            'realisasi.' . $aksi
+            $aksi
         );
     }
 
@@ -31,7 +31,7 @@ class DpaArsipController extends BaseController
 
     public function index()
     {
-        if (!$this->boleh('lihat')) {
+        if (!$this->boleh('realisasi.arsip.lihat')) {
             return redirect()->to(site_url('office/realisasi-keuangan'))
                 ->with('pesan_gagal', 'Anda tidak memiliki izin mengelola arsip DPA.');
         }
@@ -41,7 +41,7 @@ class DpaArsipController extends BaseController
 
     public function daftar(): ResponseInterface
     {
-        if (!$this->boleh('lihat')) {
+        if (!$this->boleh('realisasi.arsip.lihat')) {
             return $this->json(['berhasil' => false, 'pesan' => 'Anda tidak memiliki izin melihat arsip DPA.'], 403);
         }
 
@@ -63,7 +63,7 @@ class DpaArsipController extends BaseController
 
     public function arsipkan(int $id): ResponseInterface
     {
-        if (!$this->boleh('arsip')) return $this->json(['berhasil' => false, 'pesan' => 'Anda tidak memiliki izin mengarsipkan DPA.'], 403);
+        if (!$this->boleh('realisasi.arsip.ubah')) return $this->json(['berhasil' => false, 'pesan' => 'Anda tidak memiliki izin mengarsipkan DPA.'], 403);
         $db = db_connect();
         $dpa = $db->table('dpa')->where('id', $id)->where('workspace_id', $this->workspaceId())->where('dihapus_pada', null)->get()->getRowArray();
         if (!$dpa) return $this->json(['berhasil' => false, 'pesan' => 'DPA tidak ditemukan.'], 404);
@@ -97,7 +97,7 @@ class DpaArsipController extends BaseController
 
     public function pulihkan(int $id): ResponseInterface
     {
-        if (!$this->boleh('arsip')) return $this->json(['berhasil' => false, 'pesan' => 'Anda tidak memiliki izin memulihkan DPA.'], 403);
+        if (!$this->boleh('realisasi.arsip.ubah')) return $this->json(['berhasil' => false, 'pesan' => 'Anda tidak memiliki izin memulihkan DPA.'], 403);
         $db = db_connect();
         $dpa = $db->table('dpa')->where('id', $id)->where('workspace_id', $this->workspaceId())
             ->where('status_aktif', 0)->where('dihapus_pada', null)->get()->getRowArray();
@@ -125,7 +125,7 @@ class DpaArsipController extends BaseController
 
     public function pdf(int $id)
     {
-        if (!$this->boleh('lihat')) return redirect()->to(site_url('office/realisasi-keuangan/arsip'));
+        if (!$this->boleh('realisasi.pdf.unduh')) return redirect()->to(site_url('office/realisasi-keuangan/arsip'));
 
         $db = db_connect();
         $dpa = $db->table('dpa d')->select('d.*, p.nama_lengkap AS nama_pengarsip')
