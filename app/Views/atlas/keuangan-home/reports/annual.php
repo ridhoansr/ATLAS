@@ -1,4 +1,4 @@
-<?= $this->extend('atlas/layout') ?><?= $this->section('content') ?>
+<?= $this->extend('atlas/layout') ?><?= $this->section('konten') ?>
 <div class="card-saku panel mb-3 report-hero">
     <div class="panel-head flex-wrap">
         <div><div class="eyebrow">YEARLY INSIGHTS</div><h5 class="panel-title">Laporan Tahunan</h5><div class="panel-subtitle">Rekap pemasukan dan pengeluaran dari Januari sampai Desember.</div></div>
