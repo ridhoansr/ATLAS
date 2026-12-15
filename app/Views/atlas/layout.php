@@ -40,6 +40,22 @@
             --lte-sidebar-width-collapsed:4.6rem;
         }
         body{background:var(--atlas-surface)}
+        .atlas-profile-trigger{display:grid;place-items:center;width:42px;height:42px;padding:0;border:1px solid rgba(255,255,255,.28);border-radius:50%;background:rgba(255,255,255,.10);transition:transform .2s ease,background .2s ease,box-shadow .2s ease}
+        .atlas-profile-trigger:hover{transform:translateY(-2px);background:rgba(255,255,255,.18);box-shadow:0 5px 16px rgba(0,0,0,.18)}
+        .atlas-profile-avatar{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:linear-gradient(145deg,#39bfd0,#16869e);color:#fff;font-size:.78rem;font-weight:800;letter-spacing:.03em}
+        .atlas-profile-menu{min-width:225px;border-radius:1rem;background:#fff}
+        .atlas-profile-menu .dropdown-item{font-size:.88rem;color:#34465c}
+        .atlas-profile-menu .dropdown-item:hover{background:#eef7fb}
+        .atlas-password-modal{border:1px solid rgba(50,184,207,.18);border-radius:1.15rem;box-shadow:0 22px 65px rgba(23,43,77,.22)}
+        .atlas-password-eyebrow{color:#218ba5;letter-spacing:.12em}
+        #formUbahPassword .form-control,#formUbahPassword .input-group-text{min-height:44px;border-color:#dce5ef}
+        #formUbahPassword .form-control:focus{border-color:#32b8cf;box-shadow:0 0 0 .2rem rgba(50,184,207,.13)}
+        [data-bs-theme="dark"] .atlas-profile-menu{background:#293546;color:#e5ebf3}
+        [data-bs-theme="dark"] .atlas-profile-menu .text-dark,[data-bs-theme="dark"] .atlas-profile-menu .dropdown-item{color:#e5ebf3!important}
+        [data-bs-theme="dark"] .atlas-profile-menu .dropdown-item:hover{background:#3a4a60}
+        [data-bs-theme="dark"] .atlas-password-modal{background:#293546;color:#e5ebf3}
+        [data-bs-theme="dark"] .atlas-password-modal .modal-title{color:#f2f6fb}
+        [data-bs-theme="dark"] #formUbahPassword .form-control,[data-bs-theme="dark"] #formUbahPassword .input-group-text{background:#202a37;color:#e5ebf3;border-color:#46566b}
         .app-header{background:#172f50!important}
         .app-sidebar{
             width:var(--lte-sidebar-width)!important;
@@ -216,12 +232,20 @@
                         </button>
                     </form>
                 </li>
-                <li class="nav-item">
-                    <form action="<?= site_url('keluar') ?>" method="post" class="m-0">
-                        <?= csrf_field() ?>
-                        <button type="submit" class="btn btn-sm btn-outline-light">Keluar</button>
-                    </form>
-                </li>
+                <?php
+                    $namaProfil = trim((string) (session()->get('nama_lengkap') ?? 'Pengguna ATLAS'));
+                    $bagianNama = preg_split('/\\s+/', $namaProfil) ?: [];
+                    $inisialProfil = strtoupper(mb_substr($bagianNama[0] ?? 'A', 0, 1) . (isset($bagianNama[1]) ? mb_substr($bagianNama[1], 0, 1) : ''));
+                ?>
+                <li class="nav-item dropdown ms-2">
+                    <button class="atlas-profile-trigger" type="button" id="atlasProfilMenu" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Buka menu profil"><span class="atlas-profile-avatar"><?= esc($inisialProfil) ?></span></button>
+                    <div class="dropdown-menu dropdown-menu-end atlas-profile-menu shadow-lg border-0 p-2 mt-2" aria-labelledby="atlasProfilMenu">
+                        <div class="px-3 py-2 border-bottom mb-2"><div class="fw-bold text-dark"><?= esc($namaProfil) ?></div><div class="small text-secondary"><?= esc(session()->get('nama_pengguna') ?? '') ?></div></div>
+                        <button type="button" class="dropdown-item rounded-3 py-2" data-bs-toggle="modal" data-bs-target="#modalUbahPassword"><i class="bi bi-key me-2"></i>Ubah Password</button>
+                        <div class="dropdown-divider"></div>
+                        <form action="<?= site_url('keluar') ?>" method="post" class="m-0"><?= csrf_field() ?><button type="submit" class="dropdown-item rounded-3 py-2 text-danger"><i class="bi bi-box-arrow-right me-2"></i>Keluar</button></form>
+                    </div>
+                </li>>
             </ul>
         </div>
     </nav>
@@ -360,6 +384,12 @@
             <?php endif ?>
         <?php endforeach ?>
     </div>
+    <div class="modal fade" id="modalUbahPassword" tabindex="-1" aria-labelledby="judulModalUbahPassword" aria-hidden="true"><div class="modal-dialog modal-dialog-centered"><div class="modal-content atlas-password-modal"><form id="formUbahPassword" action="<?= site_url('akun/ubah-password') ?>" method="post">
+<?= csrf_field() ?>
+<div class="modal-header border-0 pb-1"><div><div class="small fw-bold text-uppercase atlas-password-eyebrow">Keamanan Akun</div><h5 class="modal-title fw-bold" id="judulModalUbahPassword">Ubah Password</h5><p class="text-secondary small mb-0">Perbarui password untuk menjaga keamanan akun ATLAS.</p></div><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button></div>
+<div class="modal-body pt-3"><div class="mb-3"><label for="passwordLama" class="form-label fw-semibold">Password Lama</label><div class="input-group"><span class="input-group-text"><i class="bi bi-lock"></i></span><input type="password" class="form-control" id="passwordLama" name="password_lama" autocomplete="current-password" required></div></div>
+<div class="mb-2"><label for="passwordBaru" class="form-label fw-semibold">Password Baru</label><div class="input-group"><span class="input-group-text"><i class="bi bi-shield-lock"></i></span><input type="password" class="form-control" id="passwordBaru" name="password_baru" minlength="12" maxlength="255" autocomplete="new-password" required></div><div class="form-text">Minimal 12 karakter.</div></div><div id="pesanUbahPassword" class="small mt-3 d-none" role="alert"></div></div>
+<div class="modal-footer border-0 pt-0"><button type="button" class="btn btn-light rounded-3" data-bs-dismiss="modal">Batal</button><button type="submit" class="btn btn-primary rounded-3 px-3" id="tombolSimpanPassword"><i class="bi bi-check2-circle me-1"></i>Simpan Password</button></div></form></div></div></div>
     <footer class="app-footer small text-secondary"><strong>ATLAS</strong> &copy; <?= date('Y') ?>. Adaptive Task, Life & Activity System.</footer>
 </div>
 <script src="<?= base_url('assets/bootstrap/js/bootstrap.bundle.min.js') ?>?v=5.3.9"></script>
@@ -516,6 +546,26 @@ document.addEventListener('DOMContentLoaded', function () {
         }
         muatJumlah();
         window.setInterval(muatJumlah, 30000);
+    }
+
+    const formPassword = document.getElementById('formUbahPassword');
+    if (formPassword) {
+        const tombolSimpan = document.getElementById('tombolSimpanPassword');
+        const pesanPassword = document.getElementById('pesanUbahPassword');
+        const modalPassword = document.getElementById('modalUbahPassword');
+        formPassword.addEventListener('submit', async function (event) {
+            event.preventDefault(); pesanPassword.className = 'small mt-3 d-none';
+            tombolSimpan.disabled = true; tombolSimpan.innerHTML = '<span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Menyimpan...';
+            try {
+                const respons = await fetch(formPassword.action, {method:'POST',headers:{'X-Requested-With':'XMLHttpRequest','Accept':'application/json'},body:new FormData(formPassword)});
+                const hasil = await respons.json();
+                if (hasil.csrf_hash) document.querySelector('meta[name="csrf-hash"]').content = hasil.csrf_hash;
+                if (!respons.ok || !hasil.berhasil) throw new Error(hasil.pesan || 'Password gagal diperbarui.');
+                pesanPassword.textContent = hasil.pesan || 'Password berhasil diperbarui.'; pesanPassword.className = 'small mt-3 text-success'; formPassword.reset();
+                window.setTimeout(function(){bootstrap.Modal.getOrCreateInstance(modalPassword).hide();pesanPassword.className='small mt-3 d-none';if(window.Swal)Swal.fire({toast:true,position:'top-end',icon:'success',title:hasil.pesan||'Password berhasil diperbarui.',showConfirmButton:false,timer:2800});},800);
+            } catch(error) {pesanPassword.textContent=error.message||'Terjadi kesalahan jaringan.';pesanPassword.className='small mt-3 text-danger';}
+            finally {tombolSimpan.disabled=false;tombolSimpan.innerHTML='<i class="bi bi-check2-circle me-1"></i>Simpan Password';}
+        });
     }
 
     document.querySelectorAll('[data-konfirmasi]').forEach(function (form) {
