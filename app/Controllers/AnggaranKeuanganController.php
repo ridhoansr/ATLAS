@@ -47,7 +47,7 @@ class AnggaranKeuanganController extends SakuBaimanController
             [$periodKey, $start, $end]
         )->getResultArray();
 
-        return view('budgets/index', [
+        return view('atlas/keuangan-home/budgets/index', [
             'title' => 'Anggaran',
             'activeMenu' => 'anggaran',
             'rows' => $rows,
