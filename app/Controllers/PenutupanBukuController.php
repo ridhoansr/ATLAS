@@ -1,7 +1,7 @@
 <?php
 namespace App\Controllers;
 class PenutupanBukuController extends SakuBaimanController {
- public function index(){return view('books/index',['title'=>'Penutupan Buku','activeMenu'=>'books','rows'=>$this->db()->table('book_closings')->orderBy('period','DESC')->get()->getResultArray()]);}
+ public function index(){return view('atlas/keuangan-home/books/index',['title'=>'Penutupan Buku','activeMenu'=>'books','rows'=>$this->db()->table('book_closings')->orderBy('period','DESC')->get()->getResultArray()]);}
  public function close(){
   $p=(string)$this->request->getPost('period');if(!preg_match('/^\\d{4}-(0[1-9]|1[0-2])$/',$p))return redirect()->back()->with('error','Periode tidak valid.');$db=$this->db();$old=$db->table('book_closings')->where('period',$p)->get()->getRowArray();if($old&&empty($old['reopened_at']))return redirect()->back()->with('error','Periode sudah ditutup.');
   $data=['period'=>$p,'note'=>trim((string)$this->request->getPost('note')),'closed_by'=>session()->get('user_id'),'closed_at'=>date('Y-m-d H:i:s'),'reopened_by'=>null,'reopened_at'=>null];
