@@ -195,6 +195,7 @@ $routes->get('office/saving/(:segment)/data', 'SavingPublikController::data/$1')
         $routes->post('saku-baiman/pemasukan-tetap/(:num)/status', 'PemasukanTetapController::toggle/$1', ['filter' => 'izin:keuangan.ubah']);
         $routes->post('saku-baiman/pemasukan-tetap/(:num)/hapus', 'PemasukanTetapController::delete/$1', ['filter' => 'izin:keuangan.hapus']);
         $routes->post('saku-baiman/pemasukan-tetap/penerimaan/(:num)', 'PemasukanTetapController::receive/$1', ['filter' => 'izin:keuangan.tambah']);
+        $routes->post('saku-baiman/pemasukan-tetap/penerimaan/(:num)/batal', 'PemasukanTetapController::cancelReceipt/$1', ['filter' => 'izin:keuangan.ubah']);
         $routes->get('saku-baiman/pengeluaran-tetap', 'PengeluaranTetapController::index', ['filter' => 'izin:keuangan.lihat']);
         $routes->post('saku-baiman/pengeluaran-tetap', 'PengeluaranTetapController::store', ['filter' => 'izin:keuangan.tambah']);
         $routes->post('saku-baiman/pengeluaran-tetap/(:num)', 'PengeluaranTetapController::update/$1', ['filter' => 'izin:keuangan.ubah']);
