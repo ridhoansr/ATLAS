@@ -12,42 +12,42 @@ class KategoriKeuanganController extends SakuBaimanController {
   $name=trim((string)$this->request->getPost('name'));$type=(string)$this->request->getPost('type');
   if($name===''||!in_array($type,['income','expense'],true))return redirect()->back()->with('error','Nama dan jenis kategori wajib diisi.');
   $this->db()->table('categories')->insert(['name'=>$name,'type'=>$type,'description'=>trim((string)$this->request->getPost('description')),'created_at'=>date('Y-m-d H:i:s')]);
-  $id=(int)$this->db()->insertID();$this->audit('create','category',$id,['name'=>$name,'type'=>$type]);return redirect()->to(site_url('kategori'))->with('success','Kategori ditambahkan.');
+  $id=(int)$this->db()->insertID();$this->audit('create','category',$id,['name'=>$name,'type'=>$type]);return redirect()->to(site_url('home/saku-baiman/kategori'))->with('success','Kategori ditambahkan.');
  }
  public function updateCategory(int $id){
   $r=$this->db()->table('categories')->where('id',$id)->get()->getRowArray();$name=trim((string)$this->request->getPost('name'));
   if(!$r||$name==='')return redirect()->back()->with('error','Kategori tidak ditemukan atau nama kosong.');
   $this->db()->table('categories')->where('id',$id)->update(['name'=>$name,'description'=>trim((string)$this->request->getPost('description')),'updated_at'=>date('Y-m-d H:i:s')]);
-  $this->audit('update','category',$id,['old_name'=>$r['name'],'new_name'=>$name]);return redirect()->to(site_url('kategori'))->with('success','Kategori diperbarui.');
+  $this->audit('update','category',$id,['old_name'=>$r['name'],'new_name'=>$name]);return redirect()->to(site_url('home/saku-baiman/kategori'))->with('success','Kategori diperbarui.');
  }
  public function deleteCategory(int $id){
   $db=$this->db();$r=$db->table('categories')->where('id',$id)->get()->getRowArray();if(!$r)return redirect()->back()->with('error','Kategori tidak ditemukan.');
   $used=$db->table('subcategories')->where('category_id',$id)->countAllResults()+$db->table('transaction_items')->where('category_id',$id)->countAllResults();
   if($used)return redirect()->back()->with('error','Kategori tidak dapat dihapus karena sudah memiliki subkategori atau transaksi.');
-  $db->table('categories')->where('id',$id)->delete();$this->audit('delete','category',$id,['name'=>$r['name']]);return redirect()->to(site_url('kategori'))->with('success','Kategori dihapus.');
+  $db->table('categories')->where('id',$id)->delete();$this->audit('delete','category',$id,['name'=>$r['name']]);return redirect()->to(site_url('home/saku-baiman/kategori'))->with('success','Kategori dihapus.');
  }
  public function toggleCategory(int $id){
   $r=$this->db()->table('categories')->where('id',$id)->get()->getRowArray();if(!$r)return redirect()->back()->with('error','Kategori tidak ditemukan.');
-  $v=(int)!((int)$r['is_active']);$this->db()->table('categories')->where('id',$id)->update(['is_active'=>$v,'updated_at'=>date('Y-m-d H:i:s')]);$this->audit('status','category',$id,['is_active'=>$v]);return redirect()->to(site_url('kategori'))->with('success','Status kategori diperbarui.');
+  $v=(int)!((int)$r['is_active']);$this->db()->table('categories')->where('id',$id)->update(['is_active'=>$v,'updated_at'=>date('Y-m-d H:i:s')]);$this->audit('status','category',$id,['is_active'=>$v]);return redirect()->to(site_url('home/saku-baiman/kategori'))->with('success','Status kategori diperbarui.');
  }
  public function storeSubcategory(){
   $cid=(int)$this->request->getPost('category_id');$name=trim((string)$this->request->getPost('name'));$cat=$this->db()->table('categories')->where(['id'=>$cid,'is_active'=>1])->get()->getRowArray();
   if(!$cat||$name==='')return redirect()->back()->with('error','Kategori dan nama subkategori wajib diisi.');
-  $this->db()->table('subcategories')->insert(['category_id'=>$cid,'name'=>$name,'description'=>trim((string)$this->request->getPost('description')),'created_at'=>date('Y-m-d H:i:s')]);$id=(int)$this->db()->insertID();$this->audit('create','subcategory',$id,['category_id'=>$cid,'name'=>$name]);return redirect()->to(site_url('kategori'))->with('success','Subkategori ditambahkan.');
+  $this->db()->table('subcategories')->insert(['category_id'=>$cid,'name'=>$name,'description'=>trim((string)$this->request->getPost('description')),'created_at'=>date('Y-m-d H:i:s')]);$id=(int)$this->db()->insertID();$this->audit('create','subcategory',$id,['category_id'=>$cid,'name'=>$name]);return redirect()->to(site_url('home/saku-baiman/kategori'))->with('success','Subkategori ditambahkan.');
  }
  public function updateSubcategory(int $id){
   $r=$this->db()->table('subcategories')->where('id',$id)->get()->getRowArray();$name=trim((string)$this->request->getPost('name'));
   if(!$r||$name==='')return redirect()->back()->with('error','Subkategori tidak ditemukan atau nama kosong.');
-  $this->db()->table('subcategories')->where('id',$id)->update(['name'=>$name,'description'=>trim((string)$this->request->getPost('description')),'updated_at'=>date('Y-m-d H:i:s')]);$this->audit('update','subcategory',$id,['old_name'=>$r['name'],'new_name'=>$name]);return redirect()->to(site_url('kategori'))->with('success','Subkategori diperbarui.');
+  $this->db()->table('subcategories')->where('id',$id)->update(['name'=>$name,'description'=>trim((string)$this->request->getPost('description')),'updated_at'=>date('Y-m-d H:i:s')]);$this->audit('update','subcategory',$id,['old_name'=>$r['name'],'new_name'=>$name]);return redirect()->to(site_url('home/saku-baiman/kategori'))->with('success','Subkategori diperbarui.');
  }
  public function deleteSubcategory(int $id){
   $db=$this->db();$r=$db->table('subcategories')->where('id',$id)->get()->getRowArray();if(!$r)return redirect()->back()->with('error','Subkategori tidak ditemukan.');
   $used=$db->table('transaction_items')->where('subcategory_id',$id)->countAllResults()+$db->table('budgets')->where('subcategory_id',$id)->countAllResults()+$db->table('recurring_expenses')->where('subcategory_id',$id)->countAllResults()+$db->table('recurring_incomes')->where('subcategory_id',$id)->countAllResults();
   if($used)return redirect()->back()->with('error','Subkategori tidak dapat dihapus karena sudah digunakan.');
-  $db->table('subcategories')->where('id',$id)->delete();$this->audit('delete','subcategory',$id,['name'=>$r['name']]);return redirect()->to(site_url('kategori'))->with('success','Subkategori dihapus.');
+  $db->table('subcategories')->where('id',$id)->delete();$this->audit('delete','subcategory',$id,['name'=>$r['name']]);return redirect()->to(site_url('home/saku-baiman/kategori'))->with('success','Subkategori dihapus.');
  }
  public function toggleSubcategory(int $id){
   $r=$this->db()->table('subcategories')->where('id',$id)->get()->getRowArray();if(!$r)return redirect()->back()->with('error','Subkategori tidak ditemukan.');
-  $v=(int)!((int)$r['is_active']);$this->db()->table('subcategories')->where('id',$id)->update(['is_active'=>$v,'updated_at'=>date('Y-m-d H:i:s')]);$this->audit('status','subcategory',$id,['is_active'=>$v]);return redirect()->to(site_url('kategori'))->with('success','Status subkategori diperbarui.');
+  $v=(int)!((int)$r['is_active']);$this->db()->table('subcategories')->where('id',$id)->update(['is_active'=>$v,'updated_at'=>date('Y-m-d H:i:s')]);$this->audit('status','subcategory',$id,['is_active'=>$v]);return redirect()->to(site_url('home/saku-baiman/kategori'))->with('success','Status subkategori diperbarui.');
  }
 }
