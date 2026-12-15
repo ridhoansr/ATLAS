@@ -18,8 +18,13 @@ class SavingController extends BaseController
 
     private function boleh(string $aksi): bool
     {
+        return $this->bolehKode('saving.' . $aksi);
+    }
+
+    private function bolehKode(string $kode): bool
+    {
         return (new LayananHakAkses())->boleh(
-            (int) session()->get('pengguna_id'), $this->workspaceId(), 'saving.' . $aksi
+            (int) session()->get('pengguna_id'), $this->workspaceId(), $kode
         );
     }
 
@@ -75,7 +80,7 @@ class SavingController extends BaseController
 
     public function kategori(): ResponseInterface
     {
-        if (!$this->boleh('tambah')) return $this->json(['berhasil' => false, 'pesan' => 'Anda tidak memiliki izin menambah kategori.'], 403);
+        if (!$this->bolehKode('saving.kategori.tambah')) return $this->json(['berhasil' => false, 'pesan' => 'Anda tidak memiliki izin menambah kategori.'], 403);
         try {
             $id = (new LayananSaving())->simpanKategori($this->payload(), $this->workspaceId(), (int) session()->get('pengguna_id'));
             return $this->json(['berhasil' => true, 'id' => $id, 'pesan' => 'Kategori berhasil ditambahkan.'], 201);
@@ -89,7 +94,7 @@ class SavingController extends BaseController
 
     public function saldoAwal(int $id): ResponseInterface
     {
-        if (!$this->boleh('ubah')) return $this->json(['berhasil' => false, 'pesan' => 'Anda tidak memiliki izin mengubah saldo awal.'], 403);
+        if (!$this->bolehKode('saving.saldo_awal.ubah')) return $this->json(['berhasil' => false, 'pesan' => 'Anda tidak memiliki izin mengubah saldo awal.'], 403);
         try {
             (new LayananSaving())->ubahSaldoAwal($id, $this->payload(), $this->workspaceId());
             return $this->json(['berhasil' => true, 'pesan' => 'Saldo awal berhasil diperbarui.']);
@@ -105,7 +110,7 @@ class SavingController extends BaseController
     {
         $data = $this->payload();
         $id = (int) ($data['id'] ?? 0);
-        if (!$this->boleh($id ? 'ubah' : 'tambah')) return $this->json(['berhasil' => false, 'pesan' => 'Anda tidak memiliki izin mengelola transaksi.'], 403);
+        if (!$this->bolehKode($id ? 'saving.transaksi.ubah' : 'saving.transaksi.tambah')) return $this->json(['berhasil' => false, 'pesan' => 'Anda tidak memiliki izin mengelola transaksi.'], 403);
         try {
             $id = (new LayananSaving())->simpanTransaksi($data, $this->workspaceId(), (int) session()->get('pengguna_id'));
             return $this->json(['berhasil' => true, 'id' => $id, 'pesan' => 'Transaksi berhasil disimpan.']);
@@ -119,7 +124,7 @@ class SavingController extends BaseController
 
     public function hapusKategori(int $id): ResponseInterface
     {
-        if (!$this->boleh('hapus')) return $this->json(['berhasil' => false, 'pesan' => 'Anda tidak memiliki izin menghapus kategori.'], 403);
+        if (!$this->bolehKode('saving.kategori.hapus')) return $this->json(['berhasil' => false, 'pesan' => 'Anda tidak memiliki izin menghapus kategori.'], 403);
         try {
             (new LayananSaving())->hapusKategori($id, $this->workspaceId());
             return $this->json(['berhasil' => true, 'pesan' => 'Kategori berhasil dihapus.']);
@@ -133,7 +138,7 @@ class SavingController extends BaseController
 
     public function hapusTransaksi(int $id): ResponseInterface
     {
-        if (!$this->boleh('hapus')) return $this->json(['berhasil' => false, 'pesan' => 'Anda tidak memiliki izin menghapus transaksi.'], 403);
+        if (!$this->bolehKode('saving.transaksi.hapus')) return $this->json(['berhasil' => false, 'pesan' => 'Anda tidak memiliki izin menghapus transaksi.'], 403);
         try {
             $kategoriId = (int) $this->request->getPost('kategori_id');
             (new LayananSaving())->hapusTransaksi($id, $kategoriId, $this->workspaceId());
@@ -148,7 +153,7 @@ class SavingController extends BaseController
 
     public function bukaBuku(): ResponseInterface
     {
-        if (!$this->boleh('tutup_buku')) return $this->json(['berhasil' => false, 'pesan' => 'Anda tidak memiliki izin membuka kembali buku.'], 403);
+        if (!$this->bolehKode('saving.penutupan.buka_kembali')) return $this->json(['berhasil' => false, 'pesan' => 'Anda tidak memiliki izin membuka kembali buku.'], 403);
         try {
             (new LayananSaving())->bukaBuku((int) $this->request->getPost('periode_id'), $this->workspaceId());
             return $this->json(['berhasil' => true, 'pesan' => 'Periode berhasil dibuka kembali.']);
@@ -162,7 +167,7 @@ class SavingController extends BaseController
 
     public function downloadPdf(): ResponseInterface
     {
-        if (!$this->boleh('lihat')) return $this->response->setStatusCode(403)->setBody('Anda tidak memiliki izin mengunduh Saving.');
+        if (!$this->bolehKode('saving.pdf.unduh')) return $this->response->setStatusCode(403)->setBody('Anda tidak memiliki izin mengunduh Saving.');
         try {
             if (!class_exists(\Dompdf\Dompdf::class)) throw new RuntimeException('Library PDF belum terpasang. Jalankan composer require dompdf/dompdf.');
             $tahun = (int) ($this->request->getGet('tahun') ?: date('Y'));
@@ -189,7 +194,7 @@ class SavingController extends BaseController
 
     public function tutupBuku(): ResponseInterface
     {
-        if (!$this->boleh('tutup_buku')) return $this->json(['berhasil' => false, 'pesan' => 'Anda tidak memiliki izin melakukan tutup buku.'], 403);
+        if (!$this->bolehKode('saving.penutupan.tutup')) return $this->json(['berhasil' => false, 'pesan' => 'Anda tidak memiliki izin melakukan tutup buku.'], 403);
         try {
             (new LayananSaving())->tutupBuku((int) $this->request->getPost('periode_id'), $this->workspaceId(), (int) session()->get('pengguna_id'));
             return $this->json(['berhasil' => true, 'pesan' => 'Tutup buku berhasil. Periode berikutnya dapat dibuka.']);
