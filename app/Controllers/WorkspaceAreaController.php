@@ -159,4 +159,33 @@ class WorkspaceAreaController extends BaseController
         }
     }
 
+    /** Daftar tugas pada infobox dashboard OFFICE. */
+    public function daftarTugasDashboard(string $jenis): \\CodeIgniter\\HTTP\\ResponseInterface
+    {
+        $workspaceId = (int) session()->get('workspace_id');
+        if (!(new \\App\\Libraries\\LayananHakAkses())->boleh((int) session()->get('pengguna_id'), $workspaceId, 'tugas.lihat')) {
+            return $this->response->setStatusCode(403)->setJSON(['berhasil' => false, 'pesan' => 'Anda tidak memiliki izin melihat tugas.']);
+        }
+        if (!in_array($jenis, ['aktif', 'proses', 'selesai', 'terlambat'], true)) {
+            return $this->response->setStatusCode(400)->setJSON(['berhasil' => false, 'pesan' => 'Kategori tugas tidak valid.']);
+        }
+        $db = db_connect();
+        if ($jenis === 'aktif') {
+            $data = $db->table('tugas')->select('id, judul_tugas, tanggal_mulai, tenggat_waktu')
+                ->where('workspace_id', $workspaceId)->where('dihapus_pada', null)
+                ->orderBy('tenggat_waktu', 'ASC')->get()->getResultArray();
+        } else {
+            $kondisi = "t.workspace_id = ? AND t.dihapus_pada IS NULL AND i.dihapus_pada IS NULL
+                AND NOT EXISTS (SELECT 1 FROM item_tugas anak WHERE anak.parent_id = i.id AND anak.dihapus_pada IS NULL)";
+            $query = $db->table('item_tugas i')->select('i.id, i.nama_item, i.status, i.persentase_progres, i.tenggat_waktu, t.judul_tugas, p.nama_petugas')
+                ->join('tugas t', 't.id = i.tugas_id')->join('petugas p', 'p.id = i.petugas_id', 'left')
+                ->where($kondisi, null, false)->setBind(['workspace' => $workspaceId]);
+            if ($jenis === 'proses') $query->where('i.status', 'DALAM_PROSES');
+            if ($jenis === 'selesai') $query->where('i.status', 'SELESAI');
+            if ($jenis === 'terlambat') $query->where('i.status NOT IN (\'SELESAI\',\'DIBATALKAN\')', null, false)->where('i.tenggat_waktu <', date('Y-m-d'));
+            $data = $query->orderBy('i.tenggat_waktu', 'ASC')->get()->getResultArray();
+        }
+        return $this->response->setJSON(['berhasil' => true, 'data' => $data]);
+    }
+
 }
