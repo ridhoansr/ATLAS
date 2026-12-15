@@ -47,7 +47,7 @@ class RekonsiliasiKeuanganController extends SakuBaimanController
     public function index()
     {
         if (! $this->tablesReady()) {
-            return view('rekening/reconciliation', [
+            return view('atlas/keuangan-home/rekening/reconciliation', [
                 'title' => 'Rekonsiliasi Saldo', 'activeMenu' => 'rekening',
                 'tableError' => true, 'application' => $this->currentApplicationTotal(),
                 'latest' => null, 'details' => [],
@@ -62,7 +62,7 @@ class RekonsiliasiKeuanganController extends SakuBaimanController
                 ->where('reconciliation_id', $latest['id'])->orderBy('id', 'ASC')->get()->getResultArray();
         }
 
-        return view('rekening/reconciliation', [
+        return view('atlas/keuangan-home/rekening/reconciliation', [
             'title' => 'Rekonsiliasi Saldo', 'activeMenu' => 'rekening',
             'tableError' => false, 'application' => $this->currentApplicationTotal(),
             'latest' => $latest, 'details' => $details,
