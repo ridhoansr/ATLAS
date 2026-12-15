@@ -24,11 +24,11 @@ class AnggaranKeuanganController extends SakuBaimanController
                 b.budget_year AS source_year,
                 b.budget_month AS source_month,
                 COALESCE(x.realization, 0) AS realization
-             FROM ft_subcategories s
-             JOIN ft_categories c ON c.id = s.category_id
-             LEFT JOIN ft_budgets b ON b.id = (
+             FROM subcategories s
+             JOIN categories c ON c.id = s.category_id
+             LEFT JOIN budgets b ON b.id = (
                 SELECT b2.id
-                FROM ft_budgets b2
+                FROM budgets b2
                 WHERE b2.subcategory_id = s.id
                   AND (b2.budget_year * 100 + b2.budget_month) <= ?
                 ORDER BY b2.budget_year DESC, b2.budget_month DESC, b2.id DESC
@@ -36,8 +36,8 @@ class AnggaranKeuanganController extends SakuBaimanController
              )
              LEFT JOIN (
                 SELECT ti.subcategory_id, SUM(ti.amount) AS realization
-                FROM ft_transaction_items ti
-                JOIN ft_transactions t ON t.id = ti.transaction_id
+                FROM transaction_items ti
+                JOIN transactions t ON t.id = ti.transaction_id
                 WHERE t.type = 'expense'
                   AND t.transaction_date >= ? AND t.transaction_date < ?
                 GROUP BY ti.subcategory_id
