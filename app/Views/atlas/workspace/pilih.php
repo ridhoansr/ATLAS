@@ -65,9 +65,9 @@
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
                 </div>
                 <div class="modal-body">
-                    <p class="small text-secondary">Masukkan PIN 6 angka untuk membuka Home Workspace.</p>
+                    <p class="small text-secondary">Masukkan PIN Home Anda untuk membuka workspace.</p>
                     <label for="pinHomeWorkspace" class="form-label fw-semibold">PIN Home</label>
-                    <input type="password" class="form-control form-control-lg text-center" id="pinHomeWorkspace" name="pin_home" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="off" required>
+                    <input type="password" class="form-control form-control-lg text-center" id="pinHomeWorkspace" name="pin_home" inputmode="numeric" pattern="[0-9]+" autocomplete="off" required>
                 </div>
                 <div class="modal-footer border-0 pt-0">
                     <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
