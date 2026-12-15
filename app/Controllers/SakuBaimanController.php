@@ -71,7 +71,7 @@ abstract class SakuBaimanController extends BaseController
                 ),
                 'created_at' => date('Y-m-d H:i:s'),
             ]);
-        } catch (\\Throwable $e) {
+        } catch (\Throwable $e) {
             log_message('error', 'Gagal mencatat audit Saku Baiman: {message}', [
                 'message' => $e->getMessage(),
             ]);
