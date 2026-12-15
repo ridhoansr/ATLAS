@@ -140,7 +140,7 @@ $routes->get('office/saving/(:segment)/data', 'SavingPublikController::data/$1')
     $routes->group('home', ['filter' => 'workspace:HOME'], static function (RouteCollection $routes): void {
         $routes->get('keuangan', 'KeuanganHomeController::index', ['filter' => 'izin:keuangan.dashboard.lihat']);
         $routes->get('keuangan/data', 'KeuanganHomeController::data', ['filter' => 'izin:keuangan.dashboard.lihat']);
-        $routes->get('keuangan/transaksi', 'TransaksiKeuanganHomeController::index', ['filter' => 'izin:keuangan.lihat']);
+        $routes->get('keuangan/transaksi', 'TransaksiKeuanganHomeController::index', ['filter' => 'izin:keuangan.transaksi.lihat']);
         $routes->get('keuangan/transaksi/data', 'TransaksiKeuanganHomeController::data', ['filter' => 'izin:keuangan.transaksi.lihat']);
         $routes->get('keuangan/transaksi/tambah', 'TransaksiKeuanganHomeController::tambah', ['filter' => 'izin:keuangan.transaksi.tambah']);
         $routes->get('keuangan/transaksi/(:num)/edit', 'TransaksiKeuanganHomeController::edit/$1', ['filter' => 'izin:keuangan.transaksi.lihat']);
