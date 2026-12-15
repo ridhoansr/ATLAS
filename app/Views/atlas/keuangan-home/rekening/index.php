@@ -1,5 +1,5 @@
 <?= $this->extend('atlas/layout') ?>
-<?= $this->section('content') ?>
+<?= $this->section('konten') ?>
 <style>
     .saldo-section{border:1px solid #e5ebf3;border-radius:18px;background:#fff;padding:20px}
     .saldo-section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
