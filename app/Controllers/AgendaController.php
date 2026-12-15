@@ -23,10 +23,15 @@ class AgendaController extends BaseController
 
     private function boleh(string $aksi): bool
     {
+        return $this->bolehKode('agenda.' . $aksi);
+    }
+
+    private function bolehKode(string $kode): bool
+    {
         return (new LayananHakAkses())->boleh(
             (int) session()->get('pengguna_id'),
             $this->workspaceId(),
-            'agenda.' . $aksi
+            $kode
         );
     }
 
@@ -52,7 +57,7 @@ class AgendaController extends BaseController
 
     public function arsip()
     {
-        if (!$this->boleh('lihat')) {
+        if (!$this->bolehKode('agenda.arsip.lihat')) {
             return redirect()->to(site_url('office/agenda'))->with('pesan_gagal', 'Anda tidak memiliki izin melihat arsip agenda.');
         }
 
@@ -61,7 +66,7 @@ class AgendaController extends BaseController
 
     public function dataArsip(): ResponseInterface
     {
-        if (!$this->boleh('lihat')) {
+        if (!$this->bolehKode('agenda.arsip.lihat')) {
             return $this->json(['berhasil' => false, 'pesan' => 'Anda tidak memiliki izin melihat arsip agenda.'], 403);
         }
 
@@ -76,7 +81,7 @@ class AgendaController extends BaseController
 
     public function pulihkan(int $id): ResponseInterface
     {
-        if (!$this->boleh('hapus')) {
+        if (!$this->bolehKode('agenda.arsip.pulihkan')) {
             return $this->json(['berhasil' => false, 'pesan' => 'Anda tidak memiliki izin memulihkan agenda.'], 403);
         }
 
