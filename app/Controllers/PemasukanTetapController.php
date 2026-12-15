@@ -502,5 +502,4 @@ class PemasukanTetapController extends SakuBaimanController
         return redirect()->to(site_url('home/saku-baiman/pemasukan-tetap?periode=' . $occurrence['period']))
             ->with('pesan_sukses', 'Penerimaan dibatalkan. Transaksi dihapus dan jadwal kembali menjadi Belum Diterima.');
     }
-    }
 }
