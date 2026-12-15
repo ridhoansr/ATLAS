@@ -109,14 +109,14 @@ $initialSubcategories = array_values(array_filter(
                         </div>
                     </div>
                     <?php if ($occurrence['status'] === 'pending'): ?>
-                        <form method="post" action="<?= site_url('home/saku-baiman/pemasukan-tetap/penerimaan/' . $occurrence['id']) ?>" class="row g-2 mt-2 align-items-center" data-konfirmasi="Konfirmasi penerimaan pemasukan?" data-konfirmasi-teks="Pemasukan ini akan dicatat sebagai transaksi dan jadwal ditandai sudah diterima." data-konfirmasi-aksi="Ya, catat ke transaksi">
+                        <form method="post" action="<?= site_url('home/saku-baiman/pemasukan-tetap/penerimaan/' . $occurrence['id']) ?>" class="row g-2 mt-2 align-items-center" data-konfirmasi="Konfirmasi penerimaan pemasukan?" data-konfirmasi-teks="Jadwal akan ditandai sudah diterima dan transaksi pemasukan akan dibuat." data-konfirmasi-aksi="Ya, tandai diterima">
                             <?= csrf_field() ?>
                             <div class="col">
                                 <label class="visually-hidden" for="actualIncome<?= (int) $occurrence['id'] ?>">Nominal yang diterima</label>
                                 <input id="actualIncome<?= (int) $occurrence['id'] ?>" class="form-control form-control-sm" type="number" name="actual_amount" min="1" step="1" value="<?= esc($occurrence['amount']) ?>" required>
                             </div>
                             <div class="col-auto">
-                                <button class="btn-saku" style="background:linear-gradient(110deg,#17774f,#20a879)"><i class="bi bi-check2-circle"></i>Sudah Diterima – Catat ke Transaksi</button>
+                                <button class="btn-saku" type="submit"><i class="bi bi-check2-circle"></i>Tandai Diterima</button>
                             </div>
                         </form>
                     <?php elseif ($occurrence['status'] === 'received' && !empty($occurrence['transaction_id'])): ?>
