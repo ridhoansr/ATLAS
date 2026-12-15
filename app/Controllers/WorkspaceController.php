@@ -107,10 +107,39 @@ class WorkspaceController extends BaseController
         }
 
         if ($workspaceTujuan === 'HOME' && ($tolak = $this->verifikasiPinHome())) {
-            return redirect()->back()->with('pesan_gagal', $tolak->getSession()->getFlashdata('pesan_gagal'));
+            return $tolak;
         }
 
         return $this->aktifkanWorkspace($akses, 'Berhasil berpindah ke workspace ' . $akses['nama_workspace'] . '.');
+    }
+
+
+    public function aturPin()
+    {
+        $penggunaId = (int) session()->get('pengguna_id');
+        $pengguna = (new PenggunaModel())->find($penggunaId);
+        $password = (string) $this->request->getPost('password_akun');
+        $pin = (string) $this->request->getPost('pin_home');
+        $konfirmasi = (string) $this->request->getPost('konfirmasi_pin_home');
+
+        if (! $pengguna || ! password_verify($password, $pengguna['kata_sandi'])) {
+            return redirect()->back()->with('pesan_gagal', 'Password akun tidak sesuai. PIN Home tidak diubah.');
+        }
+        if (! preg_match('/^[0-9]{6}$/', $pin)) {
+            return redirect()->back()->with('pesan_gagal', 'PIN Home harus terdiri dari 6 angka.');
+        }
+        if ($pin !== $konfirmasi) {
+            return redirect()->back()->with('pesan_gagal', 'Konfirmasi PIN Home tidak sama.');
+        }
+
+        (new PenggunaModel())->update($penggunaId, [
+            'pin_home_hash' => password_hash($pin, PASSWORD_DEFAULT),
+            'pin_home_gagal' => 0,
+            'pin_home_diblokir_sampai' => null,
+            'diperbarui_pada' => date('Y-m-d H:i:s'),
+        ]);
+
+        return redirect()->back()->with('pesan_sukses', 'PIN Home berhasil disimpan.');
     }
 
     public function keluar()
