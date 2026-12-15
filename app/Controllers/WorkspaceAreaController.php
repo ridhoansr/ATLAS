@@ -160,10 +160,10 @@ class WorkspaceAreaController extends BaseController
     }
 
     /** Daftar tugas pada infobox dashboard OFFICE. */
-    public function daftarTugasDashboard(string $jenis): \\CodeIgniter\\HTTP\\ResponseInterface
+    public function daftarTugasDashboard(string $jenis): \CodeIgniter\HTTP\ResponseInterface
     {
         $workspaceId = (int) session()->get('workspace_id');
-        if (!(new \\App\\Libraries\\LayananHakAkses())->boleh((int) session()->get('pengguna_id'), $workspaceId, 'tugas.lihat')) {
+        if (!(new \App\Libraries\LayananHakAkses())->boleh((int) session()->get('pengguna_id'), $workspaceId, 'tugas.lihat')) {
             return $this->response->setStatusCode(403)->setJSON(['berhasil' => false, 'pesan' => 'Anda tidak memiliki izin melihat tugas.']);
         }
         if (!in_array($jenis, ['aktif', 'proses', 'selesai', 'terlambat'], true)) {
