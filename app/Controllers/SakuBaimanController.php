@@ -25,7 +25,7 @@ abstract class SakuBaimanController extends BaseController
      */
     protected function isPeriodClosed(string $tanggal): bool
     {
-        if (!preg_match('/^\\d{4}-(0[1-9]|1[0-2])-\\d{2}$/', $tanggal)) {
+        if (!preg_match('/^\d{4}-(0[1-9]|1[0-2])-\d{2}$/', $tanggal)) {
             return false;
         }
 
