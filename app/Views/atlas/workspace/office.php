@@ -52,7 +52,7 @@ $donut = static function (array $bagian, int $total, string $tengah): string {
             <section class="od-panel p-3">
                 <div class="od-panel-head"><span class="od-head-icon"><i class="bi bi-list-check"></i></span><h2 class="od-panel-title">Ringkasan Tugas</h2></div>
                 <?php if ($punyaAksesTugas): ?>
-                <?php $totalTugas = (int)$tugas['dalam_proses'] + (int)$tugas['selesai']; ?>
+                <?php $totalTugas = (int)$tugas['jumlah_rincian']; ?>
                 <div class="od-donut-wrap"><div class="od-donut"><?= $donut([(int)$tugas['dalam_proses'],(int)$tugas['selesai']],$totalTugas,'Tugas') ?></div>
                     <div class="od-legend">
                         <div class="od-legend-row"><span class="od-legend-name"><i class="od-dot" style="background:#2878ed"></i>Dalam proses</span><span class="od-legend-value"><?= $angka($tugas['dalam_proses']) ?></span></div>
