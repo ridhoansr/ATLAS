@@ -253,7 +253,7 @@
                         <div class="dropdown-divider"></div>
                         <form action="<?= site_url('keluar') ?>" method="post" class="m-0"><?= csrf_field() ?><button type="submit" class="dropdown-item rounded-3 py-2 text-danger"><i class="bi bi-box-arrow-right me-2"></i>Keluar</button></form>
                     </div>
-                </li>>
+                </li>
             </ul>
         </div>
     </nav>
