@@ -91,7 +91,7 @@ class PengeluaranTetapController extends SakuBaimanController
             ->get()
             ->getResultArray();
 
-        return view('recurring/index', [
+        return view('atlas/keuangan-home/recurring/index', [
             'title' => 'Pengeluaran Tetap',
             'activeMenu' => 'recurring',
             'masters' => $masters,
