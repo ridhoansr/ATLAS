@@ -196,14 +196,17 @@
     }
 
     function dataValid() {
-        for (const container of [appFields, realFields]) {
-            const rows = container.querySelectorAll('.saldo-field');
-            if (!rows.length || rows.length > 30) return false;
-            for (const row of rows) {
-                const name = row.querySelector('.saldo-name')?.value.trim();
-                const value = row.querySelector('.saldo-value')?.value.trim();
-                if (!name || value === '' || !Number.isFinite(Number(value))) return false;
-            }
+        const appRows = appFields.querySelectorAll('.saldo-field');
+        const realRows = realFields.querySelectorAll('.saldo-field');
+
+        // Saldo aplikasi wajib memiliki minimal satu rekening.
+        if (!appRows.length || appRows.length > 30 || realRows.length > 30) return false;
+
+        // Saldo riil boleh kosong; jika ada field, seluruh isinya wajib valid.
+        for (const row of [...appRows, ...realRows]) {
+            const name = row.querySelector('.saldo-name')?.value.trim();
+            const value = row.querySelector('.saldo-value')?.value.trim();
+            if (!name || value === '' || !Number.isFinite(Number(value))) return false;
         }
         return true;
     }
