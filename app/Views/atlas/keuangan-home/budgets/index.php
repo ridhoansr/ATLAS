@@ -7,7 +7,7 @@
             <h5 class="panel-title">Anggaran Bulanan</h5>
             <div class="panel-subtitle">Pagu diteruskan otomatis dari periode sebelumnya. Perubahan berlaku mulai bulan terpilih dan bulan berikutnya.</div>
         </div>
-        <form class="filter-row" method="get" action="<?= site_url('anggaran') ?>">
+        <form class="filter-row" method="get" action="<?= site_url('home/saku-baiman/anggaran') ?>">
             <label class="form-label mb-0" for="periodeAnggaran">Periode</label>
             <input id="periodeAnggaran" class="form-control" type="month" name="periode" value="<?= esc($period) ?>" required>
             <button class="btn-soft" type="submit"><i class="bi bi-funnel"></i> Tampilkan</button>
@@ -87,7 +87,7 @@
                     </td>
                     <td class="text-center">
                         <?php if (!$periodClosed): ?>
-                                <form id="budget-form-<?= (int) $r['subcategory_id'] ?>" method="post" action="<?= site_url('anggaran/simpan') ?>">
+                                <form id="budget-form-<?= (int) $r['subcategory_id'] ?>" method="post" action="<?= site_url('home/saku-baiman/anggaran') ?>">
                                     <?= csrf_field() ?>
                                     <input type="hidden" name="period" value="<?= esc($period) ?>">
                                     <input type="hidden" name="subcategory_id" value="<?= (int) $r['subcategory_id'] ?>">
