@@ -1,5 +1,5 @@
 <?= $this->extend('atlas/layout') ?>
-<?= $this->section('content') ?>
+<?= $this->section('konten') ?>
 <?php
 $selectedCategoryId = (int) (old('category_id') ?: ($categories[0]['id'] ?? 0));
 $selectedSubcategoryId = (int) (old('subcategory_id') ?: 0);
