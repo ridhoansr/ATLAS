@@ -137,6 +137,7 @@ class DataHakAksesGranular extends Seeder
                 ['rapor.riwayat.ubah', 'Mengubah Riwayat Pendidikan', 'Rapor Anak - Riwayat Pendidikan', 181],
                 ['rapor.nilai.lihat', 'Melihat Nilai Rapor', 'Rapor Anak - Nilai', 190],
                 ['rapor.nilai.ubah', 'Mengubah Nilai Rapor', 'Rapor Anak - Nilai', 191],
+                ['rapor.status', 'Mengubah Status Data Master Rapor', 'Rapor Anak', 192],
             ],
             'OFFICE' => [
                 // Beranda.
