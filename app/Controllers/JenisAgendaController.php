@@ -179,7 +179,7 @@ class JenisAgendaController extends BaseController
 
     public function ubahStatus(int $id): ResponseInterface
     {
-        if (!$this->boleh('hapus')) {
+        if (!$this->boleh('ubah')) {
             return $this->json(['berhasil' => false, 'pesan' => 'Anda tidak memiliki izin mengarsipkan jenis agenda.'], 403);
         }
 
