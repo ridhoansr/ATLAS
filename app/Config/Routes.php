@@ -167,6 +167,7 @@ $routes->get('office/saving/(:segment)/data', 'SavingPublikController::data/$1')
         $routes->post('saku-baiman/transaksi', 'TransaksiKeuanganController::store', ['filter' => 'izin:keuangan.tambah']);
         $routes->post('saku-baiman/transaksi/(:num)', 'TransaksiKeuanganController::update/$1', ['filter' => 'izin:keuangan.ubah']);
         $routes->post('saku-baiman/transaksi/(:num)/hapus', 'TransaksiKeuanganController::delete/$1', ['filter' => 'izin:keuangan.hapus']);
+        $routes->post('saku-baiman/transaksi/(:num)/batalkan', 'TransaksiKeuanganController::cancelRecurring/$1', ['filter' => 'izin:keuangan.ubah']);
 
         // Kategori dan subkategori.
         $routes->get('saku-baiman/kategori', 'KategoriKeuanganController::index', ['filter' => 'izin:keuangan.lihat']);
