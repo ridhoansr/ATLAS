@@ -13,10 +13,15 @@ class RaporAnakController extends BaseController
 {
     private function boleh(string $aksi): bool
     {
+        return $this->bolehKode('rapor.' . $aksi);
+    }
+
+    private function bolehKode(string $kode): bool
+    {
         return (new LayananHakAkses())->boleh(
             (int) session()->get('pengguna_id'),
             (int) session()->get('workspace_id'),
-            'rapor.' . $aksi
+            $kode
         );
     }
 
@@ -104,7 +109,7 @@ class RaporAnakController extends BaseController
     {
         $data = $this->payload();
         $aksi = (int) ($data['id'] ?? 0) > 0 ? 'ubah' : 'tambah';
-        if (!$this->boleh($aksi)) return $this->json(['berhasil' => false, 'pesan' => 'Anda tidak memiliki izin menyimpan data anak.'], 403);
+        if (!$this->bolehKode('rapor.anak.' . $aksi)) return $this->json(['berhasil' => false, 'pesan' => 'Anda tidak memiliki izin menyimpan data anak.'], 403);
         try {
             [$penggunaId, $workspaceId] = $this->identitas();
             $id = (new LayananRaporAnak())->simpanAnak($data, $penggunaId, $workspaceId);
@@ -133,11 +138,11 @@ class RaporAnakController extends BaseController
         }
     }
 
-    private function simpanMaster(string $aksi, string $metode): ResponseInterface
+    private function simpanMaster(string $modul, string $metode): ResponseInterface
     {
-        $data=$this->payload();
-        $hak=(int)($data['id']??0)>0?'ubah':'tambah';
-        if(!$this->boleh($hak)) return $this->json(['berhasil'=>false,'pesan'=>'Anda tidak memiliki izin melakukan tindakan ini.'],403);
+        $data = $this->payload();
+        $hak = (int) ($data['id'] ?? 0) > 0 ? 'ubah' : 'tambah';
+        if (!$this->bolehKode('rapor.' . $modul . '.' . $hak)) return $this->json(['berhasil'=>false,'pesan'=>'Anda tidak memiliki izin melakukan tindakan ini.'],403);
         try {
             [$penggunaId,$workspaceId]=$this->identitas();
             $id=(new LayananRaporAnak())->{$metode}($data,$penggunaId,$workspaceId);
@@ -152,10 +157,10 @@ class RaporAnakController extends BaseController
         }
     }
 
-    public function simpanSekolah(): ResponseInterface { return $this->simpanMaster('sekolah','simpanSekolah'); }
-    public function simpanKelas(): ResponseInterface { return $this->simpanMaster('kelas','simpanKelas'); }
-    public function simpanMataPelajaran(): ResponseInterface { return $this->simpanMaster('mata pelajaran','simpanMataPelajaran'); }
-    public function simpanTahunAjaran(): ResponseInterface { return $this->simpanMaster('tahun ajaran','simpanTahunAjaran'); }
+    public function simpanSekolah(): ResponseInterface { return $this->simpanMaster('sekolah', 'simpanSekolah'); }
+    public function simpanKelas(): ResponseInterface { return $this->simpanMaster('kelas', 'simpanKelas'); }
+    public function simpanMataPelajaran(): ResponseInterface { return $this->simpanMaster('mata_pelajaran', 'simpanMataPelajaran'); }
+    public function simpanTahunAjaran(): ResponseInterface { return $this->simpanMaster('tahun_ajaran', 'simpanTahunAjaran'); }
 
     public function dataSekolah(int $sekolahId): ResponseInterface
     {
@@ -168,7 +173,7 @@ class RaporAnakController extends BaseController
 
     public function simpanRiwayat(): ResponseInterface
     {
-        if(!$this->boleh('tambah')) return $this->json(['berhasil'=>false,'pesan'=>'Anda tidak memiliki izin menambah riwayat pendidikan.'],403);
+        if (!$this->bolehKode('rapor.riwayat.tambah')) return $this->json(['berhasil' => false, 'pesan' => 'Anda tidak memiliki izin menambah riwayat pendidikan.'], 403);
         try {
             [$penggunaId,$workspaceId]=$this->identitas();
             $id=(new LayananRaporAnak())->simpanRiwayat($this->payload(),$penggunaId,$workspaceId);
@@ -186,7 +191,7 @@ class RaporAnakController extends BaseController
 
     public function simpanNilai(int $riwayatId): ResponseInterface
     {
-        if(!$this->boleh('ubah')) return $this->json(['berhasil'=>false,'pesan'=>'Anda tidak memiliki izin mengubah nilai ASAS.'],403);
+        if (!$this->bolehKode('rapor.nilai.ubah')) return $this->json(['berhasil' => false, 'pesan' => 'Anda tidak memiliki izin mengubah nilai ASAS.'], 403);
         try {
             [$penggunaId,$workspaceId]=$this->identitas();
             $payload=$this->payload();
@@ -199,7 +204,7 @@ class RaporAnakController extends BaseController
 
     public function nilai(int $riwayatId): ResponseInterface
     {
-        if(!$this->boleh('lihat')) return $this->json(['berhasil'=>false,'pesan'=>'Anda tidak memiliki izin melihat nilai.'],403);
+        if (!$this->bolehKode('rapor.nilai.lihat')) return $this->json(['berhasil' => false, 'pesan' => 'Anda tidak memiliki izin melihat nilai.'], 403);
         try { [$penggunaId,$workspaceId]=$this->identitas(); return $this->json(['berhasil'=>true,'data'=>(new LayananRaporAnak())->daftarNilai($riwayatId,$penggunaId,$workspaceId)]); }
         catch(RuntimeException $e) { return $this->json(['berhasil'=>false,'pesan'=>$e->getMessage()],404); }
     }
@@ -212,8 +217,8 @@ class RaporAnakController extends BaseController
             return $this->json(['berhasil' => false, 'pesan' => 'Status data tidak valid.'], 422);
         }
         $status = (int) $statusMasuk;
-        $izin = $status === 1 ? 'ubah' : 'hapus';
-        if (!$this->boleh($izin)) {
+        $izin = 'rapor.status';
+        if (!$this->bolehKode($izin)) {
             return $this->json(['berhasil' => false, 'pesan' => $status === 1 ? 'Anda tidak memiliki izin mengaktifkan kembali data.' : 'Anda tidak memiliki izin menonaktifkan data.'], 403);
         }
         try {
