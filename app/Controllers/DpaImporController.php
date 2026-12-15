@@ -32,8 +32,8 @@ class DpaImporController extends BaseController
     public function index()
     {
         $bolehImpor = $this->boleh('impor');
-        $bolehPeriksa = $this->boleh('periksa');
-        $bolehSetujui = $this->boleh('setujui');
+        $bolehPeriksa = $this->boleh('pemeriksaan');
+        $bolehSetujui = $this->boleh('persetujuan');
         if (!$bolehImpor && !$bolehPeriksa && !$bolehSetujui) {
             return redirect()->to(site_url('office/realisasi-keuangan'))
                 ->with('pesan_gagal', 'Anda tidak memiliki izin mengelola pemeriksaan DPA.');
@@ -79,7 +79,7 @@ class DpaImporController extends BaseController
 
     public function daftar(): ResponseInterface
     {
-        if (!$this->boleh('impor') && !$this->boleh('periksa') && !$this->boleh('setujui')) {
+        if (!$this->boleh('impor') && !$this->boleh('pemeriksaan') && !$this->boleh('persetujuan')) {
             return $this->json(['berhasil' => false, 'pesan' => 'Anda tidak memiliki izin melihat daftar pemeriksaan DPA.'], 403);
         }
 
@@ -564,7 +564,7 @@ class DpaImporController extends BaseController
 
     public function detailPemeriksaan(int $id): ResponseInterface
     {
-        if (!$this->boleh('periksa') && !$this->boleh('setujui')) {
+        if (!$this->boleh('pemeriksaan') && !$this->boleh('persetujuan')) {
             return $this->json(['berhasil' => false, 'pesan' => 'Anda tidak memiliki izin memeriksa DPA.'], 403);
         }
         try {
