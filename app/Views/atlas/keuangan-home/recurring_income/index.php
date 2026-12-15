@@ -1,4 +1,4 @@
-<?= $this->extend('layout') ?>
+<?= $this->extend('atlas/layout') ?>
 <?= $this->section('content') ?>
 <?php
 $selectedCategoryId = (int) (old('category_id') ?: ($categories[0]['id'] ?? 0));
