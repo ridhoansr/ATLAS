@@ -109,14 +109,14 @@ $initialSubcategories = array_values(array_filter(
                         </div>
                     </div>
                     <?php if ($occurrence['status'] === 'pending'): ?>
-                        <form method="post" action="<?= site_url('home/saku-baiman/pemasukan-tetap/penerimaan/' . $occurrence['id']) ?>" class="row g-2 mt-2 align-items-center">
+                        <form method="post" action="<?= site_url('home/saku-baiman/pemasukan-tetap/penerimaan/' . $occurrence['id']) ?>" class="row g-2 mt-2 align-items-center" data-konfirmasi="Konfirmasi penerimaan pemasukan?" data-konfirmasi-teks="Pemasukan ini akan dicatat sebagai transaksi dan jadwal ditandai sudah diterima." data-konfirmasi-aksi="Ya, catat ke transaksi">
                             <?= csrf_field() ?>
                             <div class="col">
                                 <label class="visually-hidden" for="actualIncome<?= (int) $occurrence['id'] ?>">Nominal yang diterima</label>
                                 <input id="actualIncome<?= (int) $occurrence['id'] ?>" class="form-control form-control-sm" type="number" name="actual_amount" min="1" step="1" value="<?= esc($occurrence['amount']) ?>" required>
                             </div>
                             <div class="col-auto">
-                                <button class="btn-saku" style="background:linear-gradient(110deg,#17774f,#20a879)"><i class="bi bi-check2-circle"></i>Tandai Diterima</button>
+                                <button class="btn-saku" style="background:linear-gradient(110deg,#17774f,#20a879)"><i class="bi bi-check2-circle"></i>Sudah Diterima – Catat ke Transaksi</button>
                             </div>
                         </form>
                     <?php elseif ($occurrence['status'] === 'received' && !empty($occurrence['transaction_id'])): ?>
@@ -181,7 +181,7 @@ $initialSubcategories = array_values(array_filter(
                                     <button class="btn-soft" type="submit"><i class="bi bi-power"></i><?= (int) $master['is_active'] ? 'Nonaktifkan' : 'Aktifkan' ?></button>
                                 </form>
                                 <form method="post" action="<?= site_url('home/saku-baiman/pemasukan-tetap/' . $master['id'] . '/hapus') ?>"
-                                    data-confirm="Hapus master <?= esc($master['title'], 'attr') ?>? Penerimaan yang sudah dicatat tetap menjadi transaksi. Jadwal yang belum diterima akan dibatalkan.">
+                                    data-konfirmasi="Hapus pemasukan tetap ini?" data-konfirmasi-teks="Penerimaan yang sudah dicatat tetap menjadi transaksi. Jadwal yang belum diterima akan dibatalkan." data-konfirmasi-aksi="Ya, hapus pemasukan">
                                     <?= csrf_field() ?>
                                     <button class="btn-danger-soft" type="submit"><i class="bi bi-trash3"></i>Hapus</button>
                                 </form>
@@ -251,7 +251,6 @@ $initialSubcategories = array_values(array_filter(
     </div>
 </div>
 
-<?= $this->section('scripts') ?>
 <script>
 (() => {
     const allSubcategories = <?= json_encode($subOptions, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
@@ -312,6 +311,4 @@ $initialSubcategories = array_values(array_filter(
     }
 })();
 </script>
-<?= $this->endSection() ?>
-
 <?= $this->endSection() ?>

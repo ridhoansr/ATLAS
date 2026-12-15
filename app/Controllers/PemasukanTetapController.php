@@ -382,7 +382,7 @@ class PemasukanTetapController extends SakuBaimanController
             'total_amount' => $amount,
             'notes' => $master['notes'],
             'source' => 'recurring',
-            'recurring_occurrence_id' => null,
+            'recurring_occurrence_id' => $occurrenceId,
             'created_by' => session()->get('user_id'),
             'created_at' => $now,
         ]);
