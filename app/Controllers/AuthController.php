@@ -19,7 +19,7 @@ class AuthController extends BaseController
     {
         $aturan = [
             'identitas' => 'required|max_length[150]',
-            'kata_sandi' => 'required|max_length[255]',
+            'kata_sandi' => 'required',
         ];
 
         if (! $this->validate($aturan)) {
