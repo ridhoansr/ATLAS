@@ -103,7 +103,7 @@ class RekeningKeuanganController extends SakuBaimanController
         $totalApp = $summary['balance'] + array_sum(array_column($accounts, 'balance'));
         $totalReal = array_sum(array_column($realAccounts, 'balance'));
 
-        return view('rekening/index', [
+        return view('atlas/keuangan-home/rekening/index', [
             'title' => 'Rekening & Rekonsiliasi Saldo',
             'activeMenu' => 'rekening',
             'summary' => $summary,
