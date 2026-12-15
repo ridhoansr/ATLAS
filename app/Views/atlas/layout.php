@@ -151,8 +151,10 @@
                     </li>
                     <?php if (session()->get('workspace_kode') === 'HOME'): ?>
                     <li class="nav-header">Module Home</li>
+
+                    <?php if ($bolehMenu('keuangan.lihat')): ?>
+                    <li class="nav-header">Saku Baiman</li>
                     <?php
-                    $sakuBaimanAktif = str_starts_with(trim(uri_string(), '/'), 'home/saku-baiman');
                     $menuSakuBaiman = [
                         ['url' => 'home/saku-baiman', 'label' => 'Dashboard', 'ikon' => 'bi-columns-gap', 'path' => 'home/saku-baiman'],
                         ['url' => 'home/saku-baiman/transaksi', 'label' => 'Transaksi', 'ikon' => 'bi-arrow-left-right', 'path' => 'home/saku-baiman/transaksi'],
@@ -164,33 +166,22 @@
                         ['url' => 'home/saku-baiman/laporan', 'label' => 'Laporan', 'ikon' => 'bi-bar-chart-line', 'path' => 'home/saku-baiman/laporan'],
                     ];
                     ?>
-                    <?php if ($bolehMenu('keuangan.lihat')): ?>
-                    <li class="nav-item menu-open">
-                        <a href="<?= site_url('home/saku-baiman') ?>" class="nav-link<?= $sakuBaimanAktif ? ' active' : '' ?>" aria-expanded="true">
-                            <i class="nav-icon bi bi-wallet2"></i><p>Saku Baiman</p>
-                        </a>
-                        <ul class="nav nav-treeview" style="display:block">
-                            <?php foreach ($menuSakuBaiman as $item): ?>
-                            <?php $aktifSaku = trim(uri_string(), '/') === $item['path'] || ($item['path'] !== 'home/saku-baiman' && str_starts_with(trim(uri_string(), '/'), $item['path'] . '/')); ?>
-                            <li class="nav-item"><a href="<?= site_url($item['url']) ?>" class="nav-link<?= $aktifSaku ? ' active' : '' ?>"><i class="nav-icon bi <?= esc($item['ikon']) ?>"></i><p><?= esc($item['label']) ?></p></a></li>
-                            <?php endforeach ?>
-                        </ul>
-                    </li>
+                    <?php foreach ($menuSakuBaiman as $item): ?>
+                    <?php $aktifSaku = trim(uri_string(), '/') === $item['path'] || ($item['path'] !== 'home/saku-baiman' && str_starts_with(trim(uri_string(), '/'), $item['path'] . '/')); ?>
+                    <li class="nav-item"><a href="<?= site_url($item['url']) ?>" class="nav-link<?= $aktifSaku ? ' active' : '' ?>"><i class="nav-icon bi <?= esc($item['ikon']) ?>"></i><p><?= esc($item['label']) ?></p></a></li>
+                    <?php endforeach ?>
                     <?php endif ?>
+
                     <?php if ($bolehMenu('belanja.lihat')): ?>
-                    <li class="nav-item"><a href="<?= site_url('home/daftar-belanja') ?>" class="nav-link<?= str_starts_with(trim(uri_string(), '/'), 'home/daftar-belanja') ? ' active' : '' ?>"><i class="nav-icon bi bi-cart-check"></i><p>Belanja</p></a></li>
+                    <li class="nav-header">Belanja</li>
+                    <li class="nav-item"><a href="<?= site_url('home/daftar-belanja') ?>" class="nav-link<?= str_starts_with(trim(uri_string(), '/'), 'home/daftar-belanja') ? ' active' : '' ?>"><i class="nav-icon bi bi-cart-check"></i><p>Daftar Belanja</p></a></li>
                     <?php endif ?>
+
                     <?php if ($bolehMenu('rapor.lihat')): ?>
-                    <?php $raporAktif = str_starts_with(trim(uri_string(), '/'), 'home/rapor'); $raporDashboardAktif = trim(uri_string(), '/') === 'home/rapor'; $raporKelolaAktif = trim(uri_string(), '/') === 'home/rapor/kelola'; ?>
-                    <li class="nav-item menu-open">
-                        <a href="<?= site_url('home/rapor') ?>" class="nav-link<?= $raporAktif ? ' active' : '' ?>" aria-expanded="true">
-                            <i class="nav-icon bi bi-mortarboard"></i><p>Rapor</p>
-                        </a>
-                        <ul class="nav nav-treeview" style="display:block">
-                            <li class="nav-item"><a href="<?= site_url('home/rapor') ?>" class="nav-link<?= $raporDashboardAktif ? ' active' : '' ?>"><i class="nav-icon bi bi-speedometer2"></i><p>Dashboard</p></a></li>
-                            <li class="nav-item"><a href="<?= site_url('home/rapor/kelola') ?>" class="nav-link<?= $raporKelolaAktif ? ' active' : '' ?>"><i class="nav-icon bi bi-folder2-open"></i><p>Kelola Rapor</p></a></li>
-                        </ul>
-                    </li>
+                    <?php $raporDashboardAktif = trim(uri_string(), '/') === 'home/rapor'; $raporKelolaAktif = trim(uri_string(), '/') === 'home/rapor/kelola'; ?>
+                    <li class="nav-header">Rapor</li>
+                    <li class="nav-item"><a href="<?= site_url('home/rapor') ?>" class="nav-link<?= $raporDashboardAktif ? ' active' : '' ?>"><i class="nav-icon bi bi-speedometer2"></i><p>Dashboard</p></a></li>
+                    <li class="nav-item"><a href="<?= site_url('home/rapor/kelola') ?>" class="nav-link<?= $raporKelolaAktif ? ' active' : '' ?>"><i class="nav-icon bi bi-folder2-open"></i><p>Kelola Rapor</p></a></li>
                     <?php endif ?>
                     <?php endif ?>
                     <?php if (session()->get('workspace_kode') === 'OFFICE'): ?>
