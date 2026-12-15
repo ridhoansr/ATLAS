@@ -122,7 +122,7 @@ class LayananDashboardOffice
         $totalPagu = 0.0;
         $totalRealisasi = 0.0;
         foreach ($dpa as $item) {
-            $realisasi = (float) $this->db->table('realisasi_keuangan t')
+            $barisRealisasi = $this->db->table('realisasi_keuangan t')
                 ->select('COALESCE(SUM(t.nominal), 0) AS total', false)
                 ->join('dpa_rekening r', 'r.id = t.dpa_rekening_id')
                 ->join('dpa_subkegiatan s', 's.id = r.dpa_subkegiatan_id')
@@ -130,7 +130,8 @@ class LayananDashboardOffice
                 ->join('dpa_versi v', 'v.id = k.dpa_versi_id')
                 ->where('v.dpa_id', (int) $item['id'])
                 ->where('t.status_transaksi', 'AKTIF')
-                ->get()->getRowArray()['total'] ?? 0);
+                ->get()->getRowArray();
+            $realisasi = (float) ($barisRealisasi['total'] ?? 0);
             $pagu = (float) $item['pagu'];
             $jenis = strtoupper((string) $item['jenis_versi']);
             if (!isset($ringkasan[$jenis])) {
