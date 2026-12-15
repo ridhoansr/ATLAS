@@ -117,4 +117,35 @@ class WorkspaceAreaController extends BaseController
 
         return view('atlas/workspace/office', $data);
     }
+
+    /**
+     * Data daftar agenda yang dibuka dari infobox dashboard OFFICE.
+     */
+    public function daftarAgendaDashboard(string $jenis): \\CodeIgniter\\HTTP\\ResponseInterface
+    {
+        $workspaceId = (int) session()->get('workspace_id');
+        $boleh = (new \\App\\Libraries\\LayananHakAkses())->boleh(
+            (int) session()->get('pengguna_id'), $workspaceId, 'agenda.lihat'
+        );
+        if (!$boleh) {
+            return $this->response->setStatusCode(403)->setJSON([
+                'berhasil' => false, 'pesan' => 'Anda tidak memiliki izin melihat agenda.',
+                'csrfHash' => csrf_hash(),
+            ]);
+        }
+
+        try {
+            $data = (new \\App\\Libraries\\LayananDashboardOffice())->daftarAgenda($workspaceId, $jenis);
+            return $this->response->setJSON([
+                'berhasil' => true, 'data' => $data, 'csrfHash' => csrf_hash(),
+            ]);
+        } catch (\\Throwable $e) {
+            log_message('error', 'Memuat daftar agenda dashboard gagal: {pesan}', ['pesan' => $e->getMessage()]);
+            return $this->response->setStatusCode(500)->setJSON([
+                'berhasil' => false, 'pesan' => 'Daftar agenda gagal dimuat.',
+                'csrfHash' => csrf_hash(),
+            ]);
+        }
+    }
+
 }
