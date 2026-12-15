@@ -28,7 +28,7 @@ class RealisasiKeuanganController extends BaseController
         $bolehArsipkan = (new \App\Libraries\LayananHakAkses())->boleh(
             (int) session()->get('pengguna_id'),
             $this->workspaceId(),
-            'realisasi.impor'
+            'realisasi.arsip.ubah'
         );
         return view('atlas/realisasi-keuangan/index', [
             'judul' => 'Realisasi Keuangan',
