@@ -124,7 +124,7 @@ class WorkspaceAreaController extends BaseController
     public function daftarAgendaDashboard(string $jenis): \CodeIgniter\HTTP\ResponseInterface
     {
         $workspaceId = (int) session()->get('workspace_id');
-        $boleh = (new \\App\\Libraries\\LayananHakAkses())->boleh(
+        $boleh = (new \App\Libraries\LayananHakAkses())->boleh(
             (int) session()->get('pengguna_id'), $workspaceId, 'agenda.lihat'
         );
         if (!$boleh) {
@@ -135,7 +135,7 @@ class WorkspaceAreaController extends BaseController
         }
 
         try {
-            $data = (new \\App\\Libraries\\LayananDashboardOffice())->daftarAgenda($workspaceId, $jenis);
+            $data = (new \App\Libraries\LayananDashboardOffice())->daftarAgenda($workspaceId, $jenis);
             return $this->response->setJSON([
                 'berhasil' => true, 'data' => $data, 'csrfHash' => csrf_hash(),
             ]);
