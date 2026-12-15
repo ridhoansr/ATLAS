@@ -96,7 +96,7 @@ $initialSubcategories = array_values(array_filter(
                             <div class="fw-bold"><?= saku_rupiah($occurrence['actual_amount'] ?: $occurrence['amount']) ?></div>
                             <?php if ($occurrence['status'] === 'paid'): ?>
                                 <span class="badge-soft badge-income">Lunas</span>
-                                <form method="post" action="<?= site_url('pengeluaran-tetap/batalkan-pembayaran/' . $occurrence['id']) ?>" class="mt-2" data-confirm="Batalkan pembayaran <?= esc($occurrence['title'], 'attr') ?>? Transaksi pengeluaran terkait akan dihapus dan tagihan kembali menjadi Belum Dibayar.">
+                                <form method="post" action="<?= site_url('home/saku-baiman/pengeluaran-tetap/pembayaran/' . $occurrence['id'] . '/batal') ?>" class="mt-2" data-konfirmasi="Batalkan pembayaran <?= esc($occurrence['title'], 'attr') ?>?" data-konfirmasi-teks="Transaksi pengeluaran terkait akan dihapus dan tagihan kembali menjadi Belum Dibayar." data-konfirmasi-aksi="Ya, batalkan pembayaran">
                                     <?= csrf_field() ?>
                                     <button type="submit" class="btn-danger-soft btn-sm"><i class="bi bi-arrow-counterclockwise"></i> Batalkan Pembayaran</button>
                                 </form>
