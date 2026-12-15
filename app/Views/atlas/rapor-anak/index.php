@@ -1,12 +1,13 @@
 <?= $this->extend('atlas/layout') ?>
 
 <?= $this->section('konten') ?>
+<link rel="stylesheet" href="<?= base_url('assets/css/rapor-anak.css') ?>?v=1.0.0">
 <div class="rapor-halaman">
-    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+    <div class="rapor-page-hero">
         <div>
-            <p class="text-secondary small mb-1">WORKSPACE HOME <span class="mx-1">/</span> PENDIDIKAN</p>
-            <h4 class="fw-semibold mb-1">Rapor Anak</h4>
-            <p class="text-secondary mb-0">Kelola data anak, sekolah, kelas, dan riwayat hasil belajar.</p>
+            <p class="rapor-eyebrow mb-2">WORKSPACE HOME <span class="mx-1">/</span> PENDIDIKAN</p>
+            <h3 class="fw-bold mb-1">Kelola Data Rapor</h3>
+            <p class="text-secondary mb-0">Kelola data anak, sekolah, kelas, dan riwayat hasil belajar dalam satu tempat.</p>
         </div>
         <button class="btn btn-primary rounded-3 px-3" type="button" data-bs-toggle="modal" data-bs-target="#modalAnak">
             <i class="bi bi-person-plus me-1"></i> Tambah Anak
