@@ -188,6 +188,7 @@ class DataHakAksesGranular extends Seeder
                 ['saving.kategori.hapus', 'Menghapus Kategori Saving', 'Saving - Kategori', 92],
                 ['saving.saldo_awal.ubah', 'Mengubah Saldo Awal Saving', 'Saving - Saldo Awal', 93],
                 ['saving.transaksi.tambah', 'Menambah Transaksi Saving', 'Saving - Transaksi', 94],
+                ['saving.transaksi.ubah', 'Mengubah Transaksi Saving', 'Saving - Transaksi', 941],
                 ['saving.transaksi.hapus', 'Menghapus Transaksi Saving', 'Saving - Transaksi', 95],
                 ['saving.penutupan.tutup', 'Menutup Buku Saving', 'Saving - Penutupan Buku', 96],
                 ['saving.penutupan.buka_kembali', 'Membuka Kembali Buku Saving', 'Saving - Penutupan Buku', 97],
