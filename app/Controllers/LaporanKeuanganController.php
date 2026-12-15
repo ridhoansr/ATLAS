@@ -174,7 +174,7 @@ class LaporanKeuanganController extends SakuBaimanController
     public function monthly()
     {
         $period = $this->validPeriod((string) ($this->request->getGet('periode') ?: date('Y-m')));
-        return view('reports/monthly', [
+        return view('atlas/keuangan-home/reports/monthly', [
             'title' => 'Laporan Bulanan',
             'activeMenu' => 'laporan',
             'data' => $this->monthlyData($period),
@@ -187,7 +187,7 @@ class LaporanKeuanganController extends SakuBaimanController
         if ($year < 2000 || $year > 2100) {
             $year = (int) date('Y');
         }
-        return view('reports/annual', [
+        return view('atlas/keuangan-home/reports/annual', [
             'title' => 'Laporan Tahunan',
             'activeMenu' => 'laporan',
             'year' => $year,
@@ -199,7 +199,7 @@ class LaporanKeuanganController extends SakuBaimanController
     {
         $period = $this->validPeriod((string) ($this->request->getGet('periode') ?: date('Y-m')));
         $data = $this->monthlyData($period);
-        $html = view('reports/pdf', ['data' => $data]);
+        $html = view('atlas/keuangan-home/reports/pdf', ['data' => $data]);
 
         $options = new Options();
         $options->set('isRemoteEnabled', false);
@@ -357,7 +357,7 @@ class LaporanKeuanganController extends SakuBaimanController
     {
         $year = $this->validYear((int) ($this->request->getGet('tahun') ?: date('Y')));
         $data = $this->annualData($year);
-        $html = view('reports/annual_pdf', ['data' => $data]);
+        $html = view('atlas/keuangan-home/reports/annual_pdf', ['data' => $data]);
         $options = new Options();
         $options->set('isRemoteEnabled', false);
         $options->set('defaultFont', 'DejaVu Sans');
