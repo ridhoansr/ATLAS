@@ -435,6 +435,7 @@ class PemasukanTetapController extends SakuBaimanController
 
         return redirect()->to(site_url('home/saku-baiman/pemasukan-tetap'))
             ->with('pesan_sukses', 'Pemasukan ditandai diterima dan otomatis dicatat sebagai transaksi pemasukan.');
+    }
 
     /** Batalkan penerimaan dari halaman Pemasukan Tetap. */
     public function cancelReceipt(int $occurrenceId)
