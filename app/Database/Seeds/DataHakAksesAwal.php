@@ -61,20 +61,8 @@ class DataHakAksesAwal extends Seeder
             }
         }
 
-        // Hak dasar beranda diberikan kepada ADMIN dan PENGGUNA; PEMILIK selalu memiliki akses penuh.
-        $peran = $this->db->table('peran')->whereIn('kode_peran', ['ADMIN', 'PENGGUNA'])->get()->getResultArray();
-        $izinBeranda = $this->db->table('hak_akses')->where('kode_hak_akses', 'beranda.lihat')->get()->getResultArray();
-        foreach ($peran as $r) {
-            foreach ($izinBeranda as $izin) {
-                $ada = $this->db->table('peran_hak_akses')->where('peran_id', $r['id'])->where('hak_akses_id', $izin['id'])->countAllResults();
-                if ($ada === 0) {
-                    $this->db->table('peran_hak_akses')->insert([
-                        'peran_id' => $r['id'],
-                        'hak_akses_id' => $izin['id'],
-                        'dibuat_pada' => date('Y-m-d H:i:s'),
-                    ]);
-                }
-            }
-        }
+        // Penugasan izin awal dikelola oleh DataHakAksesGranular.
+        // Seeder ini hanya menyiapkan katalog dasar dan tidak memberikan izin kepada PENGGUNA.
+
     }
 }
