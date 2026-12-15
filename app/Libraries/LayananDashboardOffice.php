@@ -107,59 +107,43 @@ class LayananDashboardOffice
         $dpa = $this->db->table('dpa d')
             ->select('d.id, d.nomor_dpa, d.tahun_anggaran, v.jenis_versi,
                 COALESCE(SUM(CASE WHEN r.rekening_induk_id IS NULL THEN r.jumlah_anggaran ELSE 0 END), 0) AS pagu', false)
-            ->join('dpa_versi v', "v.id = (SELECT MAX(v2.id) FROM dpa_versi v2 WHERE v2.dpa_id = d.id AND v2.status_versi = 'DISETUJUI')", 'inner', false)
+            ->join('dpa_versi v', "v.id = (SELECT MAX(v2.id) FROM dpa_versi v2 WHERE v2.dpa_id = d.id AND v2.status_versi = \'DISETUJUI\')", 'inner', false)
             ->join('dpa_kegiatan k', 'k.dpa_versi_id = v.id', 'left')
             ->join('dpa_subkegiatan s', 's.dpa_kegiatan_id = k.id', 'left')
             ->join('dpa_rekening r', 'r.dpa_subkegiatan_id = s.id', 'left')
-            ->where('d.workspace_id', $workspaceId)
-            ->where('d.tahun_anggaran', $tahun)
-            ->where('d.status_aktif', 1)
-            ->where('d.dihapus_pada', null)
+            ->where('d.workspace_id', $workspaceId)->where('d.tahun_anggaran', $tahun)
+            ->where('d.status_aktif', 1)->where('d.dihapus_pada', null)
             ->groupBy('d.id, d.nomor_dpa, d.tahun_anggaran, v.jenis_versi')
             ->orderBy('d.nomor_dpa')->get()->getResultArray();
 
-        $ringkasan = [];
         $totalPagu = 0.0;
         $totalRealisasi = 0.0;
+        $daftarDpa = [];
         foreach ($dpa as $item) {
-            $barisRealisasi = $this->db->table('realisasi_keuangan t')
+            $baris = $this->db->table('realisasi_keuangan t')
                 ->select('COALESCE(SUM(t.nominal), 0) AS total', false)
                 ->join('dpa_rekening r', 'r.id = t.dpa_rekening_id')
                 ->join('dpa_subkegiatan s', 's.id = r.dpa_subkegiatan_id')
                 ->join('dpa_kegiatan k', 'k.id = s.dpa_kegiatan_id')
                 ->join('dpa_versi v', 'v.id = k.dpa_versi_id')
-                ->where('v.dpa_id', (int) $item['id'])
-                ->where('t.status_transaksi', 'AKTIF')
-                ->get()->getRowArray();
-            $realisasi = (float) ($barisRealisasi['total'] ?? 0);
+                ->where('v.id', (int) $item['id'])
+                ->where('t.status_transaksi', 'AKTIF')->get()->getRowArray();
             $pagu = (float) $item['pagu'];
-            $jenis = strtoupper((string) $item['jenis_versi']);
-            if (!isset($ringkasan[$jenis])) {
-                $ringkasan[$jenis] = ['jenis' => $jenis, 'jumlah_dpa' => 0, 'pagu' => 0.0, 'realisasi' => 0.0];
-            }
-            $ringkasan[$jenis]['jumlah_dpa']++;
-            $ringkasan[$jenis]['pagu'] += $pagu;
-            $ringkasan[$jenis]['realisasi'] += $realisasi;
+            $realisasi = (float) ($baris['total'] ?? 0);
+            $item['pagu'] = $pagu;
+            $item['realisasi'] = $realisasi;
+            $item['sisa'] = $pagu - $realisasi;
+            $item['persentase'] = $pagu > 0 ? round(($realisasi / $pagu) * 100, 2) : 0;
+            $daftarDpa[] = $item;
             $totalPagu += $pagu;
             $totalRealisasi += $realisasi;
         }
 
-        $urutan = ['MURNI', 'PERGESERAN', 'PERUBAHAN'];
-        $hasilJenis = [];
-        foreach ($urutan as $jenis) {
-            $baris = $ringkasan[$jenis] ?? ['jenis' => $jenis, 'jumlah_dpa' => 0, 'pagu' => 0.0, 'realisasi' => 0.0];
-            $baris['sisa'] = $baris['pagu'] - $baris['realisasi'];
-            $baris['persentase'] = $baris['pagu'] > 0 ? round(($baris['realisasi'] / $baris['pagu']) * 100, 2) : 0;
-            $hasilJenis[] = $baris;
-        }
-
         return [
-            'total_pagu' => $totalPagu,
-            'total_realisasi' => $totalRealisasi,
+            'total_pagu' => $totalPagu, 'total_realisasi' => $totalRealisasi,
             'sisa_pagu' => $totalPagu - $totalRealisasi,
             'persentase' => $totalPagu > 0 ? round(($totalRealisasi / $totalPagu) * 100, 2) : 0,
-            'per_dpa' => $hasilJenis,
-            'daftar_dpa' => $dpa,
+            'per_dpa' => $daftarDpa, 'daftar_dpa' => $daftarDpa,
         ];
     }
 
