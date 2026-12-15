@@ -120,7 +120,16 @@ $initialSubcategories = array_values(array_filter(
                             </div>
                         </form>
                     <?php elseif ($occurrence['status'] === 'received' && !empty($occurrence['transaction_id'])): ?>
-                        <div class="small-muted mt-2"><i class="bi bi-check-circle-fill text-success me-1"></i>Sudah masuk ke Transaksi (ID #<?= (int) $occurrence['transaction_id'] ?>).</div>
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-2">
+                            <div class="small-muted"><i class="bi bi-check-circle-fill text-success me-1"></i>Sudah masuk ke Transaksi (ID #<?= (int) $occurrence['transaction_id'] ?>).</div>
+                            <form method="post" action="<?= site_url('home/saku-baiman/pemasukan-tetap/penerimaan/' . $occurrence['id'] . '/batal') ?>"
+                                data-konfirmasi="Batalkan penerimaan ini?"
+                                data-konfirmasi-teks="Transaksi pemasukan dan rinciannya akan dihapus. Jadwal akan kembali menjadi Belum Diterima."
+                                data-konfirmasi-aksi="Ya, batalkan penerimaan">
+                                <?= csrf_field() ?>
+                                <button type="submit" class="btn-danger-soft btn-sm"><i class="bi bi-arrow-counterclockwise"></i> Batalkan Penerimaan</button>
+                            </form>
+                        </div>
                     <?php endif ?>
                 </div>
             <?php endforeach ?>
