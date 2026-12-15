@@ -78,7 +78,7 @@ class PenggunaController extends BaseController
             'email'=>'required|valid_email|max_length[150]|is_unique[pengguna.email,id,'.($id??0).']',
         ];
         $sandi=(string)$this->request->getPost('kata_sandi');
-        if (!$id || $sandi!=='') $aturan['kata_sandi']='required|min_length[12]|max_length[255]';
+        if (!$id || $sandi!=='') $aturan['kata_sandi']='required';
         if (!$this->validate($aturan)) return redirect()->back()->withInput()->with('pesan_gagal',implode(' ', $this->validator->getErrors()));
 
         $akses=$this->request->getPost('akses');
