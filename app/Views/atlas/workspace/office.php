@@ -33,12 +33,12 @@ $donut = static function (array $bagian, int $total, string $tengah): string {
 
     <!-- SECTION 1: ANALISIS -->
     <div class="row g-3 mb-3">
-        <div class="col-12 col-xl-3">
-            <section class="od-panel p-3">
+        <div class="col-12 col-xl-6">
+            <section class="od-panel p-4 od-chart-panel">
                 <div class="od-panel-head"><span class="od-head-icon"><i class="bi bi-calendar2-week"></i></span><h2 class="od-panel-title">Ringkasan Agenda</h2></div>
                 <?php if ($punyaAksesAgenda): ?>
                 <?php $totalAgenda = (int) $agenda['hari_ini'] + (int) $agenda['mendatang'] + (int) $agenda['selesai']; ?>
-                <div class="od-donut-wrap"><div class="od-donut"><?= $donut([(int)$agenda['hari_ini'],(int)$agenda['mendatang'],(int)$agenda['selesai']],$totalAgenda,'Agenda') ?></div>
+                <div class="od-donut-wrap"><div class="od-donut od-donut-large"><?= $donut([(int)$agenda['hari_ini'],(int)$agenda['mendatang'],(int)$agenda['selesai']],$totalAgenda,'Agenda') ?></div>
                     <div class="od-legend">
                         <?php foreach ([['Hari ini',$agenda['hari_ini'],'#0d9488'],['Akan datang',$agenda['mendatang'],'#2878ed'],['Selesai',$agenda['selesai'],'#18b77a']] as $item): ?>
                         <div class="od-legend-row"><span class="od-legend-name"><i class="od-dot" style="background:<?= $item[2] ?>"></i><?= esc($item[0]) ?></span><span class="od-legend-value"><?= $angka($item[1]) ?></span></div>
@@ -48,8 +48,8 @@ $donut = static function (array $bagian, int $total, string $tengah): string {
                 <?php else: ?><div class="od-empty">Tidak memiliki akses modul Agenda.</div><?php endif ?>
             </section>
         </div>
-        <div class="col-12 col-xl-3">
-            <section class="od-panel p-3">
+        <div class="col-12 col-xl-6">
+            <section class="od-panel p-4 od-chart-panel">
                 <div class="od-panel-head"><span class="od-head-icon"><i class="bi bi-list-check"></i></span><h2 class="od-panel-title">Ringkasan Tugas</h2></div>
                 <?php if ($punyaAksesTugas): ?>
                 <?php $totalTugas = (int)$tugas['jumlah_rincian']; ?>
@@ -81,22 +81,19 @@ $donut = static function (array $bagian, int $total, string $tengah): string {
     </div>
 
     <div class="row g-3 mb-4">
-        <div class="col-12">
-            <section class="od-panel p-3">
-                <div class="od-panel-head"><span class="od-head-icon"><i class="bi bi-bar-chart-line"></i></span><h2 class="od-panel-title">Realisasi Anggaran per DPA</h2><span class="small od-muted ms-auto">Murni · Pergeseran · Perubahan</span></div>
-                <?php if ($punyaAksesRealisasi): ?>
-                <div class="od-dpa-row fw-bold text-secondary border-bottom"><div>Jenis DPA</div><div>Total Pagu</div><div>Realisasi</div><div>Capaian</div></div>
-                <?php foreach ($anggaran['per_dpa'] as $item): ?>
-                <div class="od-dpa-row">
-                    <div class="od-dpa-name"><?= esc('DPA ' . ucwords(strtolower($item['jenis']))) ?><div class="small od-muted fw-normal"><?= $angka($item['jumlah_dpa']) ?> dokumen</div></div>
-                    <div><?= $rupiah($item['pagu']) ?></div>
-                    <div class="fw-semibold"><?= $rupiah($item['realisasi']) ?></div>
-                    <div class="od-dpa-progress"><div class="d-flex justify-content-between small fw-bold"><span><?= $persen($item['persentase']) ?></span><span class="od-muted"><?= $rupiah($item['sisa']) ?> sisa</span></div><div class="od-dpa-bar"><span style="width:<?= min(100,max(0,(float)$item['persentase'])) ?>%"></span></div></div>
-                </div>
-                <?php endforeach ?>
-                <?php else: ?><div class="od-empty">Tidak memiliki akses modul Realisasi Keuangan.</div><?php endif ?>
-            </section>
-        </div>
+        <div class="col-12"><section class="od-panel p-3">
+            <div class="od-panel-head"><span class="od-head-icon"><i class="bi bi-bar-chart-line"></i></span><h2 class="od-panel-title">Realisasi Anggaran per DPA</h2></div>
+            <?php if ($punyaAksesRealisasi): ?>
+                <?php if (empty($anggaran['daftar_dpa'])): ?><div class="od-empty">Belum ada dokumen DPA aktif untuk tahun anggaran ini.</div>
+                <?php else: foreach ($anggaran['daftar_dpa'] as $item): ?>
+                    <article class="od-dpa-card">
+                        <div class="d-flex justify-content-between align-items-start gap-2 mb-2"><div class="od-dpa-name"><?= esc($item['nomor_dpa']) ?><div class="small od-muted fw-normal">Versi <?= esc(ucwords(strtolower($item['jenis_versi']))) ?> · <?= esc($item['tahun_anggaran']) ?></div></div><strong class="text-primary"><?= $persen($item['persentase']) ?></strong></div>
+                        <div class="row g-2 mb-2"><div class="col-4"><div class="od-metric"><div class="od-metric-label">Total Pagu</div><div class="od-metric-value"><?= $rupiah($item['pagu']) ?></div></div></div><div class="col-4"><div class="od-metric"><div class="od-metric-label">Realisasi</div><div class="od-metric-value text-primary"><?= $rupiah($item['realisasi']) ?></div></div></div><div class="col-4"><div class="od-metric"><div class="od-metric-label">Sisa Pagu</div><div class="od-metric-value"><?= $rupiah($item['sisa']) ?></div></div></div></div>
+                        <div class="od-progress"><span style="width:<?= min(100,max(0,(float)$item['persentase'])) ?>%"></span></div>
+                    </article>
+                <?php endforeach; endif ?>
+            <?php else: ?><div class="od-empty">Tidak memiliki akses modul Realisasi Keuangan.</div><?php endif ?>
+        </section></div>
     </div>
 
     <!-- SECTION 2: INFOBOX AGENDA -->
@@ -120,8 +117,8 @@ $donut = static function (array $bagian, int $total, string $tengah): string {
         <div class="od-section-label"><i class="bi bi-kanban"></i> Tugas</div>
         <?php if ($punyaAksesTugas): ?>
         <div class="row g-3 mb-3">
-            <?php foreach ([['Tugas Aktif',$tugas['jumlah_tugas'],'bi-folder2-open','od-blue','Tugas utama'],['Dalam Proses',$tugas['dalam_proses'],'bi-arrow-repeat','od-orange','Rincian pekerjaan'],['Selesai',$tugas['selesai'],'bi-check2-circle','od-green','Rincian pekerjaan'],['Terlambat',$tugas['terlambat'],'bi-exclamation-triangle','od-red','Melewati tenggat']] as $item): ?>
-            <div class="col-6 col-xl-3"><div class="od-infobox <?= $item[3] ?>"><span class="od-info-icon"><i class="bi <?= $item[2] ?>"></i></span><span class="flex-grow-1"><span class="od-info-label d-block"><?= esc($item[0]) ?></span><span class="od-info-value d-block"><?= $angka($item[1]) ?></span><span class="od-info-note"><?= esc($item[4]) ?></span></span></div></div>
+            <?php foreach ([['aktif','Tugas Aktif',$tugas['jumlah_tugas'],'bi-folder2-open','od-blue','Tugas utama'],['proses','Dalam Proses',$tugas['dalam_proses'],'bi-arrow-repeat','od-orange','Rincian pekerjaan'],['selesai','Selesai',$tugas['selesai'],'bi-check2-circle','od-green','Rincian pekerjaan'],['terlambat','Terlambat',$tugas['terlambat'],'bi-exclamation-triangle','od-red','Melewati tenggat']] as $item): ?>
+            <div class="col-6 col-xl-3"><button type="button" class="od-infobox <?= $item[4] ?> text-start" data-tugas-jenis="<?= esc($item[0]) ?>"><span class="od-info-icon"><i class="bi <?= $item[3] ?>"></i></span><span class="flex-grow-1"><span class="od-info-label d-block"><?= esc($item[1]) ?></span><span class="od-info-value d-block"><?= $angka($item[2]) ?></span><span class="od-info-note"><?= esc($item[5]) ?></span></span><i class="bi bi-arrow-up-right-circle od-info-arrow"></i></button></div>
             <?php endforeach ?>
         </div>
         <div class="row g-3">
@@ -137,7 +134,6 @@ $donut = static function (array $bagian, int $total, string $tengah): string {
                 <?php else: ?><div class="od-modal-list"><?php foreach ($tugasTenggat as $item): ?><div class="od-agenda-item d-flex justify-content-between gap-2"><div class="min-w-0"><div class="fw-semibold text-truncate"><?= esc($item['nama_item']) ?></div><div class="small od-muted text-truncate"><?= esc($item['judul_tugas']) ?></div></div><div class="small fw-semibold text-nowrap"><?= esc(date('d/m/Y',strtotime($item['tenggat_waktu']))) ?></div></div><?php endforeach ?></div><?php endif ?>
             </div></div>
         </div>
-        <div class="d-flex flex-wrap gap-2 mt-3"><a href="<?= site_url('office/tugas') ?>" class="btn btn-primary"><i class="bi bi-list-check me-1"></i> Kelola Tugas</a><a href="<?= site_url('office/petugas') ?>" class="btn btn-outline-primary"><i class="bi bi-people me-1"></i> Master Petugas</a></div>
         <?php else: ?><div class="od-panel od-empty">Tidak memiliki akses modul Tugas.</div><?php endif ?>
     </section>
 
@@ -160,5 +156,6 @@ $donut = static function (array $bagian, int $total, string $tengah): string {
     </div></div>
 </div>
 
-<script src="<?= base_url('assets/js/dashboard-office.js') ?>?v=1.0.0" defer></script>
+<div class="modal fade" id="modalTugasDashboard" data-url="<?= site_url('office/dashboard/tugas') ?>" tabindex="-1" aria-labelledby="judulModalTugasDashboard" aria-hidden="true"><div class="modal-dialog modal-dialog-centered modal-lg"><div class="modal-content border-0 rounded-4 shadow"><div class="modal-header border-0"><div><div class="small text-uppercase fw-bold text-primary">Ringkasan Tugas</div><h2 class="modal-title fs-5 fw-bold" id="judulModalTugasDashboard">Daftar Tugas</h2></div><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button></div><div class="modal-body pt-0"><div id="isiDaftarTugasDashboard" class="od-modal-list"><div class="od-empty">Memuat tugas...</div></div></div></div></div></div>
+<script src="<?= base_url('assets/js/dashboard-office.js') ?>?v=1.1.0" defer></script>
 <?= $this->endSection() ?>
