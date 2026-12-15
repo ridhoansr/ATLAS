@@ -143,7 +143,8 @@ class RekeningKeuanganController extends SakuBaimanController
         if (isset($appRows['error'])) {
             return $this->response->setStatusCode(422)->setJSON(['berhasil' => false, 'pesan' => $appRows['error'], 'csrf_hash' => csrf_hash()]);
         }
-        $realRows = $this->validateRows($realNames, $realValues, 'Saldo Riil');
+        // Daftar saldo riil bersifat opsional; array kosong berarti belum ada saldo riil yang dicatat.
+        $realRows = $this->validateRows($realNames, $realValues, 'Saldo Riil', true);
         if (isset($realRows['error'])) {
             return $this->response->setStatusCode(422)->setJSON(['berhasil' => false, 'pesan' => $realRows['error'], 'csrf_hash' => csrf_hash()]);
         }
@@ -195,7 +196,7 @@ class RekeningKeuanganController extends SakuBaimanController
     }
 
     /** Validasi baris rekening untuk kedua section. */
-    private function validateRows(array $names, array $values, string $label): array
+    private function validateRows(array $names, array $values, string $label, bool $allowEmpty = false): array
     {
         if (count($names) > 30) {
             return ['error' => $label . ': maksimal 30 field dapat disimpan.'];
@@ -224,7 +225,7 @@ class RekeningKeuanganController extends SakuBaimanController
             ];
         }
 
-        if (count($rows) < 1) {
+        if (count($rows) < 1 && ! $allowEmpty) {
             return ['error' => $label . ': minimal satu field harus tersedia.'];
         }
         return $rows;
