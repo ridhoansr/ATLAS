@@ -20,7 +20,7 @@ class JenisAgendaController extends BaseController
         return (new LayananHakAkses())->boleh(
             (int) session()->get('pengguna_id'),
             $this->workspaceId(),
-            'agenda.' . $aksi
+            'agenda.jenis.' . $aksi
         );
     }
 
