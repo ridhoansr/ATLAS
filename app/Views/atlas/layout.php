@@ -224,14 +224,21 @@
                 <li class="nav-item">
                     <button class="btn nav-link text-white" type="button" id="atlasFullscreen" title="Layar penuh" aria-label="Aktifkan layar penuh"><i class="bi bi-fullscreen fs-5"></i></button>
                 </li>
+                <?php if (in_array(session()->get('workspace_kode'), ['HOME', 'OFFICE'], true)): ?>
                 <li class="nav-item">
-                    <form action="<?= site_url('workspace/ganti') ?>" method="post" class="m-0">
+                    <button type="button" class="btn nav-link text-white" data-bs-toggle="modal" data-bs-target="#modalGantiWorkspace" title="Pindah ke workspace <?= session()->get('workspace_kode') === 'OFFICE' ? 'HOME' : 'OFFICE' ?>" aria-label="Pindah workspace">
+                        <i class="bi bi-arrow-left-right fs-5"></i>
+                    </button>
+                </li>
+                <li class="nav-item">
+                    <form action="<?= site_url('workspace/keluar') ?>" method="post" class="m-0">
                         <?= csrf_field() ?>
-                        <button type="submit" class="btn nav-link text-white" title="Pindah ke workspace <?= session()->get('workspace_kode') === 'OFFICE' ? 'HOME' : 'OFFICE' ?>" aria-label="Pindah workspace">
-                            <i class="bi bi-arrow-left-right fs-5"></i>
+                        <button type="submit" class="btn nav-link text-white" title="Keluar dari workspace" aria-label="Keluar workspace">
+                            <i class="bi bi-box-arrow-up-right fs-5"></i>
                         </button>
                     </form>
                 </li>
+                <?php endif; ?>
                 <?php
                     $namaProfil = trim((string) (session()->get('nama_lengkap') ?? 'Pengguna ATLAS'));
                     $bagianNama = preg_split('/\\s+/', $namaProfil) ?: [];
@@ -241,6 +248,7 @@
                     <button class="atlas-profile-trigger" type="button" id="atlasProfilMenu" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Buka menu profil"><span class="atlas-profile-avatar"><?= esc($inisialProfil) ?></span></button>
                     <div class="dropdown-menu dropdown-menu-end atlas-profile-menu shadow-lg border-0 p-2 mt-2" aria-labelledby="atlasProfilMenu">
                         <div class="px-3 py-2 border-bottom mb-2"><div class="fw-bold text-dark"><?= esc($namaProfil) ?></div><div class="small text-secondary"><?= esc(session()->get('nama_pengguna') ?? '') ?></div></div>
+                        <button type="button" class="dropdown-item rounded-3 py-2" data-bs-toggle="modal" data-bs-target="#modalPinHomeAkun"><i class="bi bi-shield-lock me-2"></i>Atur PIN Home</button>
                         <button type="button" class="dropdown-item rounded-3 py-2" data-bs-toggle="modal" data-bs-target="#modalUbahPassword"><i class="bi bi-key me-2"></i>Ubah Password</button>
                         <div class="dropdown-divider"></div>
                         <form action="<?= site_url('keluar') ?>" method="post" class="m-0"><?= csrf_field() ?><button type="submit" class="dropdown-item rounded-3 py-2 text-danger"><i class="bi bi-box-arrow-right me-2"></i>Keluar</button></form>
@@ -249,6 +257,7 @@
             </ul>
         </div>
     </nav>
+    <?php if (in_array(session()->get('workspace_kode'), ['HOME', 'OFFICE'], true)): ?>
     <aside class="app-sidebar shadow" data-bs-theme="dark">
         <div class="sidebar-brand">
             <a href="<?= site_url('/') ?>" class="brand-link text-decoration-none"><span class="brand-text">ATLAS<span class="atlas-accent">.</span></span></a>
@@ -365,6 +374,7 @@
             </nav>
         </div>
     </aside>
+    <?php endif; ?>
     <main class="app-main">
         <div class="app-content-header"><div class="container-fluid"><h3 class="mb-0"><?= esc($judul ?? 'Beranda') ?></h3></div></div>
         <div class="app-content"><div class="container-fluid"><?php if ($sakuBaimanAktif): ?><div class="saku-baiman-shell"><?= $this->renderSection('konten') ?></div><?php else: ?><?= $this->renderSection('konten') ?><?php endif; ?></div></div>
@@ -384,6 +394,11 @@
             <?php endif ?>
         <?php endforeach ?>
     </div>
+
+    <?php if (in_array(session()->get('workspace_kode'), ['HOME', 'OFFICE'], true)): ?>
+    <div class="modal fade" id="modalGantiWorkspace" tabindex="-1" aria-hidden="true"><div class="modal-dialog modal-dialog-centered modal-sm"><div class="modal-content rounded-4 border-0 shadow"><form action="<?= site_url('workspace/ganti') ?>" method="post"><?= csrf_field() ?><div class="modal-header border-0"><h5 class="modal-title fw-bold">Pindah Workspace</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button></div><div class="modal-body"><p class="mb-0 text-secondary">Anda akan berpindah ke <strong><?= session()->get('workspace_kode') === 'OFFICE' ? 'Home Workspace' : 'Office Workspace' ?></strong>.</p><?php if (session()->get('workspace_kode') === 'OFFICE'): ?><div class="mt-3"><label for="pinHomePindah" class="form-label fw-semibold">PIN Home</label><input type="password" class="form-control form-control-lg text-center" id="pinHomePindah" name="pin_home" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="off" required></div><?php endif; ?></div><div class="modal-footer border-0"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button><button type="submit" class="btn btn-primary">Lanjutkan</button></div></form></div></div></div>
+    <?php endif; ?>
+    <div class="modal fade" id="modalPinHomeAkun" tabindex="-1" aria-hidden="true"><div class="modal-dialog modal-dialog-centered"><div class="modal-content atlas-password-modal"><form action="<?= site_url('akun/pin-home') ?>" method="post"><?= csrf_field() ?><div class="modal-header border-0"><div><div class="small fw-bold text-uppercase atlas-password-eyebrow">Keamanan Akun</div><h5 class="modal-title fw-bold">Atur PIN Home</h5><p class="small text-secondary mb-0">PIN ini melindungi akses ke Home Workspace.</p></div><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button></div><div class="modal-body"><div class="mb-3"><label class="form-label fw-semibold" for="passwordAkunPin">Password Akun</label><input class="form-control" type="password" id="passwordAkunPin" name="password_akun" autocomplete="current-password" required></div><div class="mb-3"><label class="form-label fw-semibold" for="pinHomeBaru">PIN Home (6 angka)</label><input class="form-control" type="password" id="pinHomeBaru" name="pin_home" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="new-password" required></div><div><label class="form-label fw-semibold" for="konfirmasiPinHome">Ulangi PIN Home</label><input class="form-control" type="password" id="konfirmasiPinHome" name="konfirmasi_pin_home" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="new-password" required></div><p class="small text-secondary mt-3 mb-0">Demi keamanan, masukkan password akun untuk menyimpan atau mengganti PIN.</p></div><div class="modal-footer border-0"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button><button type="submit" class="btn btn-primary">Simpan PIN</button></div></form></div></div></div>
     <div class="modal fade" id="modalUbahPassword" tabindex="-1" aria-labelledby="judulModalUbahPassword" aria-hidden="true"><div class="modal-dialog modal-dialog-centered"><div class="modal-content atlas-password-modal"><form id="formUbahPassword" action="<?= site_url('akun/ubah-password') ?>" method="post">
 <?= csrf_field() ?>
 <div class="modal-header border-0 pb-1"><div><div class="small fw-bold text-uppercase atlas-password-eyebrow">Keamanan Akun</div><h5 class="modal-title fw-bold" id="judulModalUbahPassword">Ubah Password</h5><p class="text-secondary small mb-0">Perbarui password untuk menjaga keamanan akun ATLAS.</p></div><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button></div>
