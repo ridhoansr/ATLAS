@@ -263,20 +263,22 @@
         }
     }
 
-    function bindRows(container) {
-        container.querySelectorAll('.saldo-field').forEach(row => {
-            row.querySelector('.remove-field').addEventListener('click', () => {
-                row.remove();
+    function bindRow(row) {
+        row.querySelector('.remove-field').addEventListener('click', () => {
+            row.remove();
+            updateReconciliation();
+            jadwalkanSimpan();
+        });
+        row.querySelectorAll('.saldo-value, .saldo-name').forEach(input => {
+            input.addEventListener('input', () => {
                 updateReconciliation();
                 jadwalkanSimpan();
             });
-            row.querySelectorAll('.saldo-value, .saldo-name').forEach(input => {
-                input.addEventListener('input', () => {
-                    updateReconciliation();
-                    jadwalkanSimpan();
-                });
-            });
         });
+    }
+
+    function bindRows(container) {
+        container.querySelectorAll('.saldo-field').forEach(bindRow);
     }
 
     function addField(container, type) {
@@ -302,7 +304,7 @@
                 <input type="number" step="0.01" class="form-control saldo-value ${valueClass}" name="${value}" value="0" required>
             </div>`;
         container.appendChild(col);
-        bindRows(container);
+        bindRow(col);
         col.querySelector('.saldo-name').focus();
         updateReconciliation();
         setSaveStatus('Isi nama rekening agar field baru dapat disimpan.', 'warning');
