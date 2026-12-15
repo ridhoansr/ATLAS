@@ -74,5 +74,54 @@ class TransaksiKeuanganController extends SakuBaimanController {
   $this->audit('delete','transaction',$id,['type'=>$r['type'],'date'=>$r['transaction_date'],'description'=>$r['description'],'amount'=>$r['total_amount']]);
   return redirect()->to(saku_url('transaksi'))->with('success','Transaksi dihapus dan seluruh ringkasan dihitung ulang.');
  }
+
+ /**
+  * Membatalkan transaksi yang berasal dari jadwal pemasukan/pengeluaran tetap.
+  * Transaksi dan rinciannya dihapus, sedangkan jadwal dikembalikan ke status awal.
+  */
+ public function cancelRecurring(int $id){
+  $db=$this->db();
+  $transaction=$db->table('transactions')->where('id',$id)->where('source','recurring')->get()->getRowArray();
+  if(!$transaction)return redirect()->to(saku_url('transaksi'))->with('error','Transaksi tetap tidak ditemukan atau sudah dibatalkan.');
+
+  $occurrenceId=(int)($transaction['recurring_occurrence_id']??0);
+  if($occurrenceId<1)return redirect()->to(saku_url('transaksi'))->with('error','Relasi jadwal transaksi tidak ditemukan. Tidak ada data yang diubah.');
+
+  $isIncome=$transaction['type']==='income';
+  $table=$isIncome?'recurring_income_occurrences':'recurring_occurrences';
+  $status=$isIncome?'received':'paid';
+  $periodColumn='period';
+  $occurrence=$db->table($table)->where(['id'=>$occurrenceId,'transaction_id'=>$id,'status'=>$status])->get()->getRowArray();
+  if(!$occurrence)return redirect()->to(saku_url('transaksi'))->with('error','Jadwal asal tidak cocok dengan transaksi. Tidak ada data yang diubah.');
+
+  if($this->isPeriodClosed($occurrence[$periodColumn]))return redirect()->to(saku_url('transaksi'))->with('error','Periode transaksi sudah ditutup. Buka kembali periode sebelum membatalkan.');
+
+  $db->transBegin();
+  try{
+   $reset=$isIncome
+    ? ['status'=>'pending','actual_amount'=>null,'transaction_id'=>null,'received_at'=>null]
+    : ['status'=>'unpaid','actual_amount'=>null,'transaction_id'=>null,'paid_at'=>null];
+
+   $db->table($table)->where(['id'=>$occurrenceId,'transaction_id'=>$id,'status'=>$status])->update($reset);
+   if($db->transStatus()===false)throw new \\RuntimeException('Gagal mengembalikan status jadwal.');
+
+   $db->table('transaction_items')->where('transaction_id',$id)->delete();
+   $db->table('transactions')->where(['id'=>$id,'source'=>'recurring'])->delete();
+   if($db->transStatus()===false)throw new \\RuntimeException('Gagal menghapus transaksi terkait.');
+
+   $db->transCommit();
+  }catch(\\Throwable $e){
+   $db->transRollback();
+   log_message('error','Pembatalan transaksi tetap gagal: '.$e->getMessage());
+   return redirect()->to(saku_url('transaksi'))->with('error','Pembatalan gagal. Tidak ada perubahan yang disimpan.');
+  }
+
+  $this->audit('cancel_recurring','transaction',$id,[
+   'type'=>$transaction['type'],'occurrence_id'=>$occurrenceId,
+   'period'=>$occurrence['period'],'amount'=>(float)$transaction['total_amount']
+  ]);
+  return redirect()->to(saku_url('transaksi'))->with('success',
+   ($isIncome?'Penerimaan':'Pembayaran').' dibatalkan. Transaksi dihapus dan jadwal kembali '.($isIncome?'Belum Diterima.':'Belum Dibayar.'));
+ }
  public function receipt(int $id){$r=$this->db()->table('transactions')->where('id',$id)->get()->getRowArray();if(!$r||empty($r['receipt_path']))return $this->response->setStatusCode(404);$path=WRITEPATH.'uploads/receipts/'.basename($r['receipt_path']);if(!is_file($path))return $this->response->setStatusCode(404);return $this->response->download($path,null);}
 }
