@@ -3,11 +3,11 @@
 <?= $this->section('konten') ?>
 <style>
     .atlas-workspace-page{--ws-ink:#10213d;--ws-muted:#61738d;--ws-line:rgba(255,255,255,.78);--ws-cyan:#12bfc9;--ws-blue:#2864e8;color:var(--ws-ink)}
-    .atlas-workspace-page .ws-welcome{position:relative;isolation:isolate;overflow:hidden;min-height:158px;padding:1.7rem 2rem;border:1px solid rgba(39,177,211,.35);border-radius:1.25rem;background:linear-gradient(112deg,#10294d 0%,#123c68 52%,#10294d 100%);box-shadow:0 16px 36px rgba(20,54,96,.16)}
+    .atlas-workspace-page .ws-welcome{position:relative;isolation:isolate;overflow:hidden;min-height:158px;margin-top:1.5rem;padding:1.7rem 2rem;border:1px solid rgba(39,177,211,.35);border-radius:1.25rem;background:linear-gradient(112deg,#10294d 0%,#123c68 52%,#10294d 100%);box-shadow:0 16px 36px rgba(20,54,96,.16)}
     .atlas-workspace-page .ws-welcome:before{content:"";position:absolute;z-index:-1;width:310px;height:310px;right:3%;top:-190px;border:1px solid rgba(58,218,239,.45);border-radius:50%;box-shadow:0 0 0 22px rgba(58,218,239,.035),0 0 0 48px rgba(58,218,239,.025),0 0 65px rgba(36,192,229,.18)}
     .atlas-workspace-page .ws-welcome:after{content:"";position:absolute;z-index:-1;width:250px;height:250px;right:7%;bottom:-205px;border-radius:50%;background:radial-gradient(circle,rgba(28,202,229,.38),transparent 68%)}
-    .atlas-workspace-page .ws-brand-mark{display:grid;place-items:center;flex:0 0 86px;width:86px;height:86px;padding-right:1.4rem;border-right:1px solid rgba(255,255,255,.25)}
-    .atlas-workspace-page .ws-brand-mark img{display:block;width:68px;height:68px;object-fit:contain;filter:drop-shadow(0 0 14px rgba(49,215,237,.28))}
+    .atlas-workspace-page .ws-brand-mark{display:grid;place-items:center;flex:0 0 116px;width:116px;height:116px;padding-right:1.5rem;border-right:1px solid rgba(255,255,255,.25)}
+    .atlas-workspace-page .ws-brand-mark img{display:block;width:96px;height:96px;object-fit:contain;filter:drop-shadow(0 0 14px rgba(49,215,237,.28))}
     .atlas-workspace-page .ws-welcome h2{color:#fff;letter-spacing:-.035em}
     .atlas-workspace-page .ws-welcome h2 span{color:#48d8e9}
     .atlas-workspace-page .ws-welcome p{color:#d4e6f7}
@@ -39,9 +39,9 @@
     [data-bs-theme="dark"] .atlas-workspace-page .ws-role strong{background:#344b65;color:#e6f1ff}
     [data-bs-theme="dark"] .atlas-workspace-page .ws-flash{background:linear-gradient(100deg,#203e51,#263b59);color:#d9f4fb}
     @media(max-width:767.98px){
-        .atlas-workspace-page .ws-welcome{padding:1.25rem;min-height:0}
-        .atlas-workspace-page .ws-brand-mark{flex-basis:58px;width:58px;height:65px;padding-right:.8rem}
-        .atlas-workspace-page .ws-brand-mark img{width:48px;height:48px}
+        .atlas-workspace-page .ws-welcome{padding:1.25rem;min-height:0;margin-top:1rem}
+        .atlas-workspace-page .ws-brand-mark{flex-basis:76px;width:76px;height:76px;padding-right:.8rem}
+        .atlas-workspace-page .ws-brand-mark img{width:64px;height:64px}
         .atlas-workspace-page .ws-welcome h2{font-size:1.25rem}
         .atlas-workspace-page .ws-card-inner{gap:1rem;padding:1.25rem}
         .atlas-workspace-page .ws-icon-wrap{flex-basis:76px;width:76px;height:76px;border-radius:19px;font-size:2.3rem}
