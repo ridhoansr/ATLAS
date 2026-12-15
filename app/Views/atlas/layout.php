@@ -193,7 +193,6 @@
                     </li>
                     <?php endif ?>
                     <?php endif ?>
-                    <?php endif ?>
                     <?php if (session()->get('workspace_kode') === 'OFFICE'): ?>
                     <li class="nav-header">MODUL OFFICE</li>
                     <?php if ($bolehMenu('agenda.lihat')): ?>
