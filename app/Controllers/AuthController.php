@@ -77,9 +77,7 @@ class AuthController extends BaseController
         $passwordLama = (string) $this->request->getPost('password_lama');
         $passwordBaru = (string) $this->request->getPost('password_baru');
         if ($passwordLama === '' || $passwordBaru === '') return $json(422, false, 'Password lama dan password baru wajib diisi.');
-        if (mb_strlen($passwordBaru) < 12 || mb_strlen($passwordBaru) > 255) return $json(422, false, 'Password baru harus terdiri dari 12 sampai 255 karakter.');
         if (!password_verify($passwordLama, $pengguna['kata_sandi'])) return $json(422, false, 'Password lama yang Anda masukkan tidak sesuai.');
-        if (password_verify($passwordBaru, $pengguna['kata_sandi'])) return $json(422, false, 'Password baru harus berbeda dari password lama.');
         try {
             $berhasil = (new PenggunaModel())->update($penggunaId, ['kata_sandi'=>password_hash($passwordBaru, PASSWORD_DEFAULT),'diperbarui_pada'=>date('Y-m-d H:i:s')]);
             if (!$berhasil) return $json(500, false, 'Password gagal diperbarui. Silakan coba kembali.');
