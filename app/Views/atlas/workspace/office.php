@@ -138,7 +138,7 @@ $donut = static function (array $bagian, int $total, string $tengah): string {
     </section>
 
     <!-- SECTION 4: INFOBOX SALDO -->
-    <section class="mb-2">
+    <section class="od-info-section mb-2">
         <div class="od-section-label"><i class="bi bi-wallet2"></i> Ringkasan Saldo</div>
         <?php if ($punyaAksesSaving): ?>
         <div class="row g-3">
