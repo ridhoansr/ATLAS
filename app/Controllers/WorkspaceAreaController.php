@@ -35,11 +35,15 @@ class WorkspaceAreaController extends BaseController
         $data['punyaAksesRealisasi'] = $workspaceId > 0 && $hakAkses->boleh($penggunaId, $workspaceId, 'realisasi.lihat');
         $data['punyaAksesSaving'] = $workspaceId > 0 && $hakAkses->boleh($penggunaId, $workspaceId, 'saving.lihat');
 
-        if ($workspaceId > 0) {
-            $ringkasan = (new \App\Libraries\LayananDashboardOffice())->ringkasan($workspaceId, (int) date('Y'));
-            if ($data['punyaAksesAgenda']) $data['ringkasanAgenda'] = $ringkasan['agenda'];
-            if ($data['punyaAksesRealisasi']) $data['ringkasanAnggaran'] = $ringkasan['anggaran'];
-            if ($data['punyaAksesSaving']) $data['ringkasanSaldo'] = $ringkasan['saldo'];
+        if ($workspaceId > 0 && ($data['punyaAksesAgenda'] || $data['punyaAksesRealisasi'] || $data['punyaAksesSaving'])) {
+            try {
+                $ringkasan = (new \App\Libraries\LayananDashboardOffice())->ringkasan($workspaceId, (int) date('Y'));
+                if ($data['punyaAksesAgenda']) $data['ringkasanAgenda'] = $ringkasan['agenda'];
+                if ($data['punyaAksesRealisasi']) $data['ringkasanAnggaran'] = $ringkasan['anggaran'];
+                if ($data['punyaAksesSaving']) $data['ringkasanSaldo'] = $ringkasan['saldo'];
+            } catch (\Throwable $e) {
+                log_message('error', 'Memuat ringkasan dashboard OFFICE gagal: {pesan}', ['pesan' => $e->getMessage()]);
+            }
         }
 
         // Ringkasan tugas hanya ditampilkan kepada pengguna yang memiliki hak akses modul Tugas.
