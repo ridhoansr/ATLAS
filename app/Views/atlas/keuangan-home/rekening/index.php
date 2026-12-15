@@ -158,7 +158,12 @@
     const appFields = document.getElementById('appFields');
     const realFields = document.getElementById('realFields');
     const openingBalance = <?= json_encode((float) $summary['balance']) ?>;
+    const form = document.getElementById('rekonsiliasiForm');
+    const saveStatus = document.getElementById('saveStatus');
     const money = new Intl.NumberFormat('id-ID', {style:'currency', currency:'IDR', maximumFractionDigits:0});
+    let saveTimer = null;
+    let saving = false;
+    let saveAgain = false;
 
     const rupiah = value => money.format(Number.isFinite(value) ? value : 0);
     const sumFields = (container, selector) => {
@@ -174,28 +179,16 @@
         const appTotal = openingBalance + sumFields(appFields, '.app-value');
         const realTotal = sumFields(realFields, '.real-value');
         const difference = realTotal - appTotal;
-
         document.getElementById('appTotalDisplay').textContent = rupiah(appTotal);
         document.getElementById('realTotalDisplay').textContent = rupiah(realTotal);
         document.getElementById('appTotalSummary').textContent = rupiah(appTotal);
         document.getElementById('realTotalSummary').textContent = rupiah(realTotal);
         document.getElementById('differenceDisplay').textContent = rupiah(difference);
-
         const status = document.getElementById('statusDisplay');
-        if (Math.abs(difference) < 0.005) {
-            status.innerHTML = '<span class="badge bg-success">Cocok</span>';
-        } else if (difference > 0) {
-            status.innerHTML = '<span class="badge bg-warning text-dark">Saldo riil lebih besar</span>';
-        } else {
-            status.innerHTML = '<span class="badge bg-danger">Saldo riil lebih kecil</span>';
-        }
+        if (Math.abs(difference) < 0.005) status.innerHTML = '<span class="badge bg-success">Cocok</span>';
+        else if (difference > 0) status.innerHTML = '<span class="badge bg-warning text-dark">Saldo riil lebih besar</span>';
+        else status.innerHTML = '<span class="badge bg-danger">Saldo riil lebih kecil</span>';
     }
-
-    let saveTimer = null;
-    let saving = false;
-    let saveAgain = false;
-    const form = document.getElementById('rekonsiliasiForm');
-    const saveStatus = document.getElementById('saveStatus');
 
     function setSaveStatus(message, state = 'secondary') {
         saveStatus.textContent = message;
@@ -223,14 +216,13 @@
 
     async function simpanOtomatis() {
         if (!dataValid()) {
-            setSaveStatus('Lengkapi nama dan saldo setiap field untuk menyimpan.', 'warning');
+            setSaveStatus('Isi nama rekening dan saldo yang valid untuk menyimpan.', 'warning');
             return;
         }
         if (saving) {
             saveAgain = true;
             return;
         }
-
         saving = true;
         setSaveStatus('Menyimpan...', 'primary');
         try {
@@ -238,7 +230,6 @@
             const hashToken = document.querySelector('meta[name="csrf-hash"]')?.content;
             const data = new FormData(form);
             if (namaToken && hashToken) data.set(namaToken, hashToken);
-
             const response = await fetch(form.action, {
                 method: 'POST',
                 body: data,
@@ -253,7 +244,7 @@
             if (!response.ok || !hasil.berhasil) throw new Error(hasil.pesan || 'Penyimpanan gagal.');
             setSaveStatus('Tersimpan otomatis.', 'success');
         } catch (error) {
-            setSaveStatus(error.message || 'Gagal menyimpan. Periksa koneksi lalu ubah data untuk mencoba kembali.', 'danger');
+            setSaveStatus(error.message || 'Gagal menyimpan. Periksa koneksi.', 'danger');
         } finally {
             saving = false;
             if (saveAgain) {
@@ -307,7 +298,7 @@
         bindRow(col);
         col.querySelector('.saldo-name').focus();
         updateReconciliation();
-        setSaveStatus('Isi nama rekening agar field baru dapat disimpan.', 'warning');
+        setSaveStatus('Field ditambahkan. Isi namanya untuk menyimpan.', 'warning');
     }
 
     bindRows(appFields);
@@ -317,53 +308,6 @@
     form.addEventListener('submit', event => {
         event.preventDefault();
         simpanOtomatis();
-    });
-    updateReconciliation();
-            });
-            row.querySelectorAll('.saldo-value, .saldo-name').forEach(input => {
-                input.addEventListener('input', updateReconciliation);
-            });
-        });
-    }
-
-    function addField(container, type) {
-        if (container.querySelectorAll('.saldo-field').length >= 30) {
-            alert('Maksimal 30 field untuk setiap section.');
-            return;
-        }
-        const isApp = type === 'app';
-        const name = isApp ? 'app_name[]' : 'real_name[]';
-        const value = isApp ? 'app_value[]' : 'real_value[]';
-        const valueClass = isApp ? 'app-value' : 'real-value';
-        const placeholder = isApp ? 'Nama rekening/tempat' : 'Contoh: BRI, BCA, Cash';
-        const col = document.createElement('div');
-        col.className = 'col-md-6 col-xl-4 saldo-field';
-        col.innerHTML = `
-            <div class="saldo-item">
-                <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
-                    <label class="mb-0">Nama Rekening / Tempat</label>
-                    <button type="button" class="btn btn-sm btn-outline-danger remove-field" title="Hapus field"><i class="bi bi-trash"></i></button>
-                </div>
-                <input type="text" class="form-control mb-2 saldo-name" name="${name}" maxlength="40" required placeholder="${placeholder}">
-                <label class="mb-2">Saldo (Rp)</label>
-                <input type="number" step="0.01" class="form-control saldo-value ${valueClass}" name="${value}" value="0" required>
-            </div>`;
-        container.appendChild(col);
-        col.querySelector('.remove-field').addEventListener('click', () => { col.remove(); updateReconciliation(); });
-        col.querySelectorAll('.saldo-value, .saldo-name').forEach(input => input.addEventListener('input', updateReconciliation));
-        col.querySelector('.saldo-name').focus();
-        updateReconciliation();
-    }
-
-    bindRows(appFields);
-    bindRows(realFields);
-    document.getElementById('addAppField').addEventListener('click', () => addField(appFields, 'app'));
-    document.getElementById('addRealField').addEventListener('click', () => addField(realFields, 'real'));
-    document.getElementById('rekonsiliasiForm').addEventListener('submit', event => {
-        if (!appFields.querySelector('.saldo-field') || !realFields.querySelector('.saldo-field')) {
-            event.preventDefault();
-            alert('Setiap section minimal harus memiliki satu field rekening/tempat penyimpanan.');
-        }
     });
     updateReconciliation();
 })();
