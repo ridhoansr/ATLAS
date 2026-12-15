@@ -175,11 +175,11 @@ class WorkspaceAreaController extends BaseController
                 ->where('workspace_id', $workspaceId)->where('dihapus_pada', null)
                 ->orderBy('tenggat_waktu', 'ASC')->get()->getResultArray();
         } else {
-            $kondisi = "t.workspace_id = ? AND t.dihapus_pada IS NULL AND i.dihapus_pada IS NULL
-                AND NOT EXISTS (SELECT 1 FROM item_tugas anak WHERE anak.parent_id = i.id AND anak.dihapus_pada IS NULL)";
             $query = $db->table('item_tugas i')->select('i.id, i.nama_item, i.status, i.persentase_progres, i.tenggat_waktu, t.judul_tugas, p.nama_petugas')
                 ->join('tugas t', 't.id = i.tugas_id')->join('petugas p', 'p.id = i.petugas_id', 'left')
-                ->where($kondisi, null, false)->setBind(['workspace' => $workspaceId]);
+                ->where('t.workspace_id', $workspaceId)->where('t.dihapus_pada', null)
+                ->where('i.dihapus_pada', null)
+                ->where("NOT EXISTS (SELECT 1 FROM item_tugas anak WHERE anak.parent_id = i.id AND anak.dihapus_pada IS NULL)", null, false);
             if ($jenis === 'proses') $query->where('i.status', 'DALAM_PROSES');
             if ($jenis === 'selesai') $query->where('i.status', 'SELESAI');
             if ($jenis === 'terlambat') $query->where('i.status NOT IN (\'SELESAI\',\'DIBATALKAN\')', null, false)->where('i.tenggat_waktu <', date('Y-m-d'));
