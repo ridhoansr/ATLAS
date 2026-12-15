@@ -4,9 +4,8 @@
 <div class="rapor-dashboard">
  <div class="rapor-page-hero">
   <div><div class="rapor-eyebrow">HOME WORKSPACE · PENDIDIKAN</div><h3 class="mb-1 fw-bold">Dashboard Rapor</h3><p class="mb-0 text-secondary">Pantau tren perkembangan nilai dan bandingkan hasil belajar anak.</p></div>
-  <a href="<?= site_url(\'home/rapor/kelola\') ?>" class="btn btn-outline-primary rounded-3 px-3"><i class="bi bi-folder2-open me-1"></i>Kelola Data Rapor</a>
+  <a href="<?= site_url('home/rapor/kelola') ?>" class="btn btn-outline-primary rounded-3 px-3"><i class="bi bi-folder2-open me-1"></i>Kelola Data Rapor</a>
  </div>
- <div class="d-flex justify-content-end mb-3"><a href="<?= site_url('home/rapor/kelola') ?>" class="btn btn-outline-primary rounded-3"><i class="bi bi-folder2-open me-1"></i>Kelola Data Rapor</a></div>
  <section class="mb-4" aria-label="Tren nilai anak">
   <div class="row g-3" id="panelTrenNilaiAnak"><div class="col-12 text-secondary">Memuat tren nilai anak...</div></div>
  </section>
