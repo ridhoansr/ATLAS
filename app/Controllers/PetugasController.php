@@ -99,6 +99,13 @@ class PetugasController extends BaseController
     public function ubahStatus(int $id): ResponseInterface
     {
         $workspaceId = $this->workspaceId();
+        if (!$workspaceId || !(new LayananHakAkses())->boleh(
+            (int) session()->get('pengguna_id'),
+            $workspaceId,
+            'petugas.nonaktifkan'
+        )) {
+            return $this->json(['berhasil' => false, 'pesan' => 'Anda tidak memiliki izin mengubah status petugas.'], 403);
+        }
         $model = new PetugasModel();
         $petugas = $model->where('workspace_id', $workspaceId)->find($id);
         if (!$petugas) return $this->json(['berhasil' => false, 'pesan' => 'Petugas tidak ditemukan.'], 404);
