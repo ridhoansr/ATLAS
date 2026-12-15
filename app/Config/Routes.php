@@ -138,92 +138,92 @@ $routes->get('office/saving/(:segment)/data', 'SavingPublikController::data/$1')
 
     // Modul HOME: keuangan pribadi dan rumah tangga.
     $routes->group('home', ['filter' => 'workspace:HOME'], static function (RouteCollection $routes): void {
-        $routes->get('keuangan', 'KeuanganHomeController::index', ['filter' => 'izin:keuangan.lihat']);
-        $routes->get('keuangan/data', 'KeuanganHomeController::data', ['filter' => 'izin:keuangan.lihat']);
+        $routes->get('keuangan', 'KeuanganHomeController::index', ['filter' => 'izin:keuangan.dashboard.lihat']);
+        $routes->get('keuangan/data', 'KeuanganHomeController::data', ['filter' => 'izin:keuangan.dashboard.lihat']);
         $routes->get('keuangan/transaksi', 'TransaksiKeuanganHomeController::index', ['filter' => 'izin:keuangan.lihat']);
-        $routes->get('keuangan/transaksi/data', 'TransaksiKeuanganHomeController::data', ['filter' => 'izin:keuangan.lihat']);
-        $routes->get('keuangan/transaksi/tambah', 'TransaksiKeuanganHomeController::tambah', ['filter' => 'izin:keuangan.tambah']);
-        $routes->get('keuangan/transaksi/(:num)/edit', 'TransaksiKeuanganHomeController::edit/$1', ['filter' => 'izin:keuangan.ubah']);
-        $routes->get('keuangan/transaksi/rincian/(:num)', 'TransaksiKeuanganHomeController::halamanDetail/$1', ['filter' => 'izin:keuangan.lihat']);
-        $routes->get('keuangan/transaksi/formulir', 'TransaksiKeuanganHomeController::formulir', ['filter' => 'izin:keuangan.tambah']);
-        $routes->get('keuangan/transaksi/detail/(:num)', 'TransaksiKeuanganHomeController::detail/$1', ['filter' => 'izin:keuangan.lihat']);
-        $routes->get('keuangan/transaksi/bukti/(:num)', 'TransaksiKeuanganHomeController::bukti/$1', ['filter' => 'izin:keuangan.lihat']);
-        $routes->post('keuangan/transaksi/simpan', 'TransaksiKeuanganHomeController::simpan', ['filter' => 'izin:keuangan.tambah']);
-        $routes->post('keuangan/transaksi/hapus/(:num)', 'TransaksiKeuanganHomeController::hapus/$1', ['filter' => 'izin:keuangan.hapus']);
-        $routes->get('keuangan/kategori', 'KategoriKeuanganHomeController::index', ['filter' => 'izin:keuangan.lihat']);
-        $routes->get('keuangan/kategori/data', 'KategoriKeuanganHomeController::data', ['filter' => 'izin:keuangan.lihat']);
-        $routes->post('keuangan/kategori/simpan', 'KategoriKeuanganHomeController::simpanKategori', ['filter' => 'izin:keuangan.ubah']);
-        $routes->post('keuangan/subkategori/simpan', 'KategoriKeuanganHomeController::simpanSubkategori', ['filter' => 'izin:keuangan.ubah']);
-        $routes->post('keuangan/master/status/(:segment)/(:num)', 'KategoriKeuanganHomeController::status/$1/$2', ['filter' => 'izin:keuangan.ubah']);
+        $routes->get('keuangan/transaksi/data', 'TransaksiKeuanganHomeController::data', ['filter' => 'izin:keuangan.transaksi.lihat']);
+        $routes->get('keuangan/transaksi/tambah', 'TransaksiKeuanganHomeController::tambah', ['filter' => 'izin:keuangan.transaksi.tambah']);
+        $routes->get('keuangan/transaksi/(:num)/edit', 'TransaksiKeuanganHomeController::edit/$1', ['filter' => 'izin:keuangan.transaksi.lihat']);
+        $routes->get('keuangan/transaksi/rincian/(:num)', 'TransaksiKeuanganHomeController::halamanDetail/$1', ['filter' => 'izin:keuangan.transaksi.lihat']);
+        $routes->get('keuangan/transaksi/formulir', 'TransaksiKeuanganHomeController::formulir', ['filter' => 'izin:keuangan.transaksi.tambah']);
+        $routes->get('keuangan/transaksi/detail/(:num)', 'TransaksiKeuanganHomeController::detail/$1', ['filter' => 'izin:keuangan.transaksi.lihat']);
+        $routes->get('keuangan/transaksi/bukti/(:num)', 'TransaksiKeuanganHomeController::bukti/$1', ['filter' => 'izin:keuangan.transaksi.lihat']);
+        $routes->post('keuangan/transaksi/simpan', 'TransaksiKeuanganHomeController::simpan', ['filter' => 'izin:keuangan.transaksi.tambah']);
+        $routes->post('keuangan/transaksi/hapus/(:num)', 'TransaksiKeuanganHomeController::hapus/$1', ['filter' => 'izin:keuangan.transaksi.hapus']);
+        $routes->get('keuangan/kategori', 'KategoriKeuanganHomeController::index', ['filter' => 'izin:keuangan.kategori.lihat']);
+        $routes->get('keuangan/kategori/data', 'KategoriKeuanganHomeController::data', ['filter' => 'izin:keuangan.kategori.lihat']);
+        $routes->post('keuangan/kategori/simpan', 'KategoriKeuanganHomeController::simpanKategori', ['filter' => 'izin:keuangan.kategori.ubah']);
+        $routes->post('keuangan/subkategori/simpan', 'KategoriKeuanganHomeController::simpanSubkategori', ['filter' => 'izin:keuangan.kategori.ubah']);
+        $routes->post('keuangan/master/status/(:segment)/(:num)', 'KategoriKeuanganHomeController::status/$1/$2', ['filter' => 'izin:keuangan.kategori.ubah']);
 
         // Modul Saku Baiman HOME: terintegrasi dengan autentikasi dan hak akses ATLAS.
-        $routes->get('saku-baiman', 'DashboardKeuanganController::index', ['filter' => 'izin:keuangan.lihat']);
+        $routes->get('saku-baiman', 'DashboardKeuanganController::index', ['filter' => 'izin:keuangan.dashboard.lihat']);
 
         // Transaksi.
-        $routes->get('saku-baiman/transaksi', 'TransaksiKeuanganController::index', ['filter' => 'izin:keuangan.lihat']);
-        $routes->get('saku-baiman/transaksi/tambah', 'TransaksiKeuanganController::create', ['filter' => 'izin:keuangan.tambah']);
-        $routes->get('saku-baiman/transaksi/(:num)/edit', 'TransaksiKeuanganController::edit/$1', ['filter' => 'izin:keuangan.ubah']);
-        $routes->get('saku-baiman/transaksi/(:num)', 'TransaksiKeuanganController::show/$1', ['filter' => 'izin:keuangan.lihat']);
-        $routes->get('saku-baiman/transaksi/(:num)/bukti', 'TransaksiKeuanganController::receipt/$1', ['filter' => 'izin:keuangan.lihat']);
-        $routes->post('saku-baiman/transaksi', 'TransaksiKeuanganController::store', ['filter' => 'izin:keuangan.tambah']);
-        $routes->post('saku-baiman/transaksi/(:num)', 'TransaksiKeuanganController::update/$1', ['filter' => 'izin:keuangan.ubah']);
-        $routes->post('saku-baiman/transaksi/(:num)/hapus', 'TransaksiKeuanganController::delete/$1', ['filter' => 'izin:keuangan.hapus']);
-        $routes->post('saku-baiman/transaksi/(:num)/batalkan', 'TransaksiKeuanganController::cancelRecurring/$1', ['filter' => 'izin:keuangan.ubah']);
+        $routes->get('saku-baiman/transaksi', 'TransaksiKeuanganController::index', ['filter' => 'izin:keuangan.transaksi.lihat']);
+        $routes->get('saku-baiman/transaksi/tambah', 'TransaksiKeuanganController::create', ['filter' => 'izin:keuangan.transaksi.tambah']);
+        $routes->get('saku-baiman/transaksi/(:num)/edit', 'TransaksiKeuanganController::edit/$1', ['filter' => 'izin:keuangan.transaksi.ubah']);
+        $routes->get('saku-baiman/transaksi/(:num)', 'TransaksiKeuanganController::show/$1', ['filter' => 'izin:keuangan.transaksi.lihat']);
+        $routes->get('saku-baiman/transaksi/(:num)/bukti', 'TransaksiKeuanganController::receipt/$1', ['filter' => 'izin:keuangan.transaksi.lihat']);
+        $routes->post('saku-baiman/transaksi', 'TransaksiKeuanganController::store', ['filter' => 'izin:keuangan.transaksi.tambah']);
+        $routes->post('saku-baiman/transaksi/(:num)', 'TransaksiKeuanganController::update/$1', ['filter' => 'izin:keuangan.transaksi.ubah']);
+        $routes->post('saku-baiman/transaksi/(:num)/hapus', 'TransaksiKeuanganController::delete/$1', ['filter' => 'izin:keuangan.transaksi.hapus']);
+        $routes->post('saku-baiman/transaksi/(:num)/batalkan', 'TransaksiKeuanganController::cancelRecurring/$1', ['filter' => 'izin:keuangan.transaksi.batalkan']);
 
         // Kategori dan subkategori.
-        $routes->get('saku-baiman/kategori', 'KategoriKeuanganController::index', ['filter' => 'izin:keuangan.lihat']);
-        $routes->post('saku-baiman/kategori', 'KategoriKeuanganController::storeCategory', ['filter' => 'izin:keuangan.ubah']);
-        $routes->post('saku-baiman/kategori/(:num)/ubah', 'KategoriKeuanganController::updateCategory/$1', ['filter' => 'izin:keuangan.ubah']);
-        $routes->post('saku-baiman/kategori/(:num)/hapus', 'KategoriKeuanganController::deleteCategory/$1', ['filter' => 'izin:keuangan.hapus']);
-        $routes->post('saku-baiman/kategori/(:num)/status', 'KategoriKeuanganController::toggleCategory/$1', ['filter' => 'izin:keuangan.ubah']);
-        $routes->post('saku-baiman/subkategori', 'KategoriKeuanganController::storeSubcategory', ['filter' => 'izin:keuangan.ubah']);
-        $routes->post('saku-baiman/subkategori/(:num)/ubah', 'KategoriKeuanganController::updateSubcategory/$1', ['filter' => 'izin:keuangan.ubah']);
-        $routes->post('saku-baiman/subkategori/(:num)/hapus', 'KategoriKeuanganController::deleteSubcategory/$1', ['filter' => 'izin:keuangan.hapus']);
-        $routes->post('saku-baiman/subkategori/(:num)/status', 'KategoriKeuanganController::toggleSubcategory/$1', ['filter' => 'izin:keuangan.ubah']);
+        $routes->get('saku-baiman/kategori', 'KategoriKeuanganController::index', ['filter' => 'izin:keuangan.kategori.lihat']);
+        $routes->post('saku-baiman/kategori', 'KategoriKeuanganController::storeCategory', ['filter' => 'izin:keuangan.kategori.tambah']);
+        $routes->post('saku-baiman/kategori/(:num)/ubah', 'KategoriKeuanganController::updateCategory/$1', ['filter' => 'izin:keuangan.kategori.ubah']);
+        $routes->post('saku-baiman/kategori/(:num)/hapus', 'KategoriKeuanganController::deleteCategory/$1', ['filter' => 'izin:keuangan.kategori.hapus']);
+        $routes->post('saku-baiman/kategori/(:num)/status', 'KategoriKeuanganController::toggleCategory/$1', ['filter' => 'izin:keuangan.kategori.status']);
+        $routes->post('saku-baiman/subkategori', 'KategoriKeuanganController::storeSubcategory', ['filter' => 'izin:keuangan.kategori.tambah']);
+        $routes->post('saku-baiman/subkategori/(:num)/ubah', 'KategoriKeuanganController::updateSubcategory/$1', ['filter' => 'izin:keuangan.kategori.ubah']);
+        $routes->post('saku-baiman/subkategori/(:num)/hapus', 'KategoriKeuanganController::deleteSubcategory/$1', ['filter' => 'izin:keuangan.kategori.hapus']);
+        $routes->post('saku-baiman/subkategori/(:num)/status', 'KategoriKeuanganController::toggleSubcategory/$1', ['filter' => 'izin:keuangan.kategori.status']);
 
         // Anggaran dan tabungan.
-        $routes->get('saku-baiman/anggaran', 'AnggaranKeuanganController::index', ['filter' => 'izin:keuangan.lihat']);
-        $routes->post('saku-baiman/anggaran', 'AnggaranKeuanganController::store', ['filter' => 'izin:keuangan.ubah']);
-        $routes->get('saku-baiman/tabungan', 'TabunganKeuanganController::index', ['filter' => 'izin:keuangan.lihat']);
-        $routes->post('saku-baiman/tabungan', 'TabunganKeuanganController::store', ['filter' => 'izin:keuangan.tambah']);
-        $routes->post('saku-baiman/tabungan/(:num)', 'TabunganKeuanganController::update/$1', ['filter' => 'izin:keuangan.ubah']);
-        $routes->post('saku-baiman/tabungan/(:num)/hapus', 'TabunganKeuanganController::delete/$1', ['filter' => 'izin:keuangan.hapus']);
+        $routes->get('saku-baiman/anggaran', 'AnggaranKeuanganController::index', ['filter' => 'izin:keuangan.anggaran.lihat']);
+        $routes->post('saku-baiman/anggaran', 'AnggaranKeuanganController::store', ['filter' => 'izin:keuangan.anggaran.ubah']);
+        $routes->get('saku-baiman/tabungan', 'TabunganKeuanganController::index', ['filter' => 'izin:keuangan.tabungan.lihat']);
+        $routes->post('saku-baiman/tabungan', 'TabunganKeuanganController::store', ['filter' => 'izin:keuangan.tabungan.tambah']);
+        $routes->post('saku-baiman/tabungan/(:num)', 'TabunganKeuanganController::update/$1', ['filter' => 'izin:keuangan.tabungan.ubah']);
+        $routes->post('saku-baiman/tabungan/(:num)/hapus', 'TabunganKeuanganController::delete/$1', ['filter' => 'izin:keuangan.tabungan.hapus']);
 
         // Pemasukan dan pengeluaran tetap.
-        $routes->get('saku-baiman/pemasukan-tetap', 'PemasukanTetapController::index', ['filter' => 'izin:keuangan.lihat']);
-        $routes->post('saku-baiman/pemasukan-tetap', 'PemasukanTetapController::store', ['filter' => 'izin:keuangan.tambah']);
-        $routes->post('saku-baiman/pemasukan-tetap/(:num)', 'PemasukanTetapController::update/$1', ['filter' => 'izin:keuangan.ubah']);
-        $routes->post('saku-baiman/pemasukan-tetap/(:num)/status', 'PemasukanTetapController::toggle/$1', ['filter' => 'izin:keuangan.ubah']);
-        $routes->post('saku-baiman/pemasukan-tetap/(:num)/hapus', 'PemasukanTetapController::delete/$1', ['filter' => 'izin:keuangan.hapus']);
-        $routes->post('saku-baiman/pemasukan-tetap/penerimaan/(:num)', 'PemasukanTetapController::receive/$1', ['filter' => 'izin:keuangan.tambah']);
-        $routes->post('saku-baiman/pemasukan-tetap/penerimaan/(:num)/batal', 'PemasukanTetapController::cancelReceipt/$1', ['filter' => 'izin:keuangan.ubah']);
-        $routes->get('saku-baiman/pengeluaran-tetap', 'PengeluaranTetapController::index', ['filter' => 'izin:keuangan.lihat']);
-        $routes->post('saku-baiman/pengeluaran-tetap', 'PengeluaranTetapController::store', ['filter' => 'izin:keuangan.tambah']);
-        $routes->post('saku-baiman/pengeluaran-tetap/(:num)', 'PengeluaranTetapController::update/$1', ['filter' => 'izin:keuangan.ubah']);
-        $routes->post('saku-baiman/pengeluaran-tetap/(:num)/status', 'PengeluaranTetapController::toggle/$1', ['filter' => 'izin:keuangan.ubah']);
-        $routes->post('saku-baiman/pengeluaran-tetap/(:num)/hapus', 'PengeluaranTetapController::delete/$1', ['filter' => 'izin:keuangan.hapus']);
-        $routes->post('saku-baiman/pengeluaran-tetap/pembayaran/(:num)', 'PengeluaranTetapController::pay/$1', ['filter' => 'izin:keuangan.tambah']);
-        $routes->post('saku-baiman/pengeluaran-tetap/pembayaran/(:num)/batal', 'PengeluaranTetapController::cancelPayment/$1', ['filter' => 'izin:keuangan.ubah']);
+        $routes->get('saku-baiman/pemasukan-tetap', 'PemasukanTetapController::index', ['filter' => 'izin:keuangan.pemasukan_tetap.lihat']);
+        $routes->post('saku-baiman/pemasukan-tetap', 'PemasukanTetapController::store', ['filter' => 'izin:keuangan.pemasukan_tetap.tambah']);
+        $routes->post('saku-baiman/pemasukan-tetap/(:num)', 'PemasukanTetapController::update/$1', ['filter' => 'izin:keuangan.pemasukan_tetap.ubah']);
+        $routes->post('saku-baiman/pemasukan-tetap/(:num)/status', 'PemasukanTetapController::toggle/$1', ['filter' => 'izin:keuangan.pemasukan_tetap.ubah']);
+        $routes->post('saku-baiman/pemasukan-tetap/(:num)/hapus', 'PemasukanTetapController::delete/$1', ['filter' => 'izin:keuangan.pemasukan_tetap.hapus']);
+        $routes->post('saku-baiman/pemasukan-tetap/penerimaan/(:num)', 'PemasukanTetapController::receive/$1', ['filter' => 'izin:keuangan.pemasukan_tetap.terima']);
+        $routes->post('saku-baiman/pemasukan-tetap/penerimaan/(:num)/batal', 'PemasukanTetapController::cancelReceipt/$1', ['filter' => 'izin:keuangan.pemasukan_tetap.batalkan_penerimaan']);
+        $routes->get('saku-baiman/pengeluaran-tetap', 'PengeluaranTetapController::index', ['filter' => 'izin:keuangan.pengeluaran_tetap.lihat']);
+        $routes->post('saku-baiman/pengeluaran-tetap', 'PengeluaranTetapController::store', ['filter' => 'izin:keuangan.pengeluaran_tetap.tambah']);
+        $routes->post('saku-baiman/pengeluaran-tetap/(:num)', 'PengeluaranTetapController::update/$1', ['filter' => 'izin:keuangan.pengeluaran_tetap.ubah']);
+        $routes->post('saku-baiman/pengeluaran-tetap/(:num)/status', 'PengeluaranTetapController::toggle/$1', ['filter' => 'izin:keuangan.pengeluaran_tetap.ubah']);
+        $routes->post('saku-baiman/pengeluaran-tetap/(:num)/hapus', 'PengeluaranTetapController::delete/$1', ['filter' => 'izin:keuangan.pengeluaran_tetap.hapus']);
+        $routes->post('saku-baiman/pengeluaran-tetap/pembayaran/(:num)', 'PengeluaranTetapController::pay/$1', ['filter' => 'izin:keuangan.pengeluaran_tetap.bayar']);
+        $routes->post('saku-baiman/pengeluaran-tetap/pembayaran/(:num)/batal', 'PengeluaranTetapController::cancelPayment/$1', ['filter' => 'izin:keuangan.pengeluaran_tetap.batalkan_pembayaran']);
 
         // Rekening dan rekonsiliasi saldo.
-        $routes->get('saku-baiman/rekening', 'RekeningKeuanganController::index', ['filter' => 'izin:keuangan.lihat']);
-        $routes->post('saku-baiman/rekening', 'RekeningKeuanganController::save', ['filter' => 'izin:keuangan.ubah']);
-        $routes->post('saku-baiman/rekening/rekonsiliasi', 'RekeningKeuanganController::saveReconciliation', ['filter' => 'izin:keuangan.ubah']);
-        $routes->get('saku-baiman/rekening/rekonsiliasi/detail', 'RekonsiliasiKeuanganController::index', ['filter' => 'izin:keuangan.lihat']);
-        $routes->post('saku-baiman/rekening/rekonsiliasi/detail', 'RekonsiliasiKeuanganController::store', ['filter' => 'izin:keuangan.ubah']);
+        $routes->get('saku-baiman/rekening', 'RekeningKeuanganController::index', ['filter' => 'izin:keuangan.rekening.lihat']);
+        $routes->post('saku-baiman/rekening', 'RekeningKeuanganController::save', ['filter' => 'izin:keuangan.rekening.ubah']);
+        $routes->post('saku-baiman/rekening/rekonsiliasi', 'RekeningKeuanganController::saveReconciliation', ['filter' => 'izin:keuangan.rekening.ubah']);
+        $routes->get('saku-baiman/rekening/rekonsiliasi/detail', 'RekonsiliasiKeuanganController::index', ['filter' => 'izin:keuangan.rekening.rekonsiliasi.lihat']);
+        $routes->post('saku-baiman/rekening/rekonsiliasi/detail', 'RekonsiliasiKeuanganController::store', ['filter' => 'izin:keuangan.rekening.rekonsiliasi.ubah']);
 
         // Penutupan buku.
-        $routes->get('saku-baiman/penutupan-buku', 'PenutupanBukuController::index', ['filter' => 'izin:keuangan.lihat']);
-        $routes->post('saku-baiman/penutupan-buku/tutup', 'PenutupanBukuController::close', ['filter' => 'izin:keuangan.ubah']);
-        $routes->post('saku-baiman/penutupan-buku/buka-kembali', 'PenutupanBukuController::reopen', ['filter' => 'izin:keuangan.ubah']);
+        $routes->get('saku-baiman/penutupan-buku', 'PenutupanBukuController::index', ['filter' => 'izin:keuangan.penutupan.lihat']);
+        $routes->post('saku-baiman/penutupan-buku/tutup', 'PenutupanBukuController::close', ['filter' => 'izin:keuangan.penutupan.tutup']);
+        $routes->post('saku-baiman/penutupan-buku/buka-kembali', 'PenutupanBukuController::reopen', ['filter' => 'izin:keuangan.penutupan.buka_kembali']);
 
         // Laporan.
-        $routes->get('saku-baiman/laporan', 'LaporanKeuanganController::monthly', ['filter' => 'izin:keuangan.lihat']);
-        $routes->get('saku-baiman/laporan/tahunan', 'LaporanKeuanganController::annual', ['filter' => 'izin:keuangan.lihat']);
-        $routes->get('saku-baiman/laporan/pdf', 'LaporanKeuanganController::exportPdf', ['filter' => 'izin:keuangan.lihat']);
-        $routes->get('saku-baiman/laporan/excel', 'LaporanKeuanganController::exportXlsx', ['filter' => 'izin:keuangan.lihat']);
-        $routes->get('saku-baiman/laporan/tahunan/pdf', 'LaporanKeuanganController::exportAnnualPdf', ['filter' => 'izin:keuangan.lihat']);
-        $routes->get('saku-baiman/laporan/tahunan/excel', 'LaporanKeuanganController::exportAnnualXlsx', ['filter' => 'izin:keuangan.lihat']);
+        $routes->get('saku-baiman/laporan', 'LaporanKeuanganController::monthly', ['filter' => 'izin:keuangan.laporan.lihat']);
+        $routes->get('saku-baiman/laporan/tahunan', 'LaporanKeuanganController::annual', ['filter' => 'izin:keuangan.laporan.lihat']);
+        $routes->get('saku-baiman/laporan/pdf', 'LaporanKeuanganController::exportPdf', ['filter' => 'izin:keuangan.laporan.ekspor_pdf']);
+        $routes->get('saku-baiman/laporan/excel', 'LaporanKeuanganController::exportXlsx', ['filter' => 'izin:keuangan.laporan.ekspor_excel']);
+        $routes->get('saku-baiman/laporan/tahunan/pdf', 'LaporanKeuanganController::exportAnnualPdf', ['filter' => 'izin:keuangan.laporan.ekspor_pdf']);
+        $routes->get('saku-baiman/laporan/tahunan/excel', 'LaporanKeuanganController::exportAnnualXlsx', ['filter' => 'izin:keuangan.laporan.ekspor_excel']);
 
         // Rekap publik memakai kata sandi tersendiri, tanpa login workspace.
         // Rute rekap ditempatkan di luar grup HOME pada bagian rute publik.
@@ -238,20 +238,20 @@ $routes->get('office/saving/(:segment)/data', 'SavingPublikController::data/$1')
         $routes->get('rapor/sekolah/(:num)/kelas', 'RaporAnakController::kelas/$1', ['filter' => 'izin:rapor.lihat']);
         $routes->get('rapor/sekolah/(:num)/data', 'RaporAnakController::dataSekolah/$1', ['filter' => 'izin:rapor.lihat']);
         $routes->get('rapor/anak/(:num)/riwayat', 'RaporAnakController::riwayatAnak/$1', ['filter' => 'izin:rapor.lihat']);
-        $routes->get('rapor/riwayat/(:num)/nilai', 'RaporAnakController::nilai/$1', ['filter' => 'izin:rapor.lihat']);
-        $routes->post('rapor/anak/simpan', 'RaporAnakController::simpanAnak', ['filter' => 'izin:rapor.tambah,rapor.ubah']);
-        $routes->post('rapor/(:segment)/(:num)/status', 'RaporAnakController::ubahStatus/$1/$2', ['filter' => 'izin:rapor.ubah,rapor.hapus']);
-        $routes->post('rapor/sekolah/simpan', 'RaporAnakController::simpanSekolah', ['filter' => 'izin:rapor.tambah,rapor.ubah']);
-        $routes->post('rapor/kelas/simpan', 'RaporAnakController::simpanKelas', ['filter' => 'izin:rapor.tambah,rapor.ubah']);
-        $routes->post('rapor/mata-pelajaran/simpan', 'RaporAnakController::simpanMataPelajaran', ['filter' => 'izin:rapor.tambah,rapor.ubah']);
-        $routes->post('rapor/tahun-ajaran/simpan', 'RaporAnakController::simpanTahunAjaran', ['filter' => 'izin:rapor.tambah,rapor.ubah']);
-        $routes->post('rapor/riwayat/simpan', 'RaporAnakController::simpanRiwayat', ['filter' => 'izin:rapor.tambah']);
-        $routes->post('rapor/riwayat/(:num)/nilai', 'RaporAnakController::simpanNilai/$1', ['filter' => 'izin:rapor.ubah']);
+        $routes->get('rapor/riwayat/(:num)/nilai', 'RaporAnakController::nilai/$1', ['filter' => 'izin:rapor.nilai.lihat']);
+        $routes->post('rapor/anak/simpan', 'RaporAnakController::simpanAnak', ['filter' => 'izin:rapor.anak.tambah,rapor.anak.ubah']);
+        $routes->post('rapor/(:segment)/(:num)/status', 'RaporAnakController::ubahStatus/$1/$2', ['filter' => 'izin:rapor.status']);
+        $routes->post('rapor/sekolah/simpan', 'RaporAnakController::simpanSekolah', ['filter' => 'izin:rapor.sekolah.tambah,rapor.sekolah.ubah']);
+        $routes->post('rapor/kelas/simpan', 'RaporAnakController::simpanKelas', ['filter' => 'izin:rapor.kelas.tambah,rapor.kelas.ubah']);
+        $routes->post('rapor/mata-pelajaran/simpan', 'RaporAnakController::simpanMataPelajaran', ['filter' => 'izin:rapor.mata_pelajaran.tambah,rapor.mata_pelajaran.ubah']);
+        $routes->post('rapor/tahun-ajaran/simpan', 'RaporAnakController::simpanTahunAjaran', ['filter' => 'izin:rapor.tahun_ajaran.tambah,rapor.tahun_ajaran.ubah']);
+        $routes->post('rapor/riwayat/simpan', 'RaporAnakController::simpanRiwayat', ['filter' => 'izin:rapor.nilai.ubah']);
+        $routes->post('rapor/riwayat/(:num)/nilai', 'RaporAnakController::simpanNilai/$1', ['filter' => 'izin:rapor.nilai.ubah']);
 
         // Modul Daftar Belanja Bulanan HOME hasil adaptasi Saku Baiman.
         $routes->get('daftar-belanja', 'DaftarBelanjaHomeController::index', ['filter' => 'izin:belanja.lihat']);
-        $routes->post('daftar-belanja/buka-kunci', 'DaftarBelanjaHomeController::bukaKunci', ['filter' => 'izin:belanja.ubah']);
-        $routes->post('daftar-belanja/kunci', 'DaftarBelanjaHomeController::kunci', ['filter' => 'izin:belanja.ubah']);
+        $routes->post('daftar-belanja/buka-kunci', 'DaftarBelanjaHomeController::bukaKunci', ['filter' => 'izin:belanja.buka_kunci']);
+        $routes->post('daftar-belanja/kunci', 'DaftarBelanjaHomeController::kunci', ['filter' => 'izin:belanja.kunci']);
         $routes->post('daftar-belanja/status/(:num)', 'DaftarBelanjaHomeController::status/$1', ['filter' => 'izin:belanja.ubah']);
         $routes->post('daftar-belanja/item/(:num)', 'DaftarBelanjaHomeController::ubahItem/$1', ['filter' => 'izin:belanja.ubah']);
         $routes->post('daftar-belanja/produk/simpan', 'DaftarBelanjaHomeController::simpanProduk', ['filter' => 'izin:belanja.tambah,belanja.ubah']);
