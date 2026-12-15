@@ -52,7 +52,7 @@ $routes->group('', ['filter' => 'autentikasi'], static function (RouteCollection
         $routes->post('agenda/jenis/(:num)/hapus', 'JenisAgendaController::hapus/$1', ['filter' => 'izin:agenda.jenis.hapus']);
         $routes->post('agenda/jenis/(:num)/status', 'JenisAgendaController::ubahStatus/$1', ['filter' => 'izin:agenda.jenis.ubah']);
 
-        // Modul Agenda OFFICE.
+        $routes->get('dashboard/agenda/(:segment)', 'WorkspaceAreaController::daftarAgendaDashboard/$1', ['filter' => 'izin:agenda.lihat']);\n\n        // Modul Agenda OFFICE.
         $routes->get('agenda/arsip', 'AgendaController::arsip', ['filter' => 'izin:agenda.arsip.lihat']);
         $routes->get('agenda/arsip/data', 'AgendaController::dataArsip', ['filter' => 'izin:agenda.arsip.lihat']);
         $routes->post('agenda/arsip/(:num)/pulihkan', 'AgendaController::pulihkan/$1', ['filter' => 'izin:agenda.arsip.pulihkan']);
