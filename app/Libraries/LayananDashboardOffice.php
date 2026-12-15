@@ -97,7 +97,7 @@ class LayananDashboardOffice
                 ->where('a.workspace_id', $workspaceId)
                 ->where('a.status_agenda', 'SELESAI')
                 ->where('a.dihapus_pada', null)
-                ->orderBy('a.tanggal_mulai', 'DESC')->limit(100)->get()->getResultArray(),
+                ->orderBy('a.tanggal_mulai', 'DESC')->get()->getResultArray(),
             default => throw new RuntimeException('Jenis daftar agenda tidak valid.'),
         };
     }
