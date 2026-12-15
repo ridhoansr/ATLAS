@@ -1,4 +1,4 @@
-<?= $this->extend('layout') ?>
+<?= $this->extend('atlas/layout') ?>
 <?= $this->section('content') ?>
 <style>
     .saldo-section{border:1px solid #e5ebf3;border-radius:18px;background:#fff;padding:20px}
@@ -136,7 +136,7 @@
                         <span class="badge bg-danger">Saldo riil lebih kecil</span>
                     <?php endif ?>
                 </div>
-                <div class="small muted mt-2" id="differenceDescription">Selisih = Total Saldo Riil − Total Saldo Aplikasi</div>
+                <div class="small muted mt-2" id="differenceDescription">Selisih = Total Saldo Riil 聛6脫1 Total Saldo Aplikasi</div>
             </div>
             <div class="text-end">
                 <div class="small muted">Total Saldo Aplikasi</div>
