@@ -117,7 +117,7 @@ class PemasukanTetapController extends SakuBaimanController
             ->get()
             ->getResultArray();
 
-        return view('recurring_income/index', [
+        return view('atlas/keuangan-home/recurring_income/index', [
             'title' => 'Pemasukan Tetap',
             'activeMenu' => 'recurring_income',
             'masters' => $masters,
