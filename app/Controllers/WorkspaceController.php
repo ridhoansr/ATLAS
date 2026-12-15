@@ -1,6 +1,8 @@
 <?php
 
-namespace App\Controllers;
+namespace App\\Controllers;
+
+use App\\Models\\PenggunaModel;
 
 class WorkspaceController extends BaseController
 {
@@ -18,22 +20,51 @@ class WorkspaceController extends BaseController
         return view('atlas/workspace/pilih', ['judul' => 'Pilih Workspace', 'workspace' => $workspace]);
     }
 
-    public function pilih()
+    private function aksesWorkspace(int $workspaceId): ?array
     {
-        $workspaceId = (int) $this->request->getPost('workspace_id');
-
-        $akses = db_connect()->table('pengguna_workspace')
-            ->select('workspace.id, workspace.kode_workspace, workspace.nama_workspace')
+        return db_connect()->table('pengguna_workspace')
+            ->select('workspace.id, workspace.kode_workspace, workspace.nama_workspace, workspace.kode_workspace')
             ->join('workspace', 'workspace.id = pengguna_workspace.workspace_id')
-            ->where('pengguna_workspace.pengguna_id', session()->get('pengguna_id'))
+            ->where('pengguna_workspace.pengguna_id', (int) session()->get('pengguna_id'))
             ->where('pengguna_workspace.workspace_id', $workspaceId)
             ->where('workspace.status_aktif', 1)
-            ->get()->getRowArray();
+            ->get()->getRowArray() ?: null;
+    }
 
-        if (! $akses) {
-            return redirect()->to(site_url('workspace'))->with('pesan_gagal', 'Anda tidak memiliki akses ke workspace tersebut.');
+    private function verifikasiPinHome(): ?\CodeIgniter\\HTTP\\RedirectResponse
+    {
+        $penggunaId = (int) session()->get('pengguna_id');
+        $pengguna = (new PenggunaModel())->find($penggunaId);
+        if (! $pengguna || empty($pengguna['pin_home_hash'])) {
+            return redirect()->to(site_url('workspace'))->with('pesan_gagal', 'PIN Home belum diatur. Atur PIN melalui menu profil terlebih dahulu.');
         }
 
+        $db = db_connect();
+        if (! empty($pengguna['pin_home_diblokir_sampai']) && strtotime($pengguna['pin_home_diblokir_sampai']) > time()) {
+            return redirect()->to(site_url('workspace'))->with('pesan_gagal', 'Percobaan PIN terlalu banyak. Coba kembali setelah masa penguncian berakhir.');
+        }
+
+        $pin = (string) $this->request->getPost('pin_home');
+        if (! preg_match('/^[0-9]{6}$/', $pin) || ! password_verify($pin, $pengguna['pin_home_hash'])) {
+            $gagal = (int) ($pengguna['pin_home_gagal'] ?? 0) + 1;
+            $data = ['pin_home_gagal' => $gagal];
+            if ($gagal >= 5) {
+                $data['pin_home_gagal'] = 0;
+                $data['pin_home_diblokir_sampai'] = date('Y-m-d H:i:s', time() + 300);
+            }
+            $db->table('pengguna')->where('id', $penggunaId)->update($data);
+            return redirect()->to(site_url('workspace'))->with('pesan_gagal', 'PIN Home tidak sesuai. Periksa kembali PIN Anda.');
+        }
+
+        $db->table('pengguna')->where('id', $penggunaId)->update([
+            'pin_home_gagal' => 0,
+            'pin_home_diblokir_sampai' => null,
+        ]);
+        return null;
+    }
+
+    private function aktifkanWorkspace(array $akses, string $pesan)
+    {
         session()->regenerate(true);
         session()->set([
             'workspace_id' => (int) $akses['id'],
@@ -42,14 +73,27 @@ class WorkspaceController extends BaseController
         ]);
 
         return redirect()->to(site_url($akses['kode_workspace'] === 'HOME' ? 'home' : 'office'))
-            ->with('pesan_sukses', 'Workspace berhasil dipilih.');
+            ->with('pesan_sukses', $pesan);
+    }
+
+    public function pilih()
+    {
+        $akses = $this->aksesWorkspace((int) $this->request->getPost('workspace_id'));
+        if (! $akses) {
+            return redirect()->to(site_url('workspace'))->with('pesan_gagal', 'Anda tidak memiliki akses ke workspace tersebut.');
+        }
+
+        if ($akses['kode_workspace'] === 'HOME' && ($tolak = $this->verifikasiPinHome())) {
+            return $tolak;
+        }
+
+        return $this->aktifkanWorkspace($akses, 'Workspace berhasil dipilih.');
     }
 
     public function ganti()
     {
-        $workspaceSaatIni = session()->get('workspace_kode');
+        $workspaceSaatIni = strtoupper((string) session()->get('workspace_kode'));
         $workspaceTujuan = $workspaceSaatIni === 'OFFICE' ? 'HOME' : 'OFFICE';
-
         $akses = db_connect()->table('pengguna_workspace')
             ->select('workspace.id, workspace.kode_workspace, workspace.nama_workspace')
             ->join('workspace', 'workspace.id = pengguna_workspace.workspace_id')
@@ -59,17 +103,19 @@ class WorkspaceController extends BaseController
             ->get()->getRowArray();
 
         if (! $akses) {
-            return redirect()->back()->with('pesan_gagal', 'Anda tidak memiliki akses ke workspace tujuan.');
+            return redirect()->to(site_url('workspace'))->with('pesan_gagal', 'Anda tidak memiliki akses ke workspace tujuan.');
         }
 
-        session()->regenerate(true);
-        session()->set([
-            'workspace_id' => (int) $akses['id'],
-            'workspace_kode' => $akses['kode_workspace'],
-            'workspace_nama' => $akses['nama_workspace'],
-        ]);
+        if ($workspaceTujuan === 'HOME' && ($tolak = $this->verifikasiPinHome())) {
+            return redirect()->back()->with('pesan_gagal', $tolak->getSession()->getFlashdata('pesan_gagal'));
+        }
 
-        return redirect()->to(site_url($akses['kode_workspace'] === 'HOME' ? 'home' : 'office'))
-            ->with('pesan_sukses', 'Berhasil berpindah ke workspace ' . $akses['nama_workspace'] . '.');
+        return $this->aktifkanWorkspace($akses, 'Berhasil berpindah ke workspace ' . $akses['nama_workspace'] . '.');
+    }
+
+    public function keluar()
+    {
+        session()->remove(['workspace_id', 'workspace_kode', 'workspace_nama']);
+        return redirect()->to(site_url('workspace'))->with('pesan_info', 'Anda telah keluar dari workspace.');
     }
 }
