@@ -559,7 +559,12 @@ document.addEventListener('DOMContentLoaded', function () {
             try {
                 const respons = await fetch(formPassword.action, {method:'POST',headers:{'X-Requested-With':'XMLHttpRequest','Accept':'application/json'},body:new FormData(formPassword)});
                 const hasil = await respons.json();
-                if (hasil.csrf_hash) document.querySelector('meta[name="csrf-hash"]').content = hasil.csrf_hash;
+                if (hasil.csrf_hash) {
+                    document.querySelector('meta[name="csrf-hash"]').content = hasil.csrf_hash;
+                    const namaToken = document.querySelector('meta[name="csrf-name"]').content;
+                    const inputToken = formPassword.querySelector('input[name="' + namaToken + '"]');
+                    if (inputToken) inputToken.value = hasil.csrf_hash;
+                }
                 if (!respons.ok || !hasil.berhasil) throw new Error(hasil.pesan || 'Password gagal diperbarui.');
                 pesanPassword.textContent = hasil.pesan || 'Password berhasil diperbarui.'; pesanPassword.className = 'small mt-3 text-success'; formPassword.reset();
                 window.setTimeout(function(){bootstrap.Modal.getOrCreateInstance(modalPassword).hide();pesanPassword.className='small mt-3 d-none';if(window.Swal)Swal.fire({toast:true,position:'top-end',icon:'success',title:hasil.pesan||'Password berhasil diperbarui.',showConfirmButton:false,timer:2800});},800);
