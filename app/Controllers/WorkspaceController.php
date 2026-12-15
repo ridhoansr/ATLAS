@@ -36,12 +36,12 @@ class WorkspaceController extends BaseController
         $penggunaId = (int) session()->get('pengguna_id');
         $pengguna = (new PenggunaModel())->find($penggunaId);
         if (! $pengguna || empty($pengguna['pin_home_hash'])) {
-            return redirect()->to(site_url('workspace'))->with('pesan_gagal', 'PIN Home belum diatur. Atur PIN melalui menu profil terlebih dahulu.');
+            return redirect()->to(site_url($urlGagal))->with('pesan_gagal', 'PIN Home belum diatur. Atur PIN melalui menu profil terlebih dahulu.');
         }
 
         $db = db_connect();
         if (! empty($pengguna['pin_home_diblokir_sampai']) && strtotime($pengguna['pin_home_diblokir_sampai']) > time()) {
-            return redirect()->to(site_url('workspace'))->with('pesan_gagal', 'Percobaan PIN terlalu banyak. Coba kembali setelah masa penguncian berakhir.');
+            return redirect()->to(site_url($urlGagal))->with('pesan_gagal', 'Percobaan PIN terlalu banyak. Coba kembali setelah masa penguncian berakhir.');
         }
 
         $pin = (string) $this->request->getPost('pin_home');
@@ -53,7 +53,7 @@ class WorkspaceController extends BaseController
                 $data['pin_home_diblokir_sampai'] = date('Y-m-d H:i:s', time() + 300);
             }
             $db->table('pengguna')->where('id', $penggunaId)->update($data);
-            return redirect()->to(site_url('workspace'))->with('pesan_gagal', 'PIN Home tidak sesuai. Periksa kembali PIN Anda.');
+            return redirect()->to(site_url($urlGagal))->with('pesan_gagal', 'PIN Home tidak sesuai. Periksa kembali PIN Anda.');
         }
 
         $db->table('pengguna')->where('id', $penggunaId)->update([
@@ -106,7 +106,7 @@ class WorkspaceController extends BaseController
             return redirect()->to(site_url('workspace'))->with('pesan_gagal', 'Anda tidak memiliki akses ke workspace tujuan.');
         }
 
-        if ($workspaceTujuan === 'HOME' && ($tolak = $this->verifikasiPinHome())) {
+        if ($workspaceTujuan === 'HOME' && ($tolak = $this->verifikasiPinHome('office'))) {
             return $tolak;
         }
 
