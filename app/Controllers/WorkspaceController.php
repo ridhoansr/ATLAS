@@ -45,7 +45,7 @@ class WorkspaceController extends BaseController
         }
 
         $pin = (string) $this->request->getPost('pin_home');
-        if (! preg_match('/^[0-9]{6}$/', $pin) || ! password_verify($pin, $pengguna['pin_home_hash'])) {
+        if (! preg_match('/^[0-9]+$/', $pin) || ! password_verify($pin, $pengguna['pin_home_hash'])) {
             $gagal = (int) ($pengguna['pin_home_gagal'] ?? 0) + 1;
             $data = ['pin_home_gagal' => $gagal];
             if ($gagal >= 5) {
@@ -125,8 +125,8 @@ class WorkspaceController extends BaseController
         if (! $pengguna || ! password_verify($password, $pengguna['kata_sandi'])) {
             return redirect()->back()->with('pesan_gagal', 'Password akun tidak sesuai. PIN Home tidak diubah.');
         }
-        if (! preg_match('/^[0-9]{6}$/', $pin)) {
-            return redirect()->back()->with('pesan_gagal', 'PIN Home harus terdiri dari 6 angka.');
+        if (! preg_match('/^[0-9]+$/', $pin)) {
+            return redirect()->back()->with('pesan_gagal', 'PIN Home hanya boleh berisi angka.');
         }
         if ($pin !== $konfirmasi) {
             return redirect()->back()->with('pesan_gagal', 'Konfirmasi PIN Home tidak sama.');
