@@ -38,10 +38,10 @@ $routes->group('', ['filter' => 'autentikasi'], static function (RouteCollection
     // Modul OFFICE: seluruh endpoint admin wajib melewati autentikasi, workspace, dan hak akses.
     $routes->group('office', ['filter' => 'workspace:OFFICE'], static function (RouteCollection $routes): void {
         // API pusat notifikasi untuk pengguna workspace OFFICE.
-        $routes->get('notifikasi/data', 'NotifikasiController::data');
-        $routes->get('notifikasi/jumlah', 'NotifikasiController::jumlah');
-        $routes->post('notifikasi/(:num)/baca', 'NotifikasiController::baca/$1');
-        $routes->post('notifikasi/baca-semua', 'NotifikasiController::bacaSemua');
+        $routes->get('notifikasi/data', 'NotifikasiController::data', ['filter' => 'izin:notifikasi.lihat']);
+        $routes->get('notifikasi/jumlah', 'NotifikasiController::jumlah', ['filter' => 'izin:notifikasi.lihat']);
+        $routes->post('notifikasi/(:num)/baca', 'NotifikasiController::baca/$1', ['filter' => 'izin:notifikasi.baca']);
+        $routes->post('notifikasi/baca-semua', 'NotifikasiController::bacaSemua', ['filter' => 'izin:notifikasi.baca_semua']);
 
         // Master jenis agenda OFFICE.
         $routes->get('agenda/jenis', 'JenisAgendaController::index', ['filter' => 'izin:agenda.jenis.lihat']);
