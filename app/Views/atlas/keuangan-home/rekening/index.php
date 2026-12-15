@@ -152,9 +152,7 @@
         <button type="submit" class="btn-saku"><i class="bi bi-save me-1"></i>Simpan Saldo & Rekonsiliasi</button>
     </div>
 </form>
-<?= $this->endSection() ?>
 
-<?= $this->section('scripts') ?>
 <script>
 (() => {
     const appFields = document.getElementById('appFields');
