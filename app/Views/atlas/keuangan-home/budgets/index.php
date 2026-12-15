@@ -1,4 +1,4 @@
-<?= $this->extend('layout') ?>
+<?= $this->extend('atlas/layout') ?>
 <?= $this->section('content') ?>
 
 <div class="card-saku panel mb-3">
