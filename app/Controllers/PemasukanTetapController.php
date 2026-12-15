@@ -435,5 +435,71 @@ class PemasukanTetapController extends SakuBaimanController
 
         return redirect()->to(site_url('home/saku-baiman/pemasukan-tetap'))
             ->with('pesan_sukses', 'Pemasukan ditandai diterima dan otomatis dicatat sebagai transaksi pemasukan.');
+
+    /** Batalkan penerimaan dari halaman Pemasukan Tetap. */
+    public function cancelReceipt(int $occurrenceId)
+    {
+        $db = $this->db();
+        $occurrence = $db->table('recurring_income_occurrences')
+            ->where(['id' => $occurrenceId, 'status' => 'received'])
+            ->get()->getRowArray();
+
+        if (!$occurrence || empty($occurrence['transaction_id'])) {
+            return redirect()->back()->with('pesan_gagal', 'Penerimaan tidak ditemukan atau sudah dibatalkan.');
+        }
+
+        if ($this->isPeriodClosed($occurrence['period'])) {
+            return redirect()->back()->with('pesan_gagal', 'Periode penerimaan sudah ditutup. Buka kembali periode sebelum membatalkan.');
+        }
+
+        $transaction = $db->table('transactions')
+            ->where([
+                'id' => (int) $occurrence['transaction_id'],
+                'source' => 'recurring',
+                'recurring_occurrence_id' => $occurrenceId,
+                'type' => 'income',
+            ])->get()->getRowArray();
+
+        if (!$transaction) {
+            return redirect()->back()->with('pesan_gagal', 'Transaksi terkait tidak ditemukan atau relasinya tidak sesuai. Tidak ada data yang dihapus.');
+        }
+
+        $db->transBegin();
+        try {
+            $db->table('recurring_income_occurrences')
+                ->where(['id' => $occurrenceId, 'transaction_id' => (int) $transaction['id'], 'status' => 'received'])
+                ->update([
+                    'status' => 'pending',
+                    'actual_amount' => null,
+                    'transaction_id' => null,
+                    'received_at' => null,
+                ]);
+
+            if ($db->transStatus() === false) {
+                throw new \RuntimeException('Gagal mengembalikan jadwal penerimaan.');
+            }
+
+            $db->table('transaction_items')->where('transaction_id', (int) $transaction['id'])->delete();
+            $db->table('transactions')->where('id', (int) $transaction['id'])->delete();
+
+            if ($db->transStatus() === false) {
+                throw new \RuntimeException('Gagal menghapus transaksi pemasukan.');
+            }
+            $db->transCommit();
+        } catch (\Throwable $e) {
+            $db->transRollback();
+            log_message('error', 'Pembatalan penerimaan pemasukan tetap gagal: ' . $e->getMessage());
+            return redirect()->back()->with('pesan_gagal', 'Pembatalan gagal. Tidak ada perubahan yang disimpan.');
+        }
+
+        $this->audit('cancel_receipt', 'recurring_income_occurrence', $occurrenceId, [
+            'transaction_id' => (int) $transaction['id'],
+            'amount' => (float) $transaction['total_amount'],
+            'period' => $occurrence['period'],
+        ]);
+
+        return redirect()->to(site_url('home/saku-baiman/pemasukan-tetap?periode=' . $occurrence['period']))
+            ->with('pesan_sukses', 'Penerimaan dibatalkan. Transaksi dihapus dan jadwal kembali menjadi Belum Diterima.');
+    }
     }
 }
