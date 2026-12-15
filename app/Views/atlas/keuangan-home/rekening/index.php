@@ -24,7 +24,7 @@
     <span class="badge rounded-pill text-bg-light border px-3 py-2"><i class="bi bi-arrow-repeat me-1"></i>Selisih dihitung realtime</span>
 </div>
 
-<form method="post" action="<?= site_url('rekening/rekonsiliasi/simpan') ?>" id="rekonsiliasiForm">
+<form method="post" action="<?= site_url('home/saku-baiman/rekening/rekonsiliasi') ?>" id="rekonsiliasiForm">
     <?= csrf_field() ?>
 
     <section class="saldo-section mb-4">
@@ -148,8 +148,8 @@
     </section>
 
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 p-3 rounded-4" style="background:#f7f9fc;border:1px solid #e5ebf3">
-        <div class="small text-muted"><i class="bi bi-info-circle me-1"></i>Perubahan angka dihitung langsung di halaman. Tekan Simpan Saldo untuk menyimpan kedua daftar ke MySQL.</div>
-        <button type="submit" class="btn-saku"><i class="bi bi-save me-1"></i>Simpan Saldo & Rekonsiliasi</button>
+        <div class="small text-muted"><i class="bi bi-cloud-check me-1"></i>Perubahan nama dan saldo disimpan otomatis tanpa memuat ulang halaman.</div>
+        <div id="saveStatus" class="small fw-semibold text-secondary" role="status" aria-live="polite">Data tersimpan.</div>
     </div>
 </form>
 
@@ -191,11 +191,132 @@
         }
     }
 
+    let saveTimer = null;
+    let saving = false;
+    let saveAgain = false;
+    const form = document.getElementById('rekonsiliasiForm');
+    const saveStatus = document.getElementById('saveStatus');
+
+    function setSaveStatus(message, state = 'secondary') {
+        saveStatus.textContent = message;
+        saveStatus.className = 'small fw-semibold text-' + state;
+    }
+
+    function dataValid() {
+        for (const container of [appFields, realFields]) {
+            const rows = container.querySelectorAll('.saldo-field');
+            if (!rows.length || rows.length > 30) return false;
+            for (const row of rows) {
+                const name = row.querySelector('.saldo-name')?.value.trim();
+                const value = row.querySelector('.saldo-value')?.value.trim();
+                if (!name || value === '' || !Number.isFinite(Number(value))) return false;
+            }
+        }
+        return true;
+    }
+
+    function jadwalkanSimpan() {
+        window.clearTimeout(saveTimer);
+        setSaveStatus('Ada perubahan, menunggu penyimpanan...', 'warning');
+        saveTimer = window.setTimeout(simpanOtomatis, 800);
+    }
+
+    async function simpanOtomatis() {
+        if (!dataValid()) {
+            setSaveStatus('Lengkapi nama dan saldo setiap field untuk menyimpan.', 'warning');
+            return;
+        }
+        if (saving) {
+            saveAgain = true;
+            return;
+        }
+
+        saving = true;
+        setSaveStatus('Menyimpan...', 'primary');
+        try {
+            const namaToken = document.querySelector('meta[name="csrf-name"]')?.content;
+            const hashToken = document.querySelector('meta[name="csrf-hash"]')?.content;
+            const data = new FormData(form);
+            if (namaToken && hashToken) data.set(namaToken, hashToken);
+
+            const response = await fetch(form.action, {
+                method: 'POST',
+                body: data,
+                headers: {'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json'}
+            });
+            const hasil = await response.json();
+            if (hasil.csrf_hash && namaToken) {
+                document.querySelector('meta[name="csrf-hash"]').content = hasil.csrf_hash;
+                const inputToken = form.querySelector('input[name="' + namaToken + '"]');
+                if (inputToken) inputToken.value = hasil.csrf_hash;
+            }
+            if (!response.ok || !hasil.berhasil) throw new Error(hasil.pesan || 'Penyimpanan gagal.');
+            setSaveStatus('Tersimpan otomatis.', 'success');
+        } catch (error) {
+            setSaveStatus(error.message || 'Gagal menyimpan. Periksa koneksi lalu ubah data untuk mencoba kembali.', 'danger');
+        } finally {
+            saving = false;
+            if (saveAgain) {
+                saveAgain = false;
+                simpanOtomatis();
+            }
+        }
+    }
+
     function bindRows(container) {
         container.querySelectorAll('.saldo-field').forEach(row => {
             row.querySelector('.remove-field').addEventListener('click', () => {
                 row.remove();
                 updateReconciliation();
+                jadwalkanSimpan();
+            });
+            row.querySelectorAll('.saldo-value, .saldo-name').forEach(input => {
+                input.addEventListener('input', () => {
+                    updateReconciliation();
+                    jadwalkanSimpan();
+                });
+            });
+        });
+    }
+
+    function addField(container, type) {
+        if (container.querySelectorAll('.saldo-field').length >= 30) {
+            setSaveStatus('Maksimal 30 field untuk setiap bagian.', 'warning');
+            return;
+        }
+        const isApp = type === 'app';
+        const name = isApp ? 'app_name[]' : 'real_name[]';
+        const value = isApp ? 'app_value[]' : 'real_value[]';
+        const valueClass = isApp ? 'app-value' : 'real-value';
+        const placeholder = isApp ? 'Nama rekening/tempat' : 'Contoh: BRI, BCA, Cash';
+        const col = document.createElement('div');
+        col.className = 'col-md-6 col-xl-4 saldo-field';
+        col.innerHTML = `
+            <div class="saldo-item">
+                <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+                    <label class="mb-0">Nama Rekening / Tempat</label>
+                    <button type="button" class="btn btn-sm btn-outline-danger remove-field" title="Hapus field"><i class="bi bi-trash"></i></button>
+                </div>
+                <input type="text" class="form-control mb-2 saldo-name" name="${name}" maxlength="40" required placeholder="${placeholder}">
+                <label class="mb-2">Saldo (Rp)</label>
+                <input type="number" step="0.01" class="form-control saldo-value ${valueClass}" name="${value}" value="0" required>
+            </div>`;
+        container.appendChild(col);
+        bindRows(container);
+        col.querySelector('.saldo-name').focus();
+        updateReconciliation();
+        setSaveStatus('Isi nama rekening agar field baru dapat disimpan.', 'warning');
+    }
+
+    bindRows(appFields);
+    bindRows(realFields);
+    document.getElementById('addAppField').addEventListener('click', () => addField(appFields, 'app'));
+    document.getElementById('addRealField').addEventListener('click', () => addField(realFields, 'real'));
+    form.addEventListener('submit', event => {
+        event.preventDefault();
+        simpanOtomatis();
+    });
+    updateReconciliation();
             });
             row.querySelectorAll('.saldo-value, .saldo-name').forEach(input => {
                 input.addEventListener('input', updateReconciliation);
