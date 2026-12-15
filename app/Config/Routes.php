@@ -53,6 +53,7 @@ $routes->group('', ['filter' => 'autentikasi'], static function (RouteCollection
         $routes->post('agenda/jenis/(:num)/status', 'JenisAgendaController::ubahStatus/$1', ['filter' => 'izin:agenda.jenis.ubah']);
 
         $routes->get('dashboard/agenda/(:segment)', 'WorkspaceAreaController::daftarAgendaDashboard/$1', ['filter' => 'izin:agenda.lihat']);
+        $routes->get('dashboard/tugas/(:segment)', 'WorkspaceAreaController::daftarTugasDashboard/$1', ['filter' => 'izin:tugas.lihat']);
 
         // Modul Agenda OFFICE.
         $routes->get('agenda/arsip', 'AgendaController::arsip', ['filter' => 'izin:agenda.arsip.lihat']);
