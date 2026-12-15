@@ -97,7 +97,7 @@ $donut = static function (array $bagian, int $total, string $tengah): string {
     </div>
 
     <!-- SECTION 2: INFOBOX AGENDA -->
-    <section class="mb-4">
+    <section class="od-info-section mb-4">
         <div class="od-section-label"><i class="bi bi-calendar2-check"></i> Agenda</div>
         <div class="row g-3">
             <?php foreach ([['hari-ini','Agenda Hari Ini',$agenda['hari_ini'],'bi-calendar-event','od-teal','Agenda pada tanggal hari ini'],['mendatang','Agenda 5 Hari Kerja',$agenda['mendatang'],'bi-calendar-week','od-blue','Tidak termasuk Sabtu, Minggu, dan hari libur'],['selesai','Agenda Selesai',$agenda['selesai'],'bi-calendar-check','od-green','Agenda yang telah ditandai selesai']] as $item): ?>
@@ -113,7 +113,7 @@ $donut = static function (array $bagian, int $total, string $tengah): string {
     </section>
 
     <!-- SECTION 3: INFOBOX TUGAS -->
-    <section class="mb-4">
+    <section class="od-info-section mb-4">
         <div class="od-section-label"><i class="bi bi-kanban"></i> Tugas</div>
         <?php if ($punyaAksesTugas): ?>
         <div class="row g-3 mb-3">
