@@ -2,7 +2,7 @@
 <?= $this->section('konten') ?>
 <?php
 $agenda = $ringkasanAgenda ?? ['hari_ini'=>0,'mendatang'=>0,'selesai'=>0,'total'=>0];
-$anggaran = $ringkasanAnggaran ?? ['total_pagu'=>0,'total_realisasi'=>0,'sisa_pagu'=>0,'persentase'=>0,'per_dpa'=>[]];
+$anggaran = $ringkasanAnggaran ?? ['total_pagu'=>0,'total_realisasi'=>0,'sisa_pagu'=>0,'persentase'=>0,'per_dpa'=>[],'daftar_dpa'=>[]];
 $saldo = $ringkasanSaldo ?? ['kategori'=>[],'gabungan'=>0];
 $tugas = $ringkasanTugas ?? ['jumlah_tugas'=>0,'jumlah_rincian'=>0,'selesai'=>0,'dalam_proses'=>0,'ditunda'=>0,'terlambat'=>0,'persentase_selesai'=>0];
 $rupiah = static fn($n) => 'Rp ' . number_format((float) $n, 0, ',', '.');
