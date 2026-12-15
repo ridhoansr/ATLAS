@@ -161,7 +161,6 @@
                         ['url' => 'home/saku-baiman/tabungan', 'label' => 'Tabungan', 'ikon' => 'bi-piggy-bank', 'path' => 'home/saku-baiman/tabungan'],
                         ['url' => 'home/saku-baiman/pemasukan-tetap', 'label' => 'Pemasukan Tetap', 'ikon' => 'bi-calendar-plus', 'path' => 'home/saku-baiman/pemasukan-tetap'],
                         ['url' => 'home/saku-baiman/pengeluaran-tetap', 'label' => 'Pengeluaran Tetap', 'ikon' => 'bi-calendar-check', 'path' => 'home/saku-baiman/pengeluaran-tetap'],
-                        ['url' => 'home/saku-baiman/rekening', 'label' => 'Rekening', 'ikon' => 'bi-bank', 'path' => 'home/saku-baiman/rekening'],
                         ['url' => 'home/saku-baiman/penutupan-buku', 'label' => 'Penutupan Buku', 'ikon' => 'bi-journal-check', 'path' => 'home/saku-baiman/penutupan-buku'],
                         ['url' => 'home/saku-baiman/laporan', 'label' => 'Laporan', 'ikon' => 'bi-bar-chart-line', 'path' => 'home/saku-baiman/laporan'],
                     ];
@@ -170,6 +169,11 @@
                     <?php $aktifSaku = trim(uri_string(), '/') === $item['path'] || ($item['path'] !== 'home/saku-baiman' && str_starts_with(trim(uri_string(), '/'), $item['path'] . '/')); ?>
                     <li class="nav-item"><a href="<?= site_url($item['url']) ?>" class="nav-link<?= $aktifSaku ? ' active' : '' ?>"><i class="nav-icon bi <?= esc($item['ikon']) ?>"></i><p><?= esc($item['label']) ?></p></a></li>
                     <?php endforeach ?>
+                    <?php endif ?>
+
+                    <?php if ($bolehMenu('keuangan.lihat')): ?>
+                    <li class="nav-header">Rekening</li>
+                    <li class="nav-item"><a href="<?= site_url('home/saku-baiman/rekening') ?>" class="nav-link<?= str_starts_with(trim(uri_string(), '/'), 'home/saku-baiman/rekening') ? ' active' : '' ?>"><i class="nav-icon bi bi-bank"></i><p>Rekening</p></a></li>
                     <?php endif ?>
 
                     <?php if ($bolehMenu('belanja.lihat')): ?>
