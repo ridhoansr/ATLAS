@@ -10,7 +10,7 @@
             </div>
         </div>
 
-        <?php foreach (['pesan_gagal' => 'danger', 'pesan_sukses' => 'success'] as $kunci => $jenis): ?>
+        <?php foreach (['pesan_gagal' => 'danger', 'pesan_sukses' => 'success', 'pesan_info' => 'info'] as $kunci => $jenis): ?>
             <?php if ($pesan = session()->getFlashdata($kunci)): ?>
                 <div class="alert alert-<?= $jenis ?>"><?= esc($pesan) ?></div>
             <?php endif; ?>
@@ -28,11 +28,15 @@
                             <h3 class="h4 fw-bold"><?= esc($ruang['nama_workspace']) ?></h3>
                             <p class="text-secondary"><?= esc($ruang['keterangan'] ?? '') ?></p>
                             <p class="small text-secondary">Peran: <?= esc($ruang['nama_peran']) ?></p>
-                            <form action="<?= site_url('workspace/pilih') ?>" method="post">
-                                <?= csrf_field() ?>
-                                <input type="hidden" name="workspace_id" value="<?= (int) $ruang['id'] ?>">
-                                <button type="submit" class="btn btn-primary">Masuk workspace <i class="bi bi-arrow-right ms-1"></i></button>
-                            </form>
+                            <?php if ($ruang['kode_workspace'] === 'HOME'): ?>
+                                <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modalPinHome" data-workspace-id="<?= (int) $ruang['id'] ?>">Masuk workspace <i class="bi bi-arrow-right ms-1"></i></button>
+                            <?php else: ?>
+                                <form action="<?= site_url('workspace/pilih') ?>" method="post">
+                                    <?= csrf_field() ?>
+                                    <input type="hidden" name="workspace_id" value="<?= (int) $ruang['id'] ?>">
+                                    <button type="submit" class="btn btn-primary">Masuk workspace <i class="bi bi-arrow-right ms-1"></i></button>
+                                </form>
+                            <?php endif; ?>
                         </div>
                     </div>
                 </div>
@@ -45,8 +49,45 @@
 
         <form action="<?= site_url('keluar') ?>" method="post" class="mt-4 text-end">
             <?= csrf_field() ?>
-            <button type="submit" class="btn btn-outline-secondary btn-sm"><i class="bi bi-box-arrow-right me-1"></i> Keluar</button>
+            <button type="submit" class="btn btn-outline-secondary btn-sm"><i class="bi bi-box-arrow-right me-1"></i> Keluar dari ATLAS</button>
         </form>
     </div>
 </div>
+
+<div class="modal fade" id="modalPinHome" tabindex="-1" aria-labelledby="judulModalPinHome" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content border-0 rounded-4 shadow">
+            <form action="<?= site_url('workspace/pilih') ?>" method="post">
+                <?= csrf_field() ?>
+                <input type="hidden" name="workspace_id" id="workspaceIdPinHome">
+                <div class="modal-header border-0 pb-1">
+                    <div><div class="small text-uppercase fw-bold text-primary">Ruang pribadi</div><h5 class="modal-title fw-bold" id="judulModalPinHome">Masukkan PIN Home</h5></div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="small text-secondary">Masukkan PIN 6 angka untuk membuka Home Workspace.</p>
+                    <label for="pinHomeWorkspace" class="form-label fw-semibold">PIN Home</label>
+                    <input type="password" class="form-control form-control-lg text-center" id="pinHomeWorkspace" name="pin_home" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="off" required>
+                </div>
+                <div class="modal-footer border-0 pt-0">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
+                    <button type="submit" class="btn btn-primary">Verifikasi dan masuk</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const modal = document.getElementById('modalPinHome');
+    if (!modal) return;
+    modal.addEventListener('show.bs.modal', function (event) {
+        const pemicu = event.relatedTarget;
+        document.getElementById('workspaceIdPinHome').value = pemicu.getAttribute('data-workspace-id') || '';
+        const pin = document.getElementById('pinHomeWorkspace');
+        pin.value = '';
+        window.setTimeout(function () { pin.focus(); }, 150);
+    });
+});
+</script>
 <?= $this->endSection() ?>
