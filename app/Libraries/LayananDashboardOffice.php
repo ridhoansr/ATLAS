@@ -55,8 +55,10 @@ class LayananDashboardOffice
         );
         $agendaHariIni = array_values(array_filter($agendaHariIni, static fn($a) =>
             strtoupper((string) ($a['status_agenda'] ?? '')) !== 'SELESAI'));
+        $tanggalKerjaIndex = array_fill_keys($tanggalKerja, true);
         $agendaMendatang = array_values(array_filter($agendaMendatang, static fn($a) =>
-            strtoupper((string) ($a['status_agenda'] ?? '')) !== 'SELESAI'));
+            isset($tanggalKerjaIndex[$a['tanggal_mulai']])
+            && strtoupper((string) ($a['status_agenda'] ?? '')) !== 'SELESAI'));
 
         $selesai = $this->db->table('agenda')
             ->where('workspace_id', $workspaceId)
