@@ -256,7 +256,7 @@ class DpaImporController extends BaseController
     /** Membaca PDF dan membandingkan kandidat rekening dengan versi DPA terakhir. */
     public function ekstrak(int $id): ResponseInterface
     {
-        if (!$this->boleh('impor')) {
+        if (!$this->boleh('ekstrak')) {
             return $this->json(['berhasil' => false, 'pesan' => 'Anda tidak memiliki izin mengekstrak dokumen.'], 403);
         }
 
@@ -446,7 +446,7 @@ class DpaImporController extends BaseController
      */
     public function simpanKoreksi(int $id): ResponseInterface
     {
-        if (!$this->boleh('impor')) {
+        if (!$this->boleh('koreksi')) {
             return $this->json(['berhasil' => false, 'pesan' => 'Anda tidak memiliki izin mengoreksi hasil impor.'], 403);
         }
 
@@ -611,7 +611,7 @@ class DpaImporController extends BaseController
     /** Validasi ulang hasil koreksi dan bentuk satu versi DPA berstatus DRAFT. */
     public function simpanDraft(int $id): ResponseInterface
     {
-        if (!$this->boleh('impor')) {
+        if (!$this->boleh('draft')) {
             return $this->json(['berhasil' => false, 'pesan' => 'Anda tidak memiliki izin membuat DPA DRAFT.'], 403);
         }
 
