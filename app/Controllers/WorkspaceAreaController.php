@@ -31,7 +31,7 @@ class WorkspaceAreaController extends BaseController
             'punyaAksesRealisasi' => false,
             'punyaAksesSaving' => false,
             'ringkasanAgenda' => ['hari_ini' => 0, 'mendatang' => 0, 'selesai' => 0, 'total' => 0],
-            'ringkasanAnggaran' => ['total_pagu' => 0, 'total_realisasi' => 0, 'sisa_pagu' => 0, 'persentase' => 0, 'per_dpa' => []],
+            'ringkasanAnggaran' => ['total_pagu' => 0, 'total_realisasi' => 0, 'sisa_pagu' => 0, 'persentase' => 0, 'per_dpa' => [], 'daftar_dpa' => []],
             'ringkasanSaldo' => ['kategori' => [], 'gabungan' => 0],
             'tahunAnggaran' => (int) date('Y'),
         ];
