@@ -65,11 +65,14 @@
                             <a class="btn-soft" href="<?= saku_url('transaksi/' . $r['id']) ?>" title="Detail"><i class="bi bi-eye"></i></a>
                             <?php if ($r['source'] !== 'recurring'): ?>
                                 <a class="btn-soft" href="<?= saku_url('transaksi/' . $r['id'] . '/edit') ?>" title="Edit"><i class="bi bi-pencil"></i></a>
-                            <?php endif ?>
-                            <?php if ($r['source'] !== 'recurring'): ?>
-                                <form method="post" action="<?= saku_url('transaksi/' . $r['id'] . '/hapus') ?>" data-confirm="Hapus transaksi ini secara permanen? Saldo, laporan, dan anggaran akan dihitung ulang.">
+                                <form method="post" action="<?= saku_url('transaksi/' . $r['id'] . '/hapus') ?>" data-konfirmasi="Hapus transaksi ini secara permanen?" data-konfirmasi-teks="Saldo, laporan, dan anggaran akan dihitung ulang." data-konfirmasi-aksi="Ya, hapus">
                                     <?= csrf_field() ?>
-                                    <button class="btn-danger-soft" title="Hapus"><i class="bi bi-trash"></i></button>
+                                    <button class="btn-danger-soft" type="submit" title="Hapus"><i class="bi bi-trash"></i></button>
+                                </form>
+                            <?php else: ?>
+                                <form method="post" action="<?= saku_url('transaksi/' . $r['id'] . '/batalkan') ?>" data-konfirmasi="Batalkan transaksi tetap ini?" data-konfirmasi-teks="Transaksi dan rinciannya akan dihapus. Jadwal pada Pemasukan Tetap atau Pengeluaran Tetap akan kembali aktif untuk diproses." data-konfirmasi-aksi="Ya, batalkan">
+                                    <?= csrf_field() ?>
+                                    <button class="btn-danger-soft" type="submit" title="Batalkan transaksi"><i class="bi bi-arrow-counterclockwise"></i> Batalkan</button>
                                 </form>
                             <?php endif ?>
                         </div>
