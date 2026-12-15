@@ -121,12 +121,12 @@ class RekeningKeuanganController extends SakuBaimanController
         try {
             $this->ensureAccounts();
         } catch (\Throwable $e) {
-            return redirect()->back()->with('error', $e->getMessage());
+            return $this->response->setStatusCode(500)->setJSON(['berhasil' => false, 'pesan' => $e->getMessage(), 'csrf_hash' => csrf_hash()]);
         }
 
         $db = $this->db();
         if (! $db->tableExists(self::REAL_TABLE)) {
-            return redirect()->back()->with('error', 'Tabel saldo riil belum tersedia. Jalankan SQL instalasi terlebih dahulu.');
+            return $this->response->setStatusCode(500)->setJSON(['berhasil' => false, 'pesan' => 'Tabel saldo riil belum tersedia. Jalankan SQL instalasi terlebih dahulu.', 'csrf_hash' => csrf_hash()]);
         }
 
         $appNames = $this->request->getPost('app_name');
@@ -141,11 +141,11 @@ class RekeningKeuanganController extends SakuBaimanController
 
         $appRows = $this->validateRows($appNames, $appValues, 'Saldo Aplikasi');
         if (isset($appRows['error'])) {
-            return redirect()->back()->withInput()->with('error', $appRows['error']);
+            return $this->response->setStatusCode(422)->setJSON(['berhasil' => false, 'pesan' => $appRows['error'], 'csrf_hash' => csrf_hash()]);
         }
         $realRows = $this->validateRows($realNames, $realValues, 'Saldo Riil');
         if (isset($realRows['error'])) {
-            return redirect()->back()->withInput()->with('error', $realRows['error']);
+            return $this->response->setStatusCode(422)->setJSON(['berhasil' => false, 'pesan' => $realRows['error'], 'csrf_hash' => csrf_hash()]);
         }
 
         $now = date('Y-m-d H:i:s');
@@ -179,7 +179,7 @@ class RekeningKeuanganController extends SakuBaimanController
             $db->transCommit();
         } catch (\Throwable $e) {
             $db->transRollback();
-            return redirect()->back()->withInput()->with('error', 'Saldo gagal disimpan: ' . $e->getMessage());
+            return $this->response->setStatusCode(500)->setJSON(['berhasil' => false, 'pesan' => 'Saldo gagal disimpan: ' . $e->getMessage(), 'csrf_hash' => csrf_hash()]);
         }
 
         try {
@@ -191,7 +191,7 @@ class RekeningKeuanganController extends SakuBaimanController
             log_message('error', 'Audit rekonsiliasi saldo gagal: ' . $e->getMessage());
         }
 
-        return redirect()->to(site_url('rekening'))->with('success', 'Saldo aplikasi dan saldo riil berhasil disimpan. Selisih rekonsiliasi telah diperbarui.');
+        return $this->response->setJSON(['berhasil' => true, 'pesan' => 'Saldo berhasil disimpan otomatis.', 'csrf_hash' => csrf_hash()]);
     }
 
     /** Validasi baris rekening untuk kedua section. */
