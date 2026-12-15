@@ -31,7 +31,104 @@
         <link href="<?= base_url('assets/css/saku-baiman.css') ?>?v=1.0.0" rel="stylesheet">
     <?php endif; ?>
     <style>
-        :root{--atlas-navy:#172b4d;--atlas-blue:#24466d;--atlas-cyan:#32b8cf;--atlas-surface:#f3f6fa}
+        :root{
+            --atlas-navy:#172b4d;
+            --atlas-blue:#24466d;
+            --atlas-cyan:#32b8cf;
+            --atlas-surface:#f3f6fa;
+            --lte-sidebar-width:284px;
+            --lte-sidebar-width-collapsed:4.6rem;
+        }
+        body{background:var(--atlas-surface)}
+        .app-header{background:#172f50!important}
+        .app-sidebar{
+            width:var(--lte-sidebar-width)!important;
+            background:linear-gradient(180deg,#17385f 0%,#1d4b76 100%)!important;
+            color:#e9f1fa;
+            box-shadow:5px 0 22px rgba(12,31,55,.12);
+        }
+        .app-sidebar .sidebar-brand{background:rgba(9,28,51,.16);border-bottom:1px solid rgba(255,255,255,.09)}
+        .app-sidebar .brand-link{min-height:62px;display:flex;align-items:center;padding:0 1.25rem;color:#fff!important}
+        .app-sidebar .brand-text{font-size:1.12rem;font-weight:800;letter-spacing:.045em}
+        .app-sidebar .sidebar-wrapper{padding:0 .55rem .8rem}
+        .app-sidebar .nav-header{
+            padding:.95rem .9rem .45rem;
+            color:#9fb7d1!important;
+            font-size:.67rem;
+            font-weight:800;
+            letter-spacing:.13em;
+        }
+        .app-sidebar .nav-link{
+            display:flex;
+            align-items:center;
+            min-height:43px;
+            margin:.13rem 0;
+            padding:.62rem .82rem;
+            border:1px solid transparent;
+            border-radius:.7rem;
+            color:#d5e2f0!important;
+            font-size:.88rem;
+            font-weight:500;
+            transition:background-color .2s ease,border-color .2s ease,color .2s ease,box-shadow .2s ease;
+        }
+        .app-sidebar .nav-link .nav-icon{
+            width:1.55rem;
+            margin-right:.55rem;
+            color:#b8cde2;
+            font-size:1rem;
+            text-align:center;
+            transition:transform .2s ease,color .2s ease;
+        }
+        .app-sidebar .nav-link p{
+            display:flex;
+            align-items:center;
+            flex:1;
+            margin:0;
+            color:inherit;
+            transition:transform .2s ease;
+        }
+        .app-sidebar .nav-link:hover{
+            color:#fff!important;
+            background:rgba(255,255,255,.105);
+            border-color:rgba(255,255,255,.075);
+        }
+        .app-sidebar .nav-link:hover p{transform:translateX(-4px)}
+        .app-sidebar .nav-link:hover .nav-icon{color:#fff;transform:translateX(-2px)}
+        .app-sidebar .nav-link.active{
+            color:#fff!important;
+            background:rgba(255,255,255,.14)!important;
+            border-color:rgba(255,255,255,.08);
+            box-shadow:inset 3px 0 0 #e4c77e,0 5px 14px rgba(8,25,46,.10);
+            font-weight:700;
+        }
+        .app-sidebar .nav-link.active .nav-icon{color:#fff}
+        .app-sidebar .nav-link .nav-arrow{color:#a9bfd6;transition:transform .2s ease}
+        .app-sidebar .menu-open > .nav-link .nav-arrow{transform:rotate(90deg)}
+        .app-sidebar .nav-treeview{
+            position:relative;
+            margin:.18rem 0 .48rem 1.05rem;
+            padding:.15rem 0 .15rem .62rem;
+            border-left:1px solid rgba(197,220,241,.23);
+        }
+        .app-sidebar .nav-treeview .nav-link{
+            min-height:39px;
+            margin:.12rem 0;
+            padding:.52rem .72rem;
+            border-radius:.62rem;
+            color:#c5d5e6!important;
+            font-size:.83rem;
+        }
+        .app-sidebar .nav-treeview .nav-link .nav-icon{font-size:.86rem;color:#9fb9d3}
+        .app-sidebar .nav-treeview .nav-link:hover p{transform:translateX(-3px)}
+        .app-sidebar .nav-treeview .nav-link.active{
+            background:rgba(255,255,255,.13)!important;
+            box-shadow:inset 2px 0 0 #e4c77e;
+            color:#fff!important;
+        }
+        .app-sidebar .nav-treeview .nav-treeview{margin-left:.7rem}
+        @media(max-width:991.98px){
+            :root{--lte-sidebar-width:284px}
+        }
         body{background:var(--atlas-surface)}
         .app-header,.app-sidebar{background:var(--atlas-navy)!important}
         .app-sidebar .brand-link,.app-sidebar .nav-link{color:#eaf2fb}
