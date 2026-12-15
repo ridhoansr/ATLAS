@@ -1,8 +1,8 @@
 <?php
 
-namespace App\\Controllers;
+namespace App\Controllers;
 
-use App\\Models\\PenggunaModel;
+use App\Models\PenggunaModel;
 
 class WorkspaceController extends BaseController
 {
@@ -31,7 +31,7 @@ class WorkspaceController extends BaseController
             ->get()->getRowArray() ?: null;
     }
 
-    private function verifikasiPinHome(): ?\CodeIgniter\\HTTP\\RedirectResponse
+    private function verifikasiPinHome(): ?\CodeIgniter\HTTP\RedirectResponse
     {
         $penggunaId = (int) session()->get('pengguna_id');
         $pengguna = (new PenggunaModel())->find($penggunaId);
