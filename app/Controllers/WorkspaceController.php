@@ -31,7 +31,7 @@ class WorkspaceController extends BaseController
             ->get()->getRowArray() ?: null;
     }
 
-    private function verifikasiPinHome(): ?\CodeIgniter\HTTP\RedirectResponse
+    private function verifikasiPinHome(string $urlGagal = 'workspace'): ?\CodeIgniter\HTTP\RedirectResponse
     {
         $penggunaId = (int) session()->get('pengguna_id');
         $pengguna = (new PenggunaModel())->find($penggunaId);
