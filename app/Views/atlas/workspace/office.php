@@ -23,7 +23,7 @@ $donut = static function (array $bagian, int $total, string $tengah): string {
     return '<svg viewBox="0 0 100 100" role="img" aria-label="Diagram donat"><circle cx="50" cy="50" r="42" fill="none" stroke="#e9eff7" stroke-width="11"/>' . $lingkaran . '<text x="50" y="47" text-anchor="middle" font-size="19" font-weight="800" fill="currentColor">' . $total . '</text><text x="50" y="61" text-anchor="middle" font-size="7" fill="#718096">' . esc($tengah) . '</text></svg>';
 };
 ?>
-<link rel="stylesheet" href="<?= base_url('assets/css/dashboard-office.css') ?>?v=1.0.0">
+<link rel="stylesheet" href="<?= base_url('assets/css/dashboard-office.css') ?>?v=1.1.0">
 
 <div class="office-dashboard">
     <div class="d-flex flex-wrap align-items-end justify-content-between gap-2 mb-3">
@@ -53,7 +53,7 @@ $donut = static function (array $bagian, int $total, string $tengah): string {
                 <div class="od-panel-head"><span class="od-head-icon"><i class="bi bi-list-check"></i></span><h2 class="od-panel-title">Ringkasan Tugas</h2></div>
                 <?php if ($punyaAksesTugas): ?>
                 <?php $totalTugas = (int)$tugas['jumlah_rincian']; ?>
-                <div class="od-donut-wrap"><div class="od-donut"><?= $donut([(int)$tugas['dalam_proses'],(int)$tugas['selesai']],$totalTugas,'Tugas') ?></div>
+                <div class="od-donut-wrap"><div class="od-donut od-donut-large"><?= $donut([(int)$tugas['dalam_proses'],(int)$tugas['selesai']],$totalTugas,'Tugas') ?></div>
                     <div class="od-legend">
                         <div class="od-legend-row"><span class="od-legend-name"><i class="od-dot" style="background:#2878ed"></i>Dalam proses</span><span class="od-legend-value"><?= $angka($tugas['dalam_proses']) ?></span></div>
                         <div class="od-legend-row"><span class="od-legend-name"><i class="od-dot" style="background:#18b77a"></i>Selesai</span><span class="od-legend-value"><?= $angka($tugas['selesai']) ?></span></div>
