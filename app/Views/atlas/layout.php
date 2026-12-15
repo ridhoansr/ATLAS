@@ -376,7 +376,7 @@
     </aside>
     <?php endif; ?>
     <main class="app-main">
-        <div class="app-content-header"><div class="container-fluid"><h3 class="mb-0"><?= esc($judul ?? 'Beranda') ?></h3></div></div>
+        <?php if (uri_string() !== 'workspace'): ?><div class="app-content-header"><div class="container-fluid"><h3 class="mb-0"><?= esc($judul ?? 'Beranda') ?></h3></div></div><?php endif; ?>
         <div class="app-content"><div class="container-fluid"><?php if ($sakuBaimanAktif): ?><div class="saku-baiman-shell"><?= $this->renderSection('konten') ?></div><?php else: ?><?= $this->renderSection('konten') ?><?php endif; ?></div></div>
     </main>
     <div class="toast-container position-fixed top-0 end-0 p-3" style="z-index:1090">
