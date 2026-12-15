@@ -44,17 +44,17 @@ $routes->group('', ['filter' => 'autentikasi'], static function (RouteCollection
         $routes->post('notifikasi/baca-semua', 'NotifikasiController::bacaSemua');
 
         // Master jenis agenda OFFICE.
-        $routes->get('agenda/jenis', 'JenisAgendaController::index', ['filter' => 'izin:agenda.lihat']);
-        $routes->get('agenda/jenis/data', 'JenisAgendaController::daftar', ['filter' => 'izin:agenda.lihat']);
-        $routes->post('agenda/jenis/simpan', 'JenisAgendaController::simpan', ['filter' => 'izin:agenda.tambah,agenda.ubah']);
-        $routes->post('agenda/jenis/(:num)/hapus', 'JenisAgendaController::hapus/$1', ['filter' => 'izin:agenda.hapus']);
-        $routes->post('agenda/jenis/(:num)/status', 'JenisAgendaController::ubahStatus/$1', ['filter' => 'izin:agenda.ubah']);
+        $routes->get('agenda/jenis', 'JenisAgendaController::index', ['filter' => 'izin:agenda.jenis.lihat']);
+        $routes->get('agenda/jenis/data', 'JenisAgendaController::daftar', ['filter' => 'izin:agenda.jenis.lihat']);
+        $routes->post('agenda/jenis/simpan', 'JenisAgendaController::simpan', ['filter' => 'izin:agenda.jenis.tambah,agenda.jenis.ubah']);
+        $routes->post('agenda/jenis/(:num)/hapus', 'JenisAgendaController::hapus/$1', ['filter' => 'izin:agenda.jenis.hapus']);
+        $routes->post('agenda/jenis/(:num)/status', 'JenisAgendaController::ubahStatus/$1', ['filter' => 'izin:agenda.jenis.ubah']);
 
         // Modul Agenda OFFICE.
-        $routes->get('agenda/arsip', 'AgendaController::arsip', ['filter' => 'izin:agenda.lihat']);
-        $routes->get('agenda/arsip/data', 'AgendaController::dataArsip', ['filter' => 'izin:agenda.lihat']);
-        $routes->post('agenda/arsip/(:num)/pulihkan', 'AgendaController::pulihkan/$1', ['filter' => 'izin:agenda.hapus']);
-        $routes->get('agenda/hari-libur', 'HariLiburController::data', ['filter' => 'izin:agenda.lihat']);
+        $routes->get('agenda/arsip', 'AgendaController::arsip', ['filter' => 'izin:agenda.arsip.lihat']);
+        $routes->get('agenda/arsip/data', 'AgendaController::dataArsip', ['filter' => 'izin:agenda.arsip.lihat']);
+        $routes->post('agenda/arsip/(:num)/pulihkan', 'AgendaController::pulihkan/$1', ['filter' => 'izin:agenda.arsip.pulihkan']);
+        $routes->get('agenda/hari-libur', 'HariLiburController::data', ['filter' => 'izin:agenda.hari_libur.lihat']);
         $routes->get('agenda/data', 'AgendaController::dataKalender', ['filter' => 'izin:agenda.lihat']);
         $routes->get('agenda/daftar', 'AgendaController::daftar', ['filter' => 'izin:agenda.lihat']);
         $routes->get('agenda/formulir', 'AgendaController::dataFormulir', ['filter' => 'izin:agenda.lihat']);
@@ -89,29 +89,29 @@ $routes->group('', ['filter' => 'autentikasi'], static function (RouteCollection
         $routes->post('tugas/item/urutkan', 'TugasController::urutkanItem', ['filter' => 'izin:tugas.ubah']);
 
         // Arsip DPA: pengarsipan manual, pemulihan, dan ekspor ringkasan PDF.
-        $routes->get('realisasi-keuangan/arsip', 'DpaArsipController::index', ['filter' => 'izin:realisasi.lihat']);
-        $routes->get('realisasi-keuangan/arsip/data', 'DpaArsipController::daftar', ['filter' => 'izin:realisasi.lihat']);
-        $routes->post('realisasi-keuangan/arsip/(:num)/arsipkan', 'DpaArsipController::arsipkan/$1', ['filter' => 'izin:realisasi.arsip']);
-        $routes->post('realisasi-keuangan/arsip/(:num)/pulihkan', 'DpaArsipController::pulihkan/$1', ['filter' => 'izin:realisasi.arsip']);
-        $routes->get('realisasi-keuangan/arsip/(:num)/pdf', 'DpaArsipController::pdf/$1', ['filter' => 'izin:realisasi.lihat']);
+        $routes->get('realisasi-keuangan/arsip', 'DpaArsipController::index', ['filter' => 'izin:realisasi.arsip.lihat']);
+        $routes->get('realisasi-keuangan/arsip/data', 'DpaArsipController::daftar', ['filter' => 'izin:realisasi.arsip.lihat']);
+        $routes->post('realisasi-keuangan/arsip/(:num)/arsipkan', 'DpaArsipController::arsipkan/$1', ['filter' => 'izin:realisasi.arsip.ubah']);
+        $routes->post('realisasi-keuangan/arsip/(:num)/pulihkan', 'DpaArsipController::pulihkan/$1', ['filter' => 'izin:realisasi.arsip.ubah']);
+        $routes->get('realisasi-keuangan/arsip/(:num)/pdf', 'DpaArsipController::pdf/$1', ['filter' => 'izin:realisasi.pdf.unduh']);
 
         // Modul Realisasi Keuangan OFFICE.
         $routes->get('realisasi-keuangan', 'RealisasiKeuanganController::index', ['filter' => 'izin:realisasi.lihat']);
-        $routes->get('riwayat-perubahan', 'RiwayatPerubahanController::index', ['filter' => 'izin:realisasi.lihat']);
-        $routes->get('riwayat-perubahan/data', 'RiwayatPerubahanController::daftar', ['filter' => 'izin:realisasi.lihat']);
-        $routes->get('riwayat-perubahan/detail/(:num)', 'RiwayatPerubahanController::detail/$1', ['filter' => 'izin:realisasi.lihat']);
+        $routes->get('riwayat-perubahan', 'RiwayatPerubahanController::index', ['filter' => 'izin:realisasi.riwayat.lihat']);
+        $routes->get('riwayat-perubahan/data', 'RiwayatPerubahanController::daftar', ['filter' => 'izin:realisasi.riwayat.lihat']);
+        $routes->get('riwayat-perubahan/detail/(:num)', 'RiwayatPerubahanController::detail/$1', ['filter' => 'izin:realisasi.riwayat.lihat']);
         $routes->get('realisasi-keuangan/dpa', 'RealisasiKeuanganController::daftarDpa', ['filter' => 'izin:realisasi.lihat']);
         $routes->get('realisasi-keuangan/(:num)/pdf', 'RealisasiKeuanganController::pdf/$1', ['filter' => 'izin:realisasi.lihat']);
         $routes->get('realisasi-keuangan/impor', 'DpaImporController::index', ['filter' => 'izin:realisasi.impor']);
         $routes->get('realisasi-keuangan/impor/daftar', 'DpaImporController::daftar', ['filter' => 'izin:realisasi.impor']);
         $routes->get('realisasi-keuangan/impor/dpa-murni', 'DpaImporController::daftarDpaMurni', ['filter' => 'izin:realisasi.impor']);
         $routes->post('realisasi-keuangan/impor/unggah', 'DpaImporController::unggah', ['filter' => 'izin:realisasi.impor']);
-        $routes->post('realisasi-keuangan/impor/(:num)/ekstrak', 'DpaImporController::ekstrak/$1', ['filter' => 'izin:realisasi.impor']);
+        $routes->post('realisasi-keuangan/impor/(:num)/ekstrak', 'DpaImporController::ekstrak/$1', ['filter' => 'izin:realisasi.ekstrak']);
         $routes->get('realisasi-keuangan/impor/(:num)/pratinjau', 'DpaImporController::pratinjau/$1', ['filter' => 'izin:realisasi.impor']);
-        $routes->post('realisasi-keuangan/impor/(:num)/koreksi', 'DpaImporController::simpanKoreksi/$1', ['filter' => 'izin:realisasi.impor']);
-        $routes->post('realisasi-keuangan/impor/(:num)/draft', 'DpaImporController::simpanDraft/$1', ['filter' => 'izin:realisasi.impor']);
+        $routes->post('realisasi-keuangan/impor/(:num)/koreksi', 'DpaImporController::simpanKoreksi/$1', ['filter' => 'izin:realisasi.koreksi']);
+        $routes->post('realisasi-keuangan/impor/(:num)/draft', 'DpaImporController::simpanDraft/$1', ['filter' => 'izin:realisasi.draft']);
         $routes->get('realisasi-keuangan/impor/(:num)/pemeriksaan', 'DpaImporController::detailPemeriksaan/$1', ['filter' => 'izin:realisasi.pemeriksaan']);
-        $routes->post('realisasi-keuangan/impor/(:num)/putusan', 'DpaImporController::putusanPemeriksaan/$1', ['filter' => 'izin:realisasi.pemeriksaan']);
+        $routes->post('realisasi-keuangan/impor/(:num)/putusan', 'DpaImporController::putusanPemeriksaan/$1', ['filter' => 'izin:realisasi.persetujuan']);
         $routes->get('realisasi-keuangan/data/(:num)', 'RealisasiKeuanganController::data/$1', ['filter' => 'izin:realisasi.lihat']);
         $routes->get('realisasi-keuangan/riwayat/(:num)', 'RealisasiKeuanganController::riwayat/$1', ['filter' => 'izin:realisasi.lihat']);
         $routes->post('realisasi-keuangan/simpan', 'RealisasiKeuanganController::simpan', ['filter' => 'izin:realisasi.catat']);
@@ -122,14 +122,14 @@ $routes->group('', ['filter' => 'autentikasi'], static function (RouteCollection
         $routes->get('saving', 'SavingController::index', ['filter' => 'izin:saving.lihat']);
         $routes->get('saving/data', 'SavingController::data', ['filter' => 'izin:saving.lihat']);
         $routes->get('saving/kategori/(:num)/transaksi', 'SavingController::halamanTransaksi/$1', ['filter' => 'izin:saving.lihat']);
-        $routes->post('saving/kategori', 'SavingController::kategori', ['filter' => 'izin:saving.tambah']);
-        $routes->post('saving/kategori/(:num)/hapus', 'SavingController::hapusKategori/$1', ['filter' => 'izin:saving.hapus']);
-        $routes->post('saving/kategori/(:num)/saldo-awal', 'SavingController::saldoAwal/$1', ['filter' => 'izin:saving.ubah']);
-        $routes->post('saving/transaksi', 'SavingController::transaksi', ['filter' => 'izin:saving.tambah']);
-        $routes->post('saving/transaksi/(:num)/hapus', 'SavingController::hapusTransaksi/$1', ['filter' => 'izin:saving.hapus']);
-        $routes->get('saving/pdf', 'SavingController::downloadPdf', ['filter' => 'izin:saving.lihat']);
-        $routes->post('saving/buka-buku', 'SavingController::bukaBuku', ['filter' => 'izin:saving.tutup_buku']);
-        $routes->post('saving/tutup-buku', 'SavingController::tutupBuku', ['filter' => 'izin:saving.tutup_buku']);
+        $routes->post('saving/kategori', 'SavingController::kategori', ['filter' => 'izin:saving.kategori.tambah']);
+        $routes->post('saving/kategori/(:num)/hapus', 'SavingController::hapusKategori/$1', ['filter' => 'izin:saving.kategori.hapus']);
+        $routes->post('saving/kategori/(:num)/saldo-awal', 'SavingController::saldoAwal/$1', ['filter' => 'izin:saving.saldo_awal.ubah']);
+        $routes->post('saving/transaksi', 'SavingController::transaksi', ['filter' => 'izin:saving.transaksi.tambah']);
+        $routes->post('saving/transaksi/(:num)/hapus', 'SavingController::hapusTransaksi/$1', ['filter' => 'izin:saving.transaksi.hapus']);
+        $routes->get('saving/pdf', 'SavingController::downloadPdf', ['filter' => 'izin:saving.pdf.unduh']);
+        $routes->post('saving/buka-buku', 'SavingController::bukaBuku', ['filter' => 'izin:saving.penutupan.buka_kembali']);
+        $routes->post('saving/tutup-buku', 'SavingController::tutupBuku', ['filter' => 'izin:saving.penutupan.tutup']);
     });
 
 // View publik Saving tetap berada di jalur OFFICE, tetapi tidak memakai filter login/workspace.
