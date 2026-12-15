@@ -29,14 +29,14 @@ class WorkspaceAreaController extends BaseController
             'punyaAksesTugas' => false,\n            'punyaAksesAgenda' => false,\n            'punyaAksesRealisasi' => false,\n            'punyaAksesSaving' => false,\n            'ringkasanAgenda' => ['hari_ini' => 0, 'mendatang' => 0, 'selesai' => 0, 'total' => 0],\n            'ringkasanAnggaran' => ['total_pagu' => 0, 'total_realisasi' => 0, 'sisa_pagu' => 0, 'persentase' => 0, 'per_dpa' => []],\n            'ringkasanSaldo' => ['kategori' => [], 'gabungan' => 0],\n            'tahunAnggaran' => (int) date('Y'),
         ];
 
-        $hakAkses = new \\App\\Libraries\\LayananHakAkses();
+        $hakAkses = new \App\Libraries\LayananHakAkses();
         $penggunaId = (int) session()->get('pengguna_id');
         $data['punyaAksesAgenda'] = $workspaceId > 0 && $hakAkses->boleh($penggunaId, $workspaceId, 'agenda.lihat');
         $data['punyaAksesRealisasi'] = $workspaceId > 0 && $hakAkses->boleh($penggunaId, $workspaceId, 'realisasi.lihat');
         $data['punyaAksesSaving'] = $workspaceId > 0 && $hakAkses->boleh($penggunaId, $workspaceId, 'saving.lihat');
 
         if ($workspaceId > 0) {
-            $ringkasan = (new \\App\\Libraries\\LayananDashboardOffice())->ringkasan($workspaceId, (int) date('Y'));
+            $ringkasan = (new \App\Libraries\LayananDashboardOffice())->ringkasan($workspaceId, (int) date('Y'));
             if ($data['punyaAksesAgenda']) $data['ringkasanAgenda'] = $ringkasan['agenda'];
             if ($data['punyaAksesRealisasi']) $data['ringkasanAnggaran'] = $ringkasan['anggaran'];
             if ($data['punyaAksesSaving']) $data['ringkasanSaldo'] = $ringkasan['saldo'];
@@ -121,7 +121,7 @@ class WorkspaceAreaController extends BaseController
     /**
      * Data daftar agenda yang dibuka dari infobox dashboard OFFICE.
      */
-    public function daftarAgendaDashboard(string $jenis): \\CodeIgniter\\HTTP\\ResponseInterface
+    public function daftarAgendaDashboard(string $jenis): \CodeIgniter\HTTP\ResponseInterface
     {
         $workspaceId = (int) session()->get('workspace_id');
         $boleh = (new \\App\\Libraries\\LayananHakAkses())->boleh(
@@ -139,7 +139,7 @@ class WorkspaceAreaController extends BaseController
             return $this->response->setJSON([
                 'berhasil' => true, 'data' => $data, 'csrfHash' => csrf_hash(),
             ]);
-        } catch (\\Throwable $e) {
+        } catch (\Throwable $e) {
             log_message('error', 'Memuat daftar agenda dashboard gagal: {pesan}', ['pesan' => $e->getMessage()]);
             return $this->response->setStatusCode(500)->setJSON([
                 'berhasil' => false, 'pesan' => 'Daftar agenda gagal dimuat.',
