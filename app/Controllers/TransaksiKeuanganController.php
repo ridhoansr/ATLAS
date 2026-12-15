@@ -94,7 +94,7 @@ class TransaksiKeuanganController extends SakuBaimanController {
   $occurrence=$db->table($table)->where(['id'=>$occurrenceId,'transaction_id'=>$id,'status'=>$status])->get()->getRowArray();
   if(!$occurrence)return redirect()->to(saku_url('transaksi'))->with('error','Jadwal asal tidak cocok dengan transaksi. Tidak ada data yang diubah.');
 
-  if($this->isPeriodClosed($occurrence[$periodColumn]))return redirect()->to(saku_url('transaksi'))->with('error','Periode transaksi sudah ditutup. Buka kembali periode sebelum membatalkan.');
+  if($this->isPeriodClosed($occurrence['due_date']))return redirect()->to(saku_url('transaksi'))->with('error','Periode transaksi sudah ditutup. Buka kembali periode sebelum membatalkan.');
 
   $db->transBegin();
   try{
@@ -103,14 +103,14 @@ class TransaksiKeuanganController extends SakuBaimanController {
     : ['status'=>'unpaid','actual_amount'=>null,'transaction_id'=>null,'paid_at'=>null];
 
    $db->table($table)->where(['id'=>$occurrenceId,'transaction_id'=>$id,'status'=>$status])->update($reset);
-   if($db->transStatus()===false)throw new \\RuntimeException('Gagal mengembalikan status jadwal.');
+   if($db->transStatus()===false)throw new \RuntimeException('Gagal mengembalikan status jadwal.');
 
    $db->table('transaction_items')->where('transaction_id',$id)->delete();
    $db->table('transactions')->where(['id'=>$id,'source'=>'recurring'])->delete();
-   if($db->transStatus()===false)throw new \\RuntimeException('Gagal menghapus transaksi terkait.');
+   if($db->transStatus()===false)throw new \RuntimeException('Gagal menghapus transaksi terkait.');
 
    $db->transCommit();
-  }catch(\\Throwable $e){
+  }catch(\Throwable $e){
    $db->transRollback();
    log_message('error','Pembatalan transaksi tetap gagal: '.$e->getMessage());
    return redirect()->to(saku_url('transaksi'))->with('error','Pembatalan gagal. Tidak ada perubahan yang disimpan.');
