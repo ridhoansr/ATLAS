@@ -144,11 +144,11 @@ class PemasukanTetapController extends SakuBaimanController
             $dueDay < 1 || $dueDay > 31 ||
             !$this->validDate($startDate)
         ) {
-            return redirect()->back()->withInput()->with('error', 'Data pemasukan tetap belum lengkap atau tidak valid. Pastikan kategori dan subkategori bertipe pemasukan.');
+            return redirect()->back()->withInput()->with('pesan_gagal', 'Data pemasukan tetap belum lengkap atau tidak valid. Pastikan kategori dan subkategori bertipe pemasukan.');
         }
 
         $db = $this->db();
-        $db->table('recurring_incomes')->insert([
+        $tersimpan = $db->table('recurring_incomes')->insert([
             'title' => $title,
             'category_id' => $categoryId,
             'subcategory_id' => $subcategoryId,
@@ -158,6 +158,10 @@ class PemasukanTetapController extends SakuBaimanController
             'notes' => trim((string) $this->request->getPost('notes')),
             'created_at' => date('Y-m-d H:i:s'),
         ]);
+
+        if (!$tersimpan || $db->transStatus() === false) {
+            return redirect()->back()->withInput()->with('pesan_gagal', 'Pemasukan tetap gagal ditambahkan. Silakan coba kembali.');
+        }
 
         $id = (int) $db->insertID();
         $this->audit('create', 'recurring_income', $id, [
@@ -169,7 +173,7 @@ class PemasukanTetapController extends SakuBaimanController
         ]);
 
         return redirect()->to(site_url('home/saku-baiman/pemasukan-tetap'))
-            ->with('success', 'Master pemasukan tetap berhasil ditambahkan. Jadwal bulanan akan dibuat otomatis.');
+            ->with('pesan_sukses', 'Master pemasukan tetap berhasil ditambahkan. Jadwal bulanan akan dibuat otomatis.');
     }
 
     public function update(int $id)
@@ -178,7 +182,7 @@ class PemasukanTetapController extends SakuBaimanController
         $master = $db->table('recurring_incomes')->where('id', $id)->get()->getRowArray();
 
         if (!$master || (!empty($master['end_date']) && $master['end_date'] < date('Y-m-01'))) {
-            return redirect()->back()->with('error', 'Master pemasukan tetap tidak ditemukan atau sudah dihapus.');
+            return redirect()->back()->with('pesan_gagal', 'Master pemasukan tetap tidak ditemukan atau sudah dihapus.');
         }
 
         $title = trim((string) $this->request->getPost('title'));
@@ -194,7 +198,7 @@ class PemasukanTetapController extends SakuBaimanController
             $amount <= 0 || $amount > 99999999999999 ||
             $dueDay < 1 || $dueDay > 31
         ) {
-            return redirect()->back()->withInput()->with('error', 'Data pemasukan tetap tidak valid.');
+            return redirect()->back()->withInput()->with('pesan_gagal', 'Data pemasukan tetap tidak valid.');
         }
 
         $db->transBegin();
@@ -237,7 +241,7 @@ class PemasukanTetapController extends SakuBaimanController
 
         if ($db->transStatus() === false) {
             $db->transRollback();
-            return redirect()->back()->with('error', 'Perubahan pemasukan tetap gagal disimpan.');
+            return redirect()->back()->with('pesan_gagal', 'Perubahan pemasukan tetap gagal disimpan.');
         }
         $db->transCommit();
 
@@ -261,7 +265,7 @@ class PemasukanTetapController extends SakuBaimanController
         ]);
 
         return redirect()->to(site_url('home/saku-baiman/pemasukan-tetap'))
-            ->with('success', 'Master pemasukan tetap diperbarui. Perubahan hanya berlaku pada jadwal yang belum diterima; transaksi yang sudah diterima tetap seperti semula.');
+            ->with('pesan_sukses', 'Master pemasukan tetap diperbarui. Perubahan hanya berlaku pada jadwal yang belum diterima; transaksi yang sudah diterima tetap seperti semula.');
     }
 
     public function toggle(int $id)
@@ -269,18 +273,23 @@ class PemasukanTetapController extends SakuBaimanController
         $db = $this->db();
         $master = $db->table('recurring_incomes')->where('id', $id)->get()->getRowArray();
         if (!$master || (!empty($master['end_date']) && $master['end_date'] < date('Y-m-01'))) {
-            return redirect()->back()->with('error', 'Data pemasukan tetap tidak ditemukan atau sudah dihapus.');
+            return redirect()->back()->with('pesan_gagal', 'Data pemasukan tetap tidak ditemukan atau sudah dihapus.');
         }
 
         $active = (int) !((int) $master['is_active']);
-        $db->table('recurring_incomes')->where('id', $id)->update([
+        $berhasil = $db->table('recurring_incomes')->where('id', $id)->update([
             'is_active' => $active,
             'updated_at' => date('Y-m-d H:i:s'),
         ]);
+
+        if (!$berhasil || $db->transStatus() === false) {
+            return redirect()->back()->with('pesan_gagal', 'Status pemasukan tetap gagal diperbarui. Silakan coba kembali.');
+        }
+
         $this->audit('status', 'recurring_income', $id, ['is_active' => $active]);
 
         return redirect()->to(site_url('home/saku-baiman/pemasukan-tetap'))
-            ->with('success', 'Status pemasukan tetap diperbarui.');
+            ->with('pesan_sukses', 'Status pemasukan tetap diperbarui.');
     }
 
     public function delete(int $id)
@@ -288,7 +297,7 @@ class PemasukanTetapController extends SakuBaimanController
         $db = $this->db();
         $master = $db->table('recurring_incomes')->where('id', $id)->get()->getRowArray();
         if (!$master || (!empty($master['end_date']) && $master['end_date'] < date('Y-m-01'))) {
-            return redirect()->back()->with('error', 'Master pemasukan tetap tidak ditemukan.');
+            return redirect()->back()->with('pesan_gagal', 'Master pemasukan tetap tidak ditemukan.');
         }
 
         $receivedCount = $db->table('recurring_income_occurrences')
@@ -315,7 +324,7 @@ class PemasukanTetapController extends SakuBaimanController
 
         if ($db->transStatus() === false) {
             $db->transRollback();
-            return redirect()->back()->with('error', 'Master pemasukan tetap gagal dihapus.');
+            return redirect()->back()->with('pesan_gagal', 'Master pemasukan tetap gagal dihapus.');
         }
         $db->transCommit();
 
@@ -331,7 +340,7 @@ class PemasukanTetapController extends SakuBaimanController
         ]);
 
         return redirect()->to(site_url('home/saku-baiman/pemasukan-tetap'))
-            ->with('success', 'Master pemasukan tetap dihapus dari daftar. Transaksi yang sudah diterima tetap tersimpan; jadwal yang belum diterima dibatalkan.');
+            ->with('pesan_sukses', 'Master pemasukan tetap dihapus dari daftar. Transaksi yang sudah diterima tetap tersimpan; jadwal yang belum diterima dibatalkan.');
     }
 
     public function receive(int $occurrenceId)
@@ -343,11 +352,11 @@ class PemasukanTetapController extends SakuBaimanController
             ->getRowArray();
 
         if (!$occurrence) {
-            return redirect()->back()->with('error', 'Jadwal pemasukan tidak ditemukan atau sudah diterima/dibatalkan.');
+            return redirect()->back()->with('pesan_gagal', 'Jadwal pemasukan tidak ditemukan atau sudah diterima/dibatalkan.');
         }
 
         if ($this->isPeriodClosed($occurrence['period'])) {
-            return redirect()->back()->with('error', 'Periode pemasukan sudah ditutup. Buka kembali periode tersebut sebelum mencatat penerimaan.');
+            return redirect()->back()->with('pesan_gagal', 'Periode pemasukan sudah ditutup. Buka kembali periode tersebut sebelum mencatat penerimaan.');
         }
 
         $master = $db->table('recurring_incomes')
@@ -355,7 +364,7 @@ class PemasukanTetapController extends SakuBaimanController
             ->get()
             ->getRowArray();
         if (!$master) {
-            return redirect()->back()->with('error', 'Master pemasukan tetap tidak ditemukan.');
+            return redirect()->back()->with('pesan_gagal', 'Master pemasukan tetap tidak ditemukan.');
         }
 
         $amountInput = $this->request->getPost('actual_amount');
@@ -364,13 +373,13 @@ class PemasukanTetapController extends SakuBaimanController
             : (float) $amountInput;
 
         if ($amount <= 0 || $amount > 99999999999999) {
-            return redirect()->back()->with('error', 'Nominal penerimaan tidak valid.');
+            return redirect()->back()->with('pesan_gagal', 'Nominal penerimaan tidak valid.');
         }
 
         $category = $db->table('categories')->where('id', $master['category_id'])->get()->getRowArray();
         $subcategory = $db->table('subcategories')->where('id', $master['subcategory_id'])->get()->getRowArray();
         if (!$category || $category['type'] !== 'income' || !$subcategory || (int) $subcategory['category_id'] !== (int) $master['category_id']) {
-            return redirect()->back()->with('error', 'Kategori pemasukan pada master sudah tidak valid. Periksa menu Kategori.');
+            return redirect()->back()->with('pesan_gagal', 'Kategori pemasukan pada master sudah tidak valid. Periksa menu Kategori.');
         }
 
         $now = date('Y-m-d H:i:s');
@@ -390,7 +399,7 @@ class PemasukanTetapController extends SakuBaimanController
 
         if ($transactionId < 1 || $db->transStatus() === false) {
             $db->transRollback();
-            return redirect()->back()->with('error', 'Transaksi pemasukan gagal dibuat.');
+            return redirect()->back()->with('pesan_gagal', 'Transaksi pemasukan gagal dibuat.');
         }
 
         $db->table('transaction_items')->insert([
@@ -414,7 +423,7 @@ class PemasukanTetapController extends SakuBaimanController
 
         if ($db->transStatus() === false) {
             $db->transRollback();
-            return redirect()->back()->with('error', 'Penerimaan gagal dicatat sebagai transaksi.');
+            return redirect()->back()->with('pesan_gagal', 'Penerimaan gagal dicatat sebagai transaksi.');
         }
         $db->transCommit();
 
@@ -425,6 +434,6 @@ class PemasukanTetapController extends SakuBaimanController
         ]);
 
         return redirect()->to(site_url('home/saku-baiman/pemasukan-tetap'))
-            ->with('success', 'Pemasukan ditandai diterima dan otomatis dicatat sebagai transaksi pemasukan.');
+            ->with('pesan_sukses', 'Pemasukan ditandai diterima dan otomatis dicatat sebagai transaksi pemasukan.');
     }
 }
