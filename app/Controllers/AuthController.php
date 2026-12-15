@@ -84,7 +84,7 @@ class AuthController extends BaseController
             $berhasil = (new PenggunaModel())->update($penggunaId, ['kata_sandi'=>password_hash($passwordBaru, PASSWORD_DEFAULT),'diperbarui_pada'=>date('Y-m-d H:i:s')]);
             if (!$berhasil) return $json(500, false, 'Password gagal diperbarui. Silakan coba kembali.');
             return $json(200, true, 'Password berhasil diperbarui.');
-        } catch (\\Throwable $e) {
+        } catch (\Throwable $e) {
             log_message('error', 'Gagal mengubah password akun: {pesan}', ['pesan'=>$e->getMessage()]);
             return $json(500, false, 'Terjadi kesalahan saat memperbarui password.');
         }
