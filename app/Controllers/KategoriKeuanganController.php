@@ -6,7 +6,7 @@ class KategoriKeuanganController extends SakuBaimanController {
   $subs=$db->table('subcategories s')->select('s.*,c.name AS category_name,c.type AS category_type')->join('categories c','c.id=s.category_id')->orderBy('c.sort_order')->orderBy('s.sort_order')->get()->getResultArray();
   $cu=[];$su=[];foreach($cats as $c)$cu[$c['id']]=$db->table('subcategories')->where('category_id',$c['id'])->countAllResults()+$db->table('transaction_items')->where('category_id',$c['id'])->countAllResults();
   foreach($subs as $s)$su[$s['id']]=$db->table('transaction_items')->where('subcategory_id',$s['id'])->countAllResults()+$db->table('budgets')->where('subcategory_id',$s['id'])->countAllResults()+$db->table('recurring_expenses')->where('subcategory_id',$s['id'])->countAllResults()+$db->table('recurring_incomes')->where('subcategory_id',$s['id'])->countAllResults();
-  return view('categories/index',['title'=>'Kategori','activeMenu'=>'kategori','categories'=>$cats,'subs'=>$subs,'categoryUsage'=>$cu,'subcategoryUsage'=>$su]);
+  return view('atlas/keuangan-home/categories/index',['title'=>'Kategori','activeMenu'=>'kategori','categories'=>$cats,'subs'=>$subs,'categoryUsage'=>$cu,'subcategoryUsage'=>$su]);
  }
  public function storeCategory(){
   $name=trim((string)$this->request->getPost('name'));$type=(string)$this->request->getPost('type');
