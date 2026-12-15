@@ -88,7 +88,7 @@ $donut = static function (array $bagian, int $total, string $tengah): string {
                 <div class="od-dpa-row fw-bold text-secondary border-bottom"><div>Jenis DPA</div><div>Total Pagu</div><div>Realisasi</div><div>Capaian</div></div>
                 <?php foreach ($anggaran['per_dpa'] as $item): ?>
                 <div class="od-dpa-row">
-                    <div class="od-dpa-name"><?= esc(ucwords(strtolower($item['jenis']))) ?><div class="small od-muted fw-normal"><?= $angka($item['jumlah_dpa']) ?> dokumen</div></div>
+                    <div class="od-dpa-name"><?= esc('DPA ' . ucwords(strtolower($item['jenis']))) ?><div class="small od-muted fw-normal"><?= $angka($item['jumlah_dpa']) ?> dokumen</div></div>
                     <div><?= $rupiah($item['pagu']) ?></div>
                     <div class="fw-semibold"><?= $rupiah($item['realisasi']) ?></div>
                     <div class="od-dpa-progress"><div class="d-flex justify-content-between small fw-bold"><span><?= $persen($item['persentase']) ?></span><span class="od-muted"><?= $rupiah($item['sisa']) ?> sisa</span></div><div class="od-dpa-bar"><span style="width:<?= min(100,max(0,(float)$item['persentase'])) ?>%"></span></div></div>
