@@ -69,7 +69,7 @@ class AnggaranKeuanganController extends SakuBaimanController
 
         $periodDate = $period . '-01';
         if ($this->isPeriodClosed($periodDate)) {
-            return redirect()->to(site_url('anggaran?periode=' . $period))
+            return redirect()->to(site_url('home/saku-baiman/anggaran?periode=' . $period))
                 ->with('error', 'Periode anggaran sudah ditutup dan tidak dapat diubah.');
         }
 
@@ -84,7 +84,7 @@ class AnggaranKeuanganController extends SakuBaimanController
             ->get()->getRowArray();
 
         if (!$subcategory) {
-            return redirect()->to(site_url('anggaran?periode=' . $period))
+            return redirect()->to(site_url('home/saku-baiman/anggaran?periode=' . $period))
                 ->with('error', 'Subkategori pengeluaran tidak ditemukan atau tidak aktif.');
         }
 
@@ -159,11 +159,11 @@ class AnggaranKeuanganController extends SakuBaimanController
         } catch (\Throwable $e) {
             $db->transRollback();
             log_message('error', 'Gagal menyimpan anggaran: ' . $e->getMessage());
-            return redirect()->to(site_url('anggaran?periode=' . $period))
+            return redirect()->to(site_url('home/saku-baiman/anggaran?periode=' . $period))
                 ->with('error', 'Anggaran gagal disimpan. Periksa log aplikasi jika masalah berlanjut.');
         }
 
-        return redirect()->to(site_url('anggaran?periode=' . $period))
+        return redirect()->to(site_url('home/saku-baiman/anggaran?periode=' . $period))
             ->with('success', 'Pagu tersimpan. Periode sebelumnya tetap tidak berubah; perubahan diteruskan ke periode berikutnya yang belum ditutup.');
     }
 }
