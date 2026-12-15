@@ -168,7 +168,7 @@ class PemasukanTetapController extends SakuBaimanController
             'due_day' => $dueDay,
         ]);
 
-        return redirect()->to(site_url('pemasukan-tetap'))
+        return redirect()->to(site_url('home/saku-baiman/pemasukan-tetap'))
             ->with('success', 'Master pemasukan tetap berhasil ditambahkan. Jadwal bulanan akan dibuat otomatis.');
     }
 
@@ -260,7 +260,7 @@ class PemasukanTetapController extends SakuBaimanController
             'received_transactions_untouched' => true,
         ]);
 
-        return redirect()->to(site_url('pemasukan-tetap'))
+        return redirect()->to(site_url('home/saku-baiman/pemasukan-tetap'))
             ->with('success', 'Master pemasukan tetap diperbarui. Perubahan hanya berlaku pada jadwal yang belum diterima; transaksi yang sudah diterima tetap seperti semula.');
     }
 
@@ -279,7 +279,7 @@ class PemasukanTetapController extends SakuBaimanController
         ]);
         $this->audit('status', 'recurring_income', $id, ['is_active' => $active]);
 
-        return redirect()->to(site_url('pemasukan-tetap'))
+        return redirect()->to(site_url('home/saku-baiman/pemasukan-tetap'))
             ->with('success', 'Status pemasukan tetap diperbarui.');
     }
 
@@ -330,7 +330,7 @@ class PemasukanTetapController extends SakuBaimanController
             'deletion_mode' => 'soft_delete',
         ]);
 
-        return redirect()->to(site_url('pemasukan-tetap'))
+        return redirect()->to(site_url('home/saku-baiman/pemasukan-tetap'))
             ->with('success', 'Master pemasukan tetap dihapus dari daftar. Transaksi yang sudah diterima tetap tersimpan; jadwal yang belum diterima dibatalkan.');
     }
 
@@ -424,7 +424,7 @@ class PemasukanTetapController extends SakuBaimanController
             'period' => $occurrence['period'],
         ]);
 
-        return redirect()->to(site_url('pemasukan-tetap'))
+        return redirect()->to(site_url('home/saku-baiman/pemasukan-tetap'))
             ->with('success', 'Pemasukan ditandai diterima dan otomatis dicatat sebagai transaksi pemasukan.');
     }
 }

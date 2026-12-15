@@ -23,7 +23,7 @@ $initialSubcategories = array_values(array_filter(
                     <div class="panel-subtitle">Buat jadwal pemasukan yang berulang setiap bulan.</div>
                 </div>
             </div>
-            <form method="post" action="<?= site_url('pemasukan-tetap/simpan') ?>">
+            <form method="post" action="<?= site_url('home/saku-baiman/pemasukan-tetap') ?>">
                 <?= csrf_field() ?>
                 <div class="mb-3">
                     <label class="form-label" for="recurringIncomeTitle">Nama Pemasukan</label>
@@ -109,7 +109,7 @@ $initialSubcategories = array_values(array_filter(
                         </div>
                     </div>
                     <?php if ($occurrence['status'] === 'pending'): ?>
-                        <form method="post" action="<?= site_url('pemasukan-tetap/terima/' . $occurrence['id']) ?>" class="row g-2 mt-2 align-items-center">
+                        <form method="post" action="<?= site_url('home/saku-baiman/pemasukan-tetap/penerimaan/' . $occurrence['id']) ?>" class="row g-2 mt-2 align-items-center">
                             <?= csrf_field() ?>
                             <div class="col">
                                 <label class="visually-hidden" for="actualIncome<?= (int) $occurrence['id'] ?>">Nominal yang diterima</label>
@@ -176,11 +176,11 @@ $initialSubcategories = array_values(array_filter(
                                     data-notes="<?= esc($master['notes'] ?? '', 'attr') ?>">
                                     <i class="bi bi-pencil-square"></i>Edit
                                 </button>
-                                <form method="post" action="<?= site_url('pemasukan-tetap/' . $master['id'] . '/status') ?>">
+                                <form method="post" action="<?= site_url('home/saku-baiman/pemasukan-tetap/' . $master['id'] . '/status') ?>">
                                     <?= csrf_field() ?>
                                     <button class="btn-soft" type="submit"><i class="bi bi-power"></i><?= (int) $master['is_active'] ? 'Nonaktifkan' : 'Aktifkan' ?></button>
                                 </form>
-                                <form method="post" action="<?= site_url('pemasukan-tetap/' . $master['id'] . '/hapus') ?>"
+                                <form method="post" action="<?= site_url('home/saku-baiman/pemasukan-tetap/' . $master['id'] . '/hapus') ?>"
                                     data-confirm="Hapus master <?= esc($master['title'], 'attr') ?>? Penerimaan yang sudah dicatat tetap menjadi transaksi. Jadwal yang belum diterima akan dibatalkan.">
                                     <?= csrf_field() ?>
                                     <button class="btn-danger-soft" type="submit"><i class="bi bi-trash3"></i>Hapus</button>
@@ -298,7 +298,7 @@ $initialSubcategories = array_values(array_filter(
     document.querySelectorAll('.js-edit-recurring-income').forEach(button => {
         button.addEventListener('click', () => {
             const data = button.dataset;
-            editForm.action = `<?= site_url('pemasukan-tetap') ?>/${encodeURIComponent(data.id)}/ubah`;
+            editForm.action = `<?= site_url('home/saku-baiman/pemasukan-tetap') ?>/${encodeURIComponent(data.id)}`;
             editTitle.value = data.title || '';
             editCategory.value = data.category || '';
             editAmount.value = data.amount || '';
