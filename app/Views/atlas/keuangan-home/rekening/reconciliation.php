@@ -1,5 +1,5 @@
 <?= $this->extend('atlas/layout') ?>
-<?= $this->section('content') ?>
+<?= $this->section('konten') ?>
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
     <div><h4 class="mb-1">Rekonsiliasi Saldo</h4><div class="text-muted small">Bandingkan total saldo Saku Baiman dengan total saldo riil dari beberapa bank dan kas.</div></div>
     <a href="<?= site_url('rekening') ?>" class="btn-soft"><i class="bi bi-arrow-left me-1"></i>Kembali ke Rekening</a>
