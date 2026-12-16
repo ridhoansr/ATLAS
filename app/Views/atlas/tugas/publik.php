@@ -23,19 +23,30 @@ body{background:#f3f6fa;color:#24364b}
 
 /* Task Intelligence Dashboard */
 :root{--task-navy:#142d49;--task-cyan:#39b8c2;--task-blue:#397eae;--task-gold:#c69b4d}
-.task-stat{height:100%;border:1px solid transparent;border-radius:16px;padding:17px;position:relative;overflow:hidden;transition:transform .25s ease,box-shadow .25s ease;animation:taskRise .65s both}
+.task-stat{height:100%;border:2px solid rgba(255,255,255,.98);border-radius:17px;padding:17px;position:relative;overflow:hidden;box-shadow:0 5px 18px rgba(25,59,87,.075),inset 0 1px 0 rgba(255,255,255,.9);transition:transform .28s cubic-bezier(.2,.8,.2,1),box-shadow .28s ease,border-color .28s ease;animation:taskRise .65s both}
 .task-stat:nth-child(2){animation-delay:.08s}.task-stat:nth-child(3){animation-delay:.16s}.task-stat:nth-child(4){animation-delay:.24s}
-.task-stat:hover{transform:translateY(-4px);box-shadow:0 14px 30px rgba(23,54,78,.12)}
+.task-stat:hover{transform:translateY(-5px);border-color:#fff;box-shadow:0 15px 32px rgba(23,54,78,.15),0 0 0 1px rgba(73,183,200,.18),inset 0 1px 0 #fff}
+.task-stat:after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:linear-gradient(135deg,rgba(255,255,255,.34),transparent 58%);opacity:.8}
+.task-stat-icon{position:relative;z-index:1;border:1px solid rgba(255,255,255,.95);box-shadow:0 3px 9px rgba(25,59,87,.07)}
+.task-stat-value,.task-stat-label{position:relative;z-index:1}
 .task-stat-icon{width:39px;height:39px;border-radius:12px;display:grid;place-items:center;font-size:1.05rem;background:rgba(255,255,255,.7)}
 .task-stat-value{font-size:1.85rem;font-weight:800;letter-spacing:-.045em;line-height:1.15;color:#193b57;font-variant-numeric:tabular-nums}
 .task-stat-label{font-size:.72rem;text-transform:uppercase;letter-spacing:.07em;font-weight:800;color:#587187}
 .task-insight{background:#fff;border:1px solid #e7edf3;border-radius:17px;padding:19px;height:100%;box-shadow:0 8px 26px rgba(23,43,77,.045);transition:transform .25s ease,box-shadow .25s ease}
 .task-insight:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(23,43,77,.09)}
-.task-donut{width:176px;height:176px;margin:10px auto 14px;border-radius:50%;position:relative;background:conic-gradient(#279b88 0deg var(--done-angle),#d5a64f var(--done-angle) var(--upcoming-angle),#4389b8 var(--upcoming-angle) 360deg);display:grid;place-items:center;animation:taskDonutIn 1s cubic-bezier(.2,.7,.25,1) both;filter:drop-shadow(0 5px 12px rgba(42,121,147,.12))}
-.task-donut:before{content:"";position:absolute;inset:14px;border-radius:50%;background:#fff;box-shadow:inset 0 0 18px rgba(37,105,133,.07)}
-.task-donut-center{position:relative;text-align:center;z-index:1}
+.task-donut{width:176px;height:176px;margin:10px auto 14px;position:relative;display:grid;place-items:center;filter:drop-shadow(0 6px 14px rgba(42,121,147,.14));transition:filter .25s ease,transform .25s ease}
+.task-donut:hover{filter:drop-shadow(0 8px 18px rgba(42,121,147,.28));transform:scale(1.025)}
+.task-donut-svg{width:100%;height:100%;overflow:visible}
+.task-donut-track{fill:none;stroke:#eaf0f4;stroke-width:11}
+.task-donut-ring{fill:none;stroke-width:11;stroke-linecap:round;transform:rotate(-90deg);transform-origin:60px 60px;stroke-dasharray:0 314.16;animation:taskRingDraw 1.25s cubic-bezier(.2,.7,.25,1) forwards;transition:stroke-width .2s ease,filter .2s ease;cursor:pointer}
+.task-donut-ring:hover{stroke-width:15;filter:drop-shadow(0 0 5px currentColor)}
+.task-donut-ring:focus-visible{outline:none;stroke-width:15;filter:drop-shadow(0 0 5px currentColor)}
+.task-donut-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;z-index:1;pointer-events:none}
 .task-donut-center strong{display:block;font-size:1.9rem;line-height:1.1;color:#183a56}
 .task-donut-center span{font-size:.67rem;color:#7c8c9b;letter-spacing:.04em}
+.task-chart-tooltip{position:fixed;z-index:1080;pointer-events:none;padding:8px 11px;border-radius:9px;background:#102942;color:#fff;font-size:12px;line-height:1.45;box-shadow:0 8px 24px rgba(10,32,51,.24);opacity:0;transform:translateY(5px);transition:opacity .14s ease,transform .14s ease}
+.task-chart-tooltip.show{opacity:1;transform:translateY(0)}
+.task-chart-tooltip strong{color:#70d5dc}
 .task-legend{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;font-size:.72rem;color:#718397}
 .task-legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
 .task-month-chart{height:174px;display:flex;align-items:end;gap:clamp(7px,1.5vw,17px);padding:10px 4px 0;border-bottom:1px solid #e9eef3}
@@ -55,11 +66,11 @@ body{background:#f3f6fa;color:#24364b}
 .task-chart-tooltip{position:fixed;z-index:1080;pointer-events:none;padding:8px 11px;border-radius:9px;background:#102942;color:white;font-size:12px;box-shadow:0 8px 24px rgba(10,32,51,.24);opacity:0;transform:translateY(5px);transition:opacity .14s ease,transform .14s ease}
 .task-chart-tooltip.show{opacity:1;transform:translateY(0)}
 @keyframes taskRise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
-@keyframes taskDonutIn{from{opacity:.35;transform:rotate(-45deg) scale(.88)}to{opacity:1;transform:rotate(0) scale(1)}}
+@keyframes taskRingDraw{to{stroke-dasharray:var(--ring-dash) 314.16}}
 @keyframes taskBarGrow{to{transform:scaleY(1)}}
 @keyframes taskProgressIn{to{transform:scaleX(1)}}
 @media(max-width:575px){.task-stat{padding:13px}.task-stat-value{font-size:1.55rem}.task-insight{padding:14px}.task-donut{width:150px;height:150px}.task-month-chart{gap:5px}.task-month-label{font-size:.61rem}}
-@media(prefers-reduced-motion:reduce){.task-stat,.task-donut,.task-month-bar,.task-progress-fill{animation:none!important;transition:none!important}.task-month-bar,.task-progress-fill{transform:none}}
+@media(prefers-reduced-motion:reduce){.task-stat,.task-donut-ring,.task-month-bar,.task-progress-fill{animation:none!important;transition:none!important}.task-donut-ring{stroke-dasharray:var(--ring-dash) 314.16}.task-month-bar,.task-progress-fill{transform:none}}
 </style>
 </head>
 <body>
@@ -132,13 +143,13 @@ $maksBulanan = $nilaiGrafikBulanan ? max(1, max($nilaiGrafikBulanan)) : 1;
 <section class="row g-3 mb-3">
  <div class="col-12 col-lg-5"><div class="task-insight">
   <div class="small fw-bold text-uppercase mb-1" style="letter-spacing:.12em;color:#2999a7">WORK PERFORMANCE</div><h2 class="h5 fw-bold mb-1" style="color:#193b57">Overall Task Progress</h2><p class="small text-secondary mb-2">Rata-rata progres tugas utama pada periode terpilih.</p>
-  <div class="task-donut" style="--done-angle:<?= number_format($doneAngle,2,'.','') ?>deg;--upcoming-angle:<?= number_format($upcomingAngle,2,'.','') ?>deg"><div class="task-donut-center"><strong><?= number_format((float)($progresKeseluruhan ?? 0),0,',','.') ?>%</strong><span>PROGRES RATA-RATA</span></div></div>
+  <div class="task-donut" data-task-chart="overall" data-task-tooltip="Progres rata-rata|<?= number_format((float)($progresKeseluruhan ?? 0),0,',','.') ?>% dari seluruh tugas"><svg class="task-donut-svg" viewBox="0 0 120 120" role="img" aria-label="Progres rata-rata <?= number_format((float)($progresKeseluruhan ?? 0),0,',','.') ?> persen"><circle class="task-donut-track" cx="60" cy="60" r="50"></circle><circle class="task-donut-ring" cx="60" cy="60" r="50" stroke="url(#taskProgressGradient)" style="--ring-dash:<?= number_format(((float)($progresKeseluruhan ?? 0))/100*314.16,2,'.','') ?>"/><defs><linearGradient id="taskProgressGradient" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#347fae"/><stop offset="100%" stop-color="#48c6c8"/></linearGradient></defs></svg><div class="task-donut-center"><strong><?= number_format((float)($progresKeseluruhan ?? 0),0,',','.') ?>%</strong><span>PROGRES RATA-RATA</span></div></div>
   <div class="task-legend"><span><i style="background:#4389b8"></i>Berlangsung</span><span><i style="background:#d5a64f"></i>Akan datang</span><span><i style="background:#279b88"></i>Selesai</span></div>
  </div></div>
  <div class="col-12 col-lg-7"><div class="task-insight">
   <div class="small fw-bold text-uppercase mb-1" style="letter-spacing:.12em;color:#2999a7">TASK DISTRIBUTION</div><h2 class="h5 fw-bold mb-1" style="color:#193b57">Komposisi Tugas</h2><p class="small text-secondary mb-3">Distribusi tugas berdasarkan status pelaksanaan.</p>
   <div class="d-flex align-items-center gap-3 flex-wrap">
-   <div class="task-donut" style="width:142px;height:142px;flex:0 0 142px;margin:0;background:conic-gradient(#279b88 0deg <?= number_format($doneAngle,2,'.','') ?>deg,#d5a64f <?= number_format($doneAngle,2,'.','') ?>deg <?= number_format($upcomingAngle,2,'.','') ?>deg,#4389b8 <?= number_format($upcomingAngle,2,'.','') ?>deg 360deg)"><div class="task-donut-center"><strong><?= $totalTugasStat ?></strong><span>TUGAS</span></div></div>
+   <div class="task-donut task-distribution-donut" style="width:142px;height:142px;flex:0 0 142px;margin:0"><svg class="task-donut-svg" viewBox="0 0 120 120" role="img" aria-label="Distribusi <?= $totalTugasStat ?> tugas"><circle class="task-donut-track" cx="60" cy="60" r="50"></circle><g id="taskDistributionSegments"></g></svg><div class="task-donut-center"><strong><?= $totalTugasStat ?></strong><span>TUGAS</span></div></div>
    <div class="flex-grow-1 small">
     <div class="d-flex justify-content-between mb-2"><span><i class="bi bi-circle-fill me-1" style="font-size:.55rem;color:#4389b8"></i>Berlangsung</span><strong><?= $berlangsungStat ?></strong></div>
     <div class="d-flex justify-content-between mb-2"><span><i class="bi bi-circle-fill me-1" style="font-size:.55rem;color:#d5a64f"></i>Akan datang</span><strong><?= $datangStat ?></strong></div>
@@ -239,6 +250,30 @@ document.addEventListener('DOMContentLoaded',function(){
   requestAnimationFrame(tick);
  });
  const tip=document.createElement('div');tip.className='task-chart-tooltip';document.body.appendChild(tip);
+ function showChartTip(el,e){tip.innerHTML=(el.dataset.taskTooltip||'').replace('|',': <strong>')+'</strong>';tip.classList.add('show');moveChartTip(el,e);}
+ function moveChartTip(el,e){const r=el.getBoundingClientRect(),x=e&&e.clientX?e.clientX:r.left+r.width/2,y=e&&e.clientY?e.clientY:r.top;tip.style.left=Math.min(innerWidth-tip.offsetWidth-10,Math.max(10,x+12))+'px';tip.style.top=Math.max(8,y-tip.offsetHeight-12)+'px';}
+ function bindChartTip(el){el.addEventListener('mouseenter',e=>showChartTip(el,e));el.addEventListener('mousemove',e=>moveChartTip(el,e));el.addEventListener('mouseleave',()=>tip.classList.remove('show'));el.addEventListener('focus',()=>showChartTip(el));el.addEventListener('blur',()=>tip.classList.remove('show'));}
+ document.querySelectorAll('[data-task-chart]').forEach(bindChartTip);
+ const segmentData=[
+  {label:'Berlangsung',value:<?= $berlangsungStat ?>,color:'#4389b8'},
+  {label:'Akan datang',value:<?= $datangStat ?>,color:'#d5a64f'},
+  {label:'Selesai',value:<?= $selesaiStat ?>,color:'#279b88'}
+ ];
+ const totalSegments=segmentData.reduce((n,item)=>n+item.value,0),circ=2*Math.PI*50,group=document.getElementById('taskDistributionSegments');
+ if(group&&totalSegments>0){
+  let offset=0;
+  segmentData.forEach(item=>{
+   if(!item.value)return;
+   const length=item.value/totalSegments*circ;
+   const circle=document.createElementNS('http://www.w3.org/2000/svg','circle');
+   circle.setAttribute('class','task-donut-ring');circle.setAttribute('cx','60');circle.setAttribute('cy','60');circle.setAttribute('r','50');circle.setAttribute('stroke',item.color);circle.setAttribute('color',item.color);
+   circle.style.setProperty('--ring-dash',length);circle.style.strokeDashoffset=String(-offset);
+   circle.dataset.taskTooltip=item.label+'|'+item.value+' tugas ('+Math.round(item.value/totalSegments*100)+'%)';
+   circle.setAttribute('tabindex','0');circle.setAttribute('role','img');circle.setAttribute('aria-label',circle.dataset.taskTooltip);
+   bindChartTip(circle);group.appendChild(circle);offset+=length;
+  });
+ }
+
  function show(el,e){tip.textContent=(el.dataset.taskTooltip||'').replace('|',': ');tip.classList.add('show');move(el,e);}
  function move(el,e){const r=el.getBoundingClientRect(),x=e&&e.clientX?e.clientX:r.left+r.width/2,y=e&&e.clientY?e.clientY:r.top;tip.style.left=Math.min(innerWidth-tip.offsetWidth-10,Math.max(10,x+12))+'px';tip.style.top=Math.max(8,y-tip.offsetHeight-12)+'px';}
  document.querySelectorAll('[data-task-tooltip]').forEach(el=>{el.addEventListener('mouseenter',e=>show(el,e));el.addEventListener('mousemove',e=>move(el,e));el.addEventListener('mouseleave',()=>tip.classList.remove('show'));el.addEventListener('focus',()=>show(el));el.addEventListener('blur',()=>tip.classList.remove('show'));});
