@@ -139,6 +139,10 @@ class AgendaPublikController extends BaseController
             if ($kunciBulan !== '') $statistikBulanan[$kunciBulan] = ($statistikBulanan[$kunciBulan] ?? 0) + 1;
         }
         ksort($statistikBulanan);
+        $jumlahTahunGrafik = count(array_unique(array_map(
+            static fn(string $kunci): string => substr($kunci, 0, 4),
+            array_keys($statistikBulanan)
+        )));
         if (count($statistikBulanan) > 12) $statistikBulanan = array_slice($statistikBulanan, -12, null, true);
         $labelBulan = [
             '01'=>'Jan','02'=>'Feb','03'=>'Mar','04'=>'Apr','05'=>'Mei','06'=>'Jun',
@@ -148,7 +152,7 @@ class AgendaPublikController extends BaseController
         foreach ($statistikBulanan as $kunci => $jumlah) {
             $bagian = explode('-', $kunci);
             $grafikBulanan[] = [
-                'label' => ($labelBulan[$bagian[1] ?? ''] ?? $kunci) . (count($statistikBulanan) > 12 ? ' ' . ($bagian[0] ?? '') : ''),
+                'label' => ($labelBulan[$bagian[1] ?? ''] ?? $kunci) . ($jumlahTahunGrafik > 1 ? ' ' . ($bagian[0] ?? '') : ''),
                 'jumlah' => (int) $jumlah,
             ];
         }
