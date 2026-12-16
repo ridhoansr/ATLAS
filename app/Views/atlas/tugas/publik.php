@@ -119,7 +119,8 @@ $datangStat = (int) ($statistik['akan_datang'] ?? 0);
 $selesaiStat = (int) ($statistik['selesai'] ?? 0);
 $doneAngle = $totalTugasStat > 0 ? ($selesaiStat / $totalTugasStat) * 360 : 0;
 $upcomingAngle = $totalTugasStat > 0 ? (($selesaiStat + $datangStat) / $totalTugasStat) * 360 : 0;
-$maksBulanan = max(1, ...array_column($grafikBulanan ?? [], 'jumlah'));
+$nilaiGrafikBulanan = array_map('intval', array_column($grafikBulanan ?? [], 'jumlah'));
+$maksBulanan = $nilaiGrafikBulanan ? max(1, max($nilaiGrafikBulanan)) : 1;
 ?>
 <section class="row g-3 mb-3">
  <div class="col-6 col-xl-3"><div class="task-stat" style="background:#eaf4fa;color:#287da8"><div class="d-flex justify-content-between mb-3"><span class="task-stat-icon"><i class="bi bi-list-check"></i></span><span class="small opacity-75">01</span></div><div class="task-stat-value" data-count="<?= $totalTugasStat ?>">0</div><div class="task-stat-label mt-1">Total Tugas</div></div></div>
