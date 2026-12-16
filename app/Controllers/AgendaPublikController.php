@@ -47,6 +47,7 @@ class AgendaPublikController extends BaseController
             ->where('status_aktif', 1)->get()->getRowArray();
 
         $daftarAgenda = [];
+        $daftarStatistik = [];
         $daftarJenis = [];
         if ($workspace) {
             $daftarJenis = $db->table('jenis_agenda')->select('id, nama_jenis')
@@ -56,22 +57,14 @@ class AgendaPublikController extends BaseController
 
         if ($workspace && $kesalahanFilter === null) {
             try {
+                // Ambil seluruh kejadian pada rentang yang dipilih. Statistik tidak dipersempit oleh filter status,
+                // sedangkan daftar agenda tetap mengikuti seluruh filter pengguna.
                 $filter = [];
-                // Status Berlangsung dihitung dari tanggal kejadian; agenda lewat yang belum selesai tetap aktif.
-                if ($status !== '' && $status !== 'BERLANGSUNG') $filter['status'] = $status;
                 if ($jenisId > 0) $filter['jenis_agenda_id'] = $jenisId;
 
                 $kejadian = (new LayananAgenda())->kejadianKalender(
                     (int) $workspace['id'], $dari, $sampai, $filter
                 );
-
-                if ($status === 'BERLANGSUNG') {
-                    $hariIni = date('Y-m-d');
-                    $kejadian = array_values(array_filter($kejadian, static fn(array $item): bool =>
-                        ($item['status_kejadian'] ?? $item['status_agenda'] ?? '') !== 'SELESAI'
-                        && ($item['tanggal_mulai'] ?? '') <= $hariIni
-                    ));
-                }
 
                 foreach ($kejadian as $item) {
                     if (($item['status_agenda'] ?? 'TERJADWAL') === 'DIBATALKAN') continue;
@@ -85,8 +78,8 @@ class AgendaPublikController extends BaseController
                         if (!str_contains($teks, mb_strtolower($kataKunci))) continue;
                     }
 
-                    // Hanya atribut yang disetujui untuk informasi publik yang dikirim ke browser.
-                    $daftarAgenda[] = [
+                    // Hanya atribut yang memang ditampilkan pada halaman publik.
+                    $agendaPublik = [
                         'id' => (int) ($item['agenda_id'] ?? $item['id'] ?? 0),
                         'judul' => $item['judul_agenda'] ?? '',
                         'jenis' => $item['nama_jenis'] ?? 'Agenda',
@@ -100,6 +93,19 @@ class AgendaPublikController extends BaseController
                         'status' => $item['status_kejadian'] ?? $item['status_agenda'] ?? 'TERJADWAL',
                         'warna' => $item['warna'] ?? '#2878C7',
                     ];
+                    $daftarStatistik[] = $agendaPublik;
+
+                    $hariIni = date('Y-m-d');
+                    $statusEfektif = strtoupper((string) $agendaPublik['status']);
+                    $kelompok = $statusEfektif === 'SELESAI'
+                        ? 'SELESAI'
+                        : ($agendaPublik['tanggal_mulai'] > $hariIni ? 'DATANG' : 'BERLANGSUNG');
+
+                    if ($status !== '') {
+                        if ($status === 'BERLANGSUNG' && $kelompok !== 'BERLANGSUNG') continue;
+                        if ($status !== 'BERLANGSUNG' && $statusEfektif !== $status) continue;
+                    }
+                    $daftarAgenda[] = $agendaPublik;
                 }
             } catch (Throwable $e) {
                 log_message('error', 'Memuat agenda publik gagal: {pesan}', ['pesan' => $e->getMessage()]);
@@ -110,6 +116,42 @@ class AgendaPublikController extends BaseController
             ($a['tanggal_mulai'] . ' ' . ($a['waktu_mulai'] ?? '00:00:00'))
             <=> ($b['tanggal_mulai'] . ' ' . ($b['waktu_mulai'] ?? '00:00:00'))
         );
+        usort($daftarStatistik, static fn(array $a, array $b): int =>
+            ($a['tanggal_mulai'] . ' ' . ($a['waktu_mulai'] ?? '00:00:00'))
+            <=> ($b['tanggal_mulai'] . ' ' . ($b['waktu_mulai'] ?? '00:00:00'))
+        );
+
+        // Ringkasan status dihitung dari seluruh agenda pada periode dan pencarian yang dipilih.
+        $ringkasan = ['total' => count($daftarStatistik), 'berlangsung' => 0, 'akan_datang' => 0, 'selesai' => 0];
+        $statistikBulanan = [];
+        $hariIni = date('Y-m-d');
+        foreach ($daftarStatistik as $item) {
+            $statusEfektif = strtoupper((string) $item['status']);
+            if ($statusEfektif === 'SELESAI') {
+                $ringkasan['selesai']++;
+            } elseif ($item['tanggal_mulai'] > $hariIni) {
+                $ringkasan['akan_datang']++;
+            } else {
+                $ringkasan['berlangsung']++;
+            }
+
+            $kunciBulan = substr($item['tanggal_mulai'], 0, 7);
+            if ($kunciBulan !== '') $statistikBulanan[$kunciBulan] = ($statistikBulanan[$kunciBulan] ?? 0) + 1;
+        }
+        ksort($statistikBulanan);
+        if (count($statistikBulanan) > 12) $statistikBulanan = array_slice($statistikBulanan, -12, null, true);
+        $labelBulan = [
+            '01'=>'Jan','02'=>'Feb','03'=>'Mar','04'=>'Apr','05'=>'Mei','06'=>'Jun',
+            '07'=>'Jul','08'=>'Agu','09'=>'Sep','10'=>'Okt','11'=>'Nov','12'=>'Des',
+        ];
+        $grafikBulanan = [];
+        foreach ($statistikBulanan as $kunci => $jumlah) {
+            $bagian = explode('-', $kunci);
+            $grafikBulanan[] = [
+                'label' => ($labelBulan[$bagian[1] ?? ''] ?? $kunci) . (count($statistikBulanan) > 12 ? ' ' . ($bagian[0] ?? '') : ''),
+                'jumlah' => (int) $jumlah,
+            ];
+        }
 
         $tanggalTersedia = $workspace
             ? $db->table('agenda a')->selectMin('a.tanggal_mulai', 'tanggal_min')
@@ -122,6 +164,8 @@ class AgendaPublikController extends BaseController
         return view('atlas/agenda/publik', [
             'judul' => 'Agenda Publik',
             'daftarAgenda' => $daftarAgenda,
+            'ringkasan' => $ringkasan,
+            'grafikBulanan' => $grafikBulanan,
             'daftarJenis' => $daftarJenis,
             'filterTahun' => $tahun === 'TANGGAL' ? 'TANGGAL' : (string) $tahunEfektif,
             'tanggalDari' => $tanggalDari,
