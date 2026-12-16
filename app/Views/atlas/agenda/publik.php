@@ -12,7 +12,7 @@
 body{background:#f3f6fa;color:#24364b}
 .public-hero{background:radial-gradient(circle at 85% 20%,#327b98 0,transparent 32%),linear-gradient(120deg,var(--atlas-navy),var(--atlas-blue));color:#fff;border-radius:0 0 24px 24px}
 .public-card{border:1px solid #e8edf3;border-radius:16px;box-shadow:0 8px 28px #172b4d0c}
-.filter-agenda .form-control,.filter-agenda .form-select{min-width:0}
+.agenda-intel{position:relative;overflow:hidden;background:linear-gradient(135deg,#fff 0%,#f8fbff 62%,#eef8fa 100%);border:1px solid #e3edf4;border-radius:18px;box-shadow:0 10px 30px rgba(23,43,77,.07)}.agenda-intel:after{content:"";position:absolute;width:220px;height:220px;right:-90px;top:-120px;border-radius:50%;background:rgba(73,183,200,.09);pointer-events:none}.agenda-stat{height:100%;position:relative;overflow:hidden;border:1px solid #e8eef4;border-radius:15px;background:rgba(255,255,255,.94);padding:17px;box-shadow:0 5px 18px rgba(23,43,77,.035)}.agenda-stat:after{content:"";position:absolute;width:74px;height:74px;right:-28px;top:-28px;border-radius:50%;background:var(--stat-soft,#eaf7f8)}.agenda-stat-icon{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--stat-soft,#eaf7f8);color:var(--stat-color,#258da0);font-size:1.05rem}.agenda-stat-value{font-size:1.8rem;line-height:1.2;font-weight:750;letter-spacing:-.04em;color:#1c3854}.agenda-stat-label{font-size:.76rem;letter-spacing:.055em;text-transform:uppercase;font-weight:700;color:#718197}.agenda-chart-card{height:100%;border:1px solid #e8eef4;border-radius:15px;background:#fff;padding:18px}.agenda-donut{width:154px;height:154px;max-width:100%;border-radius:50%;display:grid;place-items:center;margin:6px auto 14px;background:conic-gradient(#249b91 0deg var(--selesai-angle),#d5a34b var(--selesai-angle) var(--datang-angle),#4388bd var(--datang-angle) 360deg);position:relative}.agenda-donut:before{content:"";position:absolute;inset:13px;background:#fff;border-radius:50%}.agenda-donut-center{position:relative;text-align:center;z-index:1}.agenda-donut-center strong{display:block;font-size:1.65rem;line-height:1.1;color:#1c3854}.agenda-legend{display:flex;justify-content:center;flex-wrap:wrap;gap:12px;font-size:.76rem;color:#68798c}.agenda-legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}.agenda-month-chart{display:flex;align-items:end;gap:clamp(6px,1.4vw,16px);height:176px;padding:12px 4px 0;border-bottom:1px solid #e8eef4}.agenda-month-item{min-width:0;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:end;height:100%;gap:7px}.agenda-month-bar-wrap{height:132px;width:min(100%,34px);display:flex;align-items:end;background:#f2f6fa;border-radius:8px 8px 3px 3px;overflow:hidden}.agenda-month-bar{width:100%;min-height:3px;border-radius:8px 8px 3px 3px;background:linear-gradient(180deg,#51c5cf,#28618b);box-shadow:0 3px 10px rgba(40,97,139,.14)}.agenda-month-count{font-size:.72rem;font-weight:700;color:#36536e}.agenda-month-label{font-size:.7rem;color:#718197;white-space:nowrap}@media(max-width:575px){.agenda-stat{padding:13px}.agenda-stat-value{font-size:1.55rem}.agenda-chart-card{padding:14px}.agenda-donut{width:132px;height:132px}.agenda-month-chart{gap:5px}.agenda-month-label{font-size:.62rem}}.filter-agenda .form-control,.filter-agenda .form-select{min-width:0}
 .filter-actions{display:flex;gap:10px;align-items:end}
 .filter-actions .btn{white-space:nowrap}
 #kalender-agenda-publik{min-height:420px}
@@ -57,6 +57,41 @@ body{background:#f3f6fa;color:#24364b}
 <?php if (!empty($kesalahanFilter)): ?>
 <div class="alert alert-warning public-card" role="alert"><i class="bi bi-exclamation-triangle-fill me-2"></i><?= esc($kesalahanFilter) ?></div>
 <?php endif ?>
+<?php
+$totalStat = (int) ($ringkasan['total'] ?? 0);
+$berlangsungStat = (int) ($ringkasan['berlangsung'] ?? 0);
+$datangStat = (int) ($ringkasan['akan_datang'] ?? 0);
+$selesaiStat = (int) ($ringkasan['selesai'] ?? 0);
+$persenSelesai = $totalStat > 0 ? ($selesaiStat / $totalStat) * 360 : 0;
+$persenDatang = $totalStat > 0 ? (($selesaiStat + $datangStat) / $totalStat) * 360 : 0;
+$nilaiMaksBulanan = max(1, ...array_column($grafikBulanan ?? [], 'jumlah'));
+?>
+<section class="agenda-intel p-3 p-md-4 mb-3">
+ <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 position-relative">
+  <div><div class="small fw-bold text-uppercase mb-1" style="letter-spacing:.12em;color:#2698a7"><i class="bi bi-activity me-1"></i>Activity Intelligence</div><h2 class="h5 fw-bold mb-1" style="color:#1c3854">Ringkasan Aktivitas</h2><p class="small text-secondary mb-0">Statistik agenda pada periode dan pencarian yang dipilih.</p></div>
+  <span class="badge rounded-pill px-3 py-2" style="background:#e8f5f7;color:#247e8d"><i class="bi bi-broadcast me-1"></i>Data diperbarui saat halaman dimuat</span>
+ </div>
+ <div class="row g-3 mb-3 position-relative">
+  <div class="col-6 col-xl-3"><div class="agenda-stat" style="--stat-color:#287da8;--stat-soft:#e9f4fa"><div class="d-flex justify-content-between align-items-start mb-3"><span class="agenda-stat-icon"><i class="bi bi-calendar2-week"></i></span><span class="small text-secondary">01</span></div><div class="agenda-stat-value"><?= number_format($totalStat,0,',','.') ?></div><div class="agenda-stat-label mt-1">Total Agenda</div></div></div>
+  <div class="col-6 col-xl-3"><div class="agenda-stat" style="--stat-color:#b58a38;--stat-soft:#fbf4e5"><div class="d-flex justify-content-between align-items-start mb-3"><span class="agenda-stat-icon"><i class="bi bi-hourglass-split"></i></span><span class="small text-secondary">02</span></div><div class="agenda-stat-value"><?= number_format($berlangsungStat,0,',','.') ?></div><div class="agenda-stat-label mt-1">Berlangsung</div></div></div>
+  <div class="col-6 col-xl-3"><div class="agenda-stat" style="--stat-color:#4388bd;--stat-soft:#eaf2fa"><div class="d-flex justify-content-between align-items-start mb-3"><span class="agenda-stat-icon"><i class="bi bi-calendar-event"></i></span><span class="small text-secondary">03</span></div><div class="agenda-stat-value"><?= number_format($datangStat,0,',','.') ?></div><div class="agenda-stat-label mt-1">Akan Datang</div></div></div>
+  <div class="col-6 col-xl-3"><div class="agenda-stat" style="--stat-color:#249b91;--stat-soft:#e8f6f2"><div class="d-flex justify-content-between align-items-start mb-3"><span class="agenda-stat-icon"><i class="bi bi-check2-circle"></i></span><span class="small text-secondary">04</span></div><div class="agenda-stat-value"><?= number_format($selesaiStat,0,',','.') ?></div><div class="agenda-stat-label mt-1">Selesai</div></div></div>
+ </div>
+ <div class="row g-3 position-relative">
+  <div class="col-12 col-lg-4"><div class="agenda-chart-card"><div class="fw-bold mb-1" style="color:#1c3854">Komposisi Agenda</div><div class="small text-secondary">Distribusi berdasarkan status pelaksanaan</div>
+   <div class="agenda-donut" style="--selesai-angle:<?= number_format($persenSelesai,2,'.','') ?>deg;--datang-angle:<?= number_format($persenDatang,2,'.','') ?>deg"><div class="agenda-donut-center"><strong><?= number_format($totalStat,0,',','.') ?></strong><span class="small text-secondary">Agenda</span></div></div>
+   <div class="agenda-legend"><span><i style="background:#4388bd"></i>Berlangsung</span><span><i style="background:#d5a34b"></i>Akan datang</span><span><i style="background:#249b91"></i>Selesai</span></div>
+  </div></div>
+  <div class="col-12 col-lg-8"><div class="agenda-chart-card"><div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2"><div><div class="fw-bold" style="color:#1c3854">Aktivitas Bulanan</div><div class="small text-secondary">Jumlah kejadian agenda per bulan · maksimal 12 bulan terakhir pada rentang</div></div><span class="badge text-bg-light">Tren kegiatan</span></div>
+   <?php if (!empty($grafikBulanan)): ?><div class="agenda-month-chart">
+    <?php foreach ($grafikBulanan as $bulan): $tinggi = max(3, ((int) $bulan['jumlah'] / $nilaiMaksBulanan) * 100); ?>
+     <div class="agenda-month-item" title="<?= esc($bulan['label']) ?>: <?= (int) $bulan['jumlah'] ?> agenda"><span class="agenda-month-count"><?= (int) $bulan['jumlah'] ?></span><div class="agenda-month-bar-wrap"><div class="agenda-month-bar" style="height:<?= number_format($tinggi,2,'.','') ?>%"></div></div><span class="agenda-month-label"><?= esc($bulan['label']) ?></span></div>
+    <?php endforeach ?>
+   </div><?php else: ?><div class="d-flex align-items-center justify-content-center text-secondary text-center" style="height:176px">Belum ada data agenda pada periode ini.</div><?php endif ?>
+  </div></div>
+ </div>
+</section>
+
 <section class="public-card bg-white p-3 p-md-4 mb-3">
 <form method="get" action="<?= site_url('office/agenda') ?>" class="filter-agenda">
 <div class="row g-3 align-items-end">
