@@ -79,7 +79,7 @@
     </div>
 </div>
 <style>
-.report-hero{background:linear-gradient(125deg,#fff 0%,#f1f7ff 58%,#e9f8fa 100%);border:1px solid #dce8f4}
+.report-hero .panel-head{display:flex;align-items:center;justify-content:space-between;gap:1rem}.report-hero .filter-row{display:flex;flex-direction:row;align-items:center;justify-content:flex-end;flex-wrap:nowrap;gap:.5rem;margin-left:auto}.report-hero .filter-row input{width:215px;min-width:190px;flex:0 0 auto}.report-hero .filter-row button,.report-hero .filter-row a{flex:0 0 auto;white-space:nowrap}.report-hero{background:linear-gradient(125deg,#fff 0%,#f1f7ff 58%,#e9f8fa 100%);border:1px solid #dce8f4}
 .eyebrow{font-size:.68rem;letter-spacing:.16em;font-weight:800;color:#3285bb;margin-bottom:6px}
 .report-count{background:#eaf2fc;color:#285c99;border-radius:99px;padding:7px 12px;font-size:.78rem;font-weight:700}
 .report-pill{display:inline-flex;padding:5px 9px;border-radius:99px;font-size:.72rem;font-weight:700;white-space:nowrap}
@@ -87,6 +87,6 @@
 .report-total-row td{background:#f3f7fc;color:#43546a;font-size:.82rem;border-top:0}
 .report-progress{height:7px;border-radius:20px;background:#e9eef5;margin:2px 0 5px}
 .report-progress .progress-bar{border-radius:20px}
-@media(max-width:768px){.report-hero .filter-row{width:100%;flex-wrap:wrap}.report-hero .filter-row .form-control{flex:1 1 100%}}
+@media(max-width:768px){.report-hero .panel-head{align-items:stretch}.report-hero .filter-row{width:100%;justify-content:flex-start;flex-wrap:nowrap;margin-left:0}.report-hero .filter-row input{width:auto;min-width:0;flex:1 1 auto}}
 </style>
 <?= $this->endSection() ?>
