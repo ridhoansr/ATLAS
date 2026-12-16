@@ -12,7 +12,34 @@
 body{background:#f3f6fa;color:#24364b}
 .public-hero{background:radial-gradient(circle at 85% 20%,#327b98 0,transparent 32%),linear-gradient(120deg,var(--atlas-navy),var(--atlas-blue));color:#fff;border-radius:0 0 24px 24px}
 .public-card{border:1px solid #e8edf3;border-radius:16px;box-shadow:0 8px 28px #172b4d0c}
-.agenda-intel{position:relative;overflow:hidden;background:linear-gradient(135deg,#fff 0%,#f8fbff 62%,#eef8fa 100%);border:1px solid #e3edf4;border-radius:18px;box-shadow:0 10px 30px rgba(23,43,77,.07)}.agenda-intel:after{content:"";position:absolute;width:220px;height:220px;right:-90px;top:-120px;border-radius:50%;background:rgba(73,183,200,.09);pointer-events:none}.agenda-stat{height:100%;position:relative;overflow:hidden;border:1px solid #e8eef4;border-radius:15px;background:rgba(255,255,255,.94);padding:17px;box-shadow:0 5px 18px rgba(23,43,77,.035)}.agenda-stat:after{content:"";position:absolute;width:74px;height:74px;right:-28px;top:-28px;border-radius:50%;background:var(--stat-soft,#eaf7f8)}.agenda-stat-icon{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--stat-soft,#eaf7f8);color:var(--stat-color,#258da0);font-size:1.05rem}.agenda-stat-value{font-size:1.8rem;line-height:1.2;font-weight:750;letter-spacing:-.04em;color:#1c3854}.agenda-stat-label{font-size:.76rem;letter-spacing:.055em;text-transform:uppercase;font-weight:700;color:#718197}.agenda-chart-card{height:100%;border:1px solid #e8eef4;border-radius:15px;background:#fff;padding:18px}.agenda-donut{width:154px;height:154px;max-width:100%;border-radius:50%;display:grid;place-items:center;margin:6px auto 14px;background:conic-gradient(#249b91 0deg var(--selesai-angle),#d5a34b var(--selesai-angle) var(--datang-angle),#4388bd var(--datang-angle) 360deg);position:relative}.agenda-donut:before{content:"";position:absolute;inset:13px;background:#fff;border-radius:50%}.agenda-donut-center{position:relative;text-align:center;z-index:1}.agenda-donut-center strong{display:block;font-size:1.65rem;line-height:1.1;color:#1c3854}.agenda-legend{display:flex;justify-content:center;flex-wrap:wrap;gap:12px;font-size:.76rem;color:#68798c}.agenda-legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}.agenda-month-chart{display:flex;align-items:end;gap:clamp(6px,1.4vw,16px);height:176px;padding:12px 4px 0;border-bottom:1px solid #e8eef4}.agenda-month-item{min-width:0;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:end;height:100%;gap:7px}.agenda-month-bar-wrap{height:132px;width:min(100%,34px);display:flex;align-items:end;background:#f2f6fa;border-radius:8px 8px 3px 3px;overflow:hidden}.agenda-month-bar{width:100%;min-height:3px;border-radius:8px 8px 3px 3px;background:linear-gradient(180deg,#51c5cf,#28618b);box-shadow:0 3px 10px rgba(40,97,139,.14)}.agenda-month-count{font-size:.72rem;font-weight:700;color:#36536e}.agenda-month-label{font-size:.7rem;color:#718197;white-space:nowrap}@media(max-width:575px){.agenda-stat{padding:13px}.agenda-stat-value{font-size:1.55rem}.agenda-chart-card{padding:14px}.agenda-donut{width:132px;height:132px}.agenda-month-chart{gap:5px}.agenda-month-label{font-size:.62rem}}.filter-agenda .form-control,.filter-agenda .form-select{min-width:0}
+.agenda-intel{position:relative;overflow:hidden;background:linear-gradient(135deg,#fff 0%,#f8fbff 62%,#eef8fa 100%);border:1px solid #e3edf4;border-radius:18px;box-shadow:0 10px 30px rgba(23,43,77,.07)}.agenda-intel:after{content:"";position:absolute;width:220px;height:220px;right:-90px;top:-120px;border-radius:50%;background:rgba(73,183,200,.09);pointer-events:none}.agenda-stat{height:100%;position:relative;overflow:hidden;border:1px solid #e8eef4;border-radius:15px;background:rgba(255,255,255,.94);padding:17px;box-shadow:0 5px 18px rgba(23,43,77,.035)}.agenda-stat:after{content:"";position:absolute;width:74px;height:74px;right:-28px;top:-28px;border-radius:50%;background:var(--stat-soft,#eaf7f8)}.agenda-stat-icon{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--stat-soft,#eaf7f8);color:var(--stat-color,#258da0);font-size:1.05rem}.agenda-stat-value{font-size:1.8rem;line-height:1.2;font-weight:750;letter-spacing:-.04em;color:#1c3854}.agenda-stat-label{font-size:.76rem;letter-spacing:.055em;text-transform:uppercase;font-weight:700;color:#718197}.agenda-chart-card{height:100%;border:1px solid #e8eef4;border-radius:15px;background:#fff;padding:18px}.agenda-donut{width:154px;height:154px;max-width:100%;border-radius:50%;display:grid;place-items:center;margin:6px auto 14px;background:conic-gradient(#249b91 0deg var(--selesai-angle),#d5a34b var(--selesai-angle) var(--datang-angle),#4388bd var(--datang-angle) 360deg);position:relative}.agenda-donut:before{content:"";position:absolute;inset:13px;background:#fff;border-radius:50%}.agenda-donut-center{position:relative;text-align:center;z-index:1}.agenda-donut-center strong{display:block;font-size:1.65rem;line-height:1.1;color:#1c3854}.agenda-legend{display:flex;justify-content:center;flex-wrap:wrap;gap:12px;font-size:.76rem;color:#68798c}.agenda-legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}.agenda-month-chart{display:flex;align-items:end;gap:clamp(6px,1.4vw,16px);height:176px;padding:12px 4px 0;border-bottom:1px solid #e8eef4}.agenda-month-item{min-width:0;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:end;height:100%;gap:7px}.agenda-month-bar-wrap{height:132px;width:min(100%,34px);display:flex;align-items:end;background:#f2f6fa;border-radius:8px 8px 3px 3px;overflow:hidden}.agenda-month-bar{width:100%;min-height:3px;border-radius:8px 8px 3px 3px;background:linear-gradient(180deg,#51c5cf,#28618b);box-shadow:0 3px 10px rgba(40,97,139,.14)}.agenda-month-count{font-size:.72rem;font-weight:700;color:#36536e}.agenda-month-label{font-size:.7rem;color:#718197;white-space:nowrap}@media(max-width:575px){.agenda-stat{padding:13px}.agenda-stat-value{font-size:1.55rem}.agenda-chart-card{padding:14px}.agenda-donut{width:132px;height:132px}.agenda-month-chart{gap:5px}.agenda-month-label{font-size:.62rem}}/* Animasi dan interaksi visual dashboard Agenda */
+.agenda-stat{transition:transform .28s cubic-bezier(.2,.8,.2,1),box-shadow .28s ease,border-color .28s ease;animation:agendaRise .65s both}
+.agenda-stat:nth-child(2){animation-delay:.08s}.agenda-stat:nth-child(3){animation-delay:.16s}.agenda-stat:nth-child(4){animation-delay:.24s}
+.agenda-stat:hover{transform:translateY(-5px);box-shadow:0 15px 32px rgba(23,64,91,.12);border-color:#c9e6eb}
+.agenda-stat-icon{transition:transform .3s ease,box-shadow .3s ease}
+.agenda-stat:hover .agenda-stat-icon{transform:rotate(-7deg) scale(1.08);box-shadow:0 0 0 5px rgba(73,183,200,.10)}
+.agenda-stat-value{font-variant-numeric:tabular-nums}
+.agenda-chart-card{transition:transform .28s ease,box-shadow .28s ease,border-color .28s ease}
+.agenda-chart-card:hover{transform:translateY(-3px);box-shadow:0 15px 34px rgba(23,64,91,.09);border-color:#cde5eb}
+.agenda-donut-svg{display:block;width:164px;height:164px;margin:8px auto 12px;overflow:visible}
+.agenda-donut-track{fill:none;stroke:#edf2f6;stroke-width:15}
+.agenda-donut-segment{fill:none;stroke-width:15;stroke-linecap:round;transform:rotate(-90deg);transform-origin:60px 60px;stroke-dasharray:0 314.16;animation:agendaDonutDraw 1.25s cubic-bezier(.2,.7,.2,1) forwards;transition:stroke-width .2s ease,filter .2s ease,opacity .2s ease;cursor:pointer}
+.agenda-donut-segment:hover{stroke-width:21;filter:drop-shadow(0 0 5px currentColor);opacity:1}
+.agenda-donut-segment.is-muted{opacity:.28}
+.agenda-donut-center{pointer-events:none}
+.agenda-month-item{cursor:pointer}
+.agenda-month-bar{transform:scaleY(0);transform-origin:bottom;animation:agendaBarGrow .85s cubic-bezier(.2,.75,.25,1) forwards;transition:filter .2s ease,opacity .2s ease}
+.agenda-month-item:hover .agenda-month-bar{filter:brightness(1.12) drop-shadow(0 0 7px rgba(54,183,187,.55));opacity:1}
+.agenda-month-item:hover .agenda-month-count{color:#1596a6;transform:translateY(-2px)}
+.agenda-month-count{transition:transform .2s ease,color .2s ease}
+.agenda-month-item:focus-visible{outline:2px solid #36b7bb;outline-offset:4px;border-radius:8px}
+.agenda-chart-tooltip{position:fixed;z-index:1080;pointer-events:none;padding:8px 11px;border-radius:9px;background:#102942;color:#fff;font-size:12px;line-height:1.45;box-shadow:0 8px 24px rgba(10,32,51,.24);opacity:0;transform:translateY(5px);transition:opacity .14s ease,transform .14s ease}
+.agenda-chart-tooltip.show{opacity:1;transform:translateY(0)}
+@keyframes agendaRise{from{opacity:0;transform:translateY(13px)}to{opacity:1;transform:translateY(0)}}
+@keyframes agendaDonutDraw{to{stroke-dasharray:var(--dash) 314.16}}
+@keyframes agendaBarGrow{to{transform:scaleY(1)}}
+@media(prefers-reduced-motion:reduce){.agenda-stat,.agenda-stat-icon,.agenda-chart-card,.agenda-donut-segment,.agenda-month-bar,.agenda-month-count{animation:none!important;transition:none!important}.agenda-donut-segment{stroke-dasharray:var(--dash) 314.16}}
+.filter-agenda .form-control,.filter-agenda .form-select{min-width:0}
 .filter-actions{display:flex;gap:10px;align-items:end}
 .filter-actions .btn{white-space:nowrap}
 #kalender-agenda-publik{min-height:420px}
@@ -79,13 +106,17 @@ $nilaiMaksBulanan = max(1, ...array_column($grafikBulanan ?? [], 'jumlah'));
  </div>
  <div class="row g-3 position-relative">
   <div class="col-12 col-lg-4"><div class="agenda-chart-card"><div class="fw-bold mb-1" style="color:#1c3854">Komposisi Agenda</div><div class="small text-secondary">Distribusi berdasarkan status pelaksanaan</div>
-   <div class="agenda-donut" style="--selesai-angle:<?= number_format($persenSelesai,2,'.','') ?>deg;--datang-angle:<?= number_format($persenDatang,2,'.','') ?>deg"><div class="agenda-donut-center"><strong><?= number_format($totalStat,0,',','.') ?></strong><span class="small text-secondary">Agenda</span></div></div>
+   <svg class="agenda-donut-svg" id="agendaStatusDonut" viewBox="0 0 120 120" role="img" aria-label="Komposisi status agenda">
+    <circle class="agenda-donut-track" cx="60" cy="60" r="50"></circle>
+    <g id="agendaDonutSegments"></g>
+    <foreignObject x="30" y="39" width="60" height="42"><div xmlns="http://www.w3.org/1999/xhtml" class="agenda-donut-center"><strong><?= number_format($totalStat,0,',','.') ?></strong><span class="small text-secondary">Agenda</span></div></foreignObject>
+   </svg>
    <div class="agenda-legend"><span><i style="background:#4388bd"></i>Berlangsung</span><span><i style="background:#d5a34b"></i>Akan datang</span><span><i style="background:#249b91"></i>Selesai</span></div>
   </div></div>
   <div class="col-12 col-lg-8"><div class="agenda-chart-card"><div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2"><div><div class="fw-bold" style="color:#1c3854">Aktivitas Bulanan</div><div class="small text-secondary">Jumlah kejadian agenda per bulan · maksimal 12 bulan terakhir pada rentang</div></div><span class="badge text-bg-light">Tren kegiatan</span></div>
    <?php if (!empty($grafikBulanan)): ?><div class="agenda-month-chart">
-    <?php foreach ($grafikBulanan as $bulan): $tinggi = max(3, ((int) $bulan['jumlah'] / $nilaiMaksBulanan) * 100); ?>
-     <div class="agenda-month-item" title="<?= esc($bulan['label']) ?>: <?= (int) $bulan['jumlah'] ?> agenda"><span class="agenda-month-count"><?= (int) $bulan['jumlah'] ?></span><div class="agenda-month-bar-wrap"><div class="agenda-month-bar" style="height:<?= number_format($tinggi,2,'.','') ?>%"></div></div><span class="agenda-month-label"><?= esc($bulan['label']) ?></span></div>
+    <?php foreach ($grafikBulanan as $loopIndex => $bulan): $tinggi = max(3, ((int) $bulan['jumlah'] / $nilaiMaksBulanan) * 100); ?>
+     <div class="agenda-month-item" tabindex="0" role="img" aria-label="<?= esc($bulan['label']) ?>, <?= (int) $bulan['jumlah'] ?> agenda" data-tooltip="<?= esc($bulan['label']) ?>|<?= (int) $bulan['jumlah'] ?> agenda" style="animation-delay:<?= number_format(($loopIndex ?? 0)*.055,3,'.','') ?>s"><span class="agenda-month-count"><?= (int) $bulan['jumlah'] ?></span><div class="agenda-month-bar-wrap"><div class="agenda-month-bar" style="height:<?= number_format($tinggi,2,'.','') ?>%;animation-delay:<?= number_format(($loopIndex ?? 0)*.055,3,'.','') ?>s"></div></div><span class="agenda-month-label"><?= esc($bulan['label']) ?></span></div>
     <?php endforeach ?>
    </div><?php else: ?><div class="d-flex align-items-center justify-content-center text-secondary text-center" style="height:176px">Belum ada data agenda pada periode ini.</div><?php endif ?>
   </div></div>
@@ -282,6 +313,48 @@ events:async function(info,success,failure){
   this.innerHTML=modeRentang?'<i class="bi bi-x-circle me-1"></i>Batal pilih rentang':'<i class="bi bi-calendar-range me-1"></i>Pilih Rentang';
   if(modeRentang)Swal.fire({toast:true,position:'top-end',icon:'info',title:'Klik tanggal awal, lalu tanggal akhir pada kalender.',showConfirmButton:false,timer:2600});
  });
+});
+</script>
+<script>
+document.addEventListener('DOMContentLoaded',function(){
+ const tooltip=document.createElement('div');tooltip.className='agenda-chart-tooltip';tooltip.setAttribute('role','status');document.body.appendChild(tooltip);
+ function showTip(el,event){const parts=(el.dataset.tooltip||'').split('|');tooltip.textContent=parts[0]+': '+(parts[1]||'');tooltip.classList.add('show');moveTip(event,el);}
+ function moveTip(event,el){const r=el.getBoundingClientRect();const x=event&&event.clientX?event.clientX:r.left+r.width/2;const y=event&&event.clientY?event.clientY:r.top;tooltip.style.left=Math.min(window.innerWidth-tooltip.offsetWidth-10,Math.max(10,x+12))+'px';tooltip.style.top=Math.max(8,y-tooltip.offsetHeight-12)+'px';}
+ function hideTip(){tooltip.classList.remove('show');}
+ document.querySelectorAll('.agenda-month-item[data-tooltip]').forEach(el=>{
+  el.addEventListener('mouseenter',e=>showTip(el,e));el.addEventListener('mousemove',e=>moveTip(e,el));el.addEventListener('mouseleave',hideTip);
+  el.addEventListener('focus',()=>showTip(el));el.addEventListener('blur',hideTip);
+ });
+ const data=[
+  {label:'Berlangsung',value:<?= $berlangsungStat ?>,color:'#4388bd'},
+  {label:'Akan datang',value:<?= $datangStat ?>,color:'#d5a34b'},
+  {label:'Selesai',value:<?= $selesaiStat ?>,color:'#249b91'}
+ ];
+ const total=data.reduce((n,x)=>n+x.value,0),radius=50,circ=2*Math.PI*radius,group=document.getElementById('agendaDonutSegments');
+ if(group&&total>0){
+  let offset=0;
+  data.forEach(item=>{
+   if(!item.value)return;
+   const length=item.value/total*circ;
+   const circle=document.createElementNS('http://www.w3.org/2000/svg','circle');
+   circle.setAttribute('class','agenda-donut-segment');circle.setAttribute('cx','60');circle.setAttribute('cy','60');circle.setAttribute('r',radius);circle.setAttribute('stroke',item.color);circle.setAttribute('color',item.color);
+   circle.style.setProperty('--dash',length+' '+circ);circle.style.strokeDashoffset=String(-offset);
+   circle.dataset.tooltip=item.label+'|'+item.value+' agenda ('+Math.round(item.value/total*100)+'%)';
+   circle.setAttribute('tabindex','0');circle.setAttribute('role','img');circle.setAttribute('aria-label',circle.dataset.tooltip);
+   circle.addEventListener('mouseenter',e=>showTip(circle,e));circle.addEventListener('mousemove',e=>moveTip(e,circle));circle.addEventListener('mouseleave',hideTip);
+   circle.addEventListener('focus',()=>showTip(circle));circle.addEventListener('blur',hideTip);
+   group.appendChild(circle);offset+=length;
+  });
+ }
+ const reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ if(!reduced){
+  document.querySelectorAll('.agenda-stat-value').forEach(el=>{
+   const target=Number(el.textContent.replace(/[^0-9]/g,''));if(!target)return;
+   const start=performance.now(),duration=850;
+   function tick(now){const p=Math.min(1,(now-start)/duration),ease=1-Math.pow(1-p,3);el.textContent=new Intl.NumberFormat('id-ID').format(Math.round(target*ease));if(p<1)requestAnimationFrame(tick);}
+   requestAnimationFrame(tick);
+  });
+ }
 });
 </script>
 </body>
