@@ -93,7 +93,7 @@ $nilaiMaksBulanan = max(1, ...array_column($grafikBulanan ?? [], 'jumlah'));
 </section>
 
 <section class="public-card bg-white p-3 p-md-4 mb-3">
-<form method="get" action="<?= site_url('office/agenda') ?>" class="filter-agenda">
+<form method="get" action="<?= site_url('agenda') ?>" class="filter-agenda">
 <div class="row g-3 align-items-end">
 <div class="col-12 col-md-4 col-xl-3">
 <label for="agenda-publik-q" class="form-label small fw-semibold">Pencarian</label>
@@ -129,7 +129,7 @@ $nilaiMaksBulanan = max(1, ...array_column($grafikBulanan ?? [], 'jumlah'));
 <div class="col-6 col-md-5 col-xl-3">
 <div class="filter-actions">
 <button class="btn btn-sm btn-primary flex-grow-1 px-3" type="submit"><i class="bi bi-search me-1"></i>Terapkan filter</button>
-<a class="btn btn-sm btn-outline-secondary px-3" href="<?= site_url('office/agenda') ?>" title="Reset filter"><i class="bi bi-arrow-counterclockwise"></i></a>
+<a class="btn btn-sm btn-outline-secondary px-3" href="<?= site_url('agenda') ?>" title="Reset filter"><i class="bi bi-arrow-counterclockwise"></i></a>
 </div>
 </div>
 <div class="col-6 col-md-3 col-xl-3">
