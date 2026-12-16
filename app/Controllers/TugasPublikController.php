@@ -70,7 +70,7 @@ class TugasPublikController extends BaseController
         $hariIni = date('Y-m-d');
         $statistik = ['total' => count($data), 'berlangsung' => 0, 'akan_datang' => 0, 'selesai' => 0];
         $totalProgres = 0.0;
-        $grafikBulanan = [];
+        $rekapBulanan = [];
         $tugasPrioritasProgres = [];
 
         foreach ($data as $tugas) {
@@ -86,7 +86,7 @@ class TugasPublikController extends BaseController
 
             $totalProgres += $progres;
             $bulan = $tanggalMulai !== '' ? substr($tanggalMulai, 0, 7) : '';
-            if ($bulan !== '') $grafikBulanan[$bulan] = ($grafikBulanan[$bulan] ?? 0) + 1;
+            if ($bulan !== '') $rekapBulanan[$bulan] = ($rekapBulanan[$bulan] ?? 0) + 1;
 
             if ($progres > 0 && $progres < 100) {
                 $tugasPrioritasProgres[] = [
@@ -99,13 +99,13 @@ class TugasPublikController extends BaseController
         }
 
         $progresKeseluruhan = $data ? round($totalProgres / count($data), 2) : 0.0;
-        ksort($grafikBulanan);
+        ksort($rekapBulanan);
         $labelBulan = [
             '01'=>'Jan','02'=>'Feb','03'=>'Mar','04'=>'Apr','05'=>'Mei','06'=>'Jun',
             '07'=>'Jul','08'=>'Agu','09'=>'Sep','10'=>'Okt','11'=>'Nov','12'=>'Des',
         ];
         $grafikBulanan = [];
-        foreach (array_slice($grafikBulanan, -12, null, true) as $kunci => $jumlah) {
+        foreach (array_slice($rekapBulanan, -12, null, true) as $kunci => $jumlah) {
             $bagian = explode('-', $kunci);
             $grafikBulanan[] = [
                 'label' => ($labelBulan[$bagian[1] ?? ''] ?? $kunci),
