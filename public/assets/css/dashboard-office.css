@@ -125,3 +125,29 @@
 .office-dashboard .od-donut-large:hover .od-donut-segment-shadow{opacity:.55}
 @media(max-width:575.98px){.office-dashboard .od-donut-large .od-donut-svg{transform:rotateX(6deg)}}
 @media(prefers-reduced-motion:reduce){.office-dashboard .od-donut-large .od-donut-svg,.office-dashboard .od-donut-segment{transition:none}}
+
+
+/* Modal dashboard Agenda dan Tugas: tampilan futuristik */
+#modalAgendaDashboard .modal-dialog,#modalTugasDashboard .modal-dialog{max-width:min(760px,calc(100% - 2rem))}
+#modalAgendaDashboard .modal-content,#modalTugasDashboard .modal-content{position:relative;overflow:hidden;border:1px solid rgba(185,207,235,.72)!important;border-radius:1.35rem!important;background:linear-gradient(145deg,#fff 0%,#f8fbff 65%,#f2f8ff 100%);box-shadow:0 24px 70px rgba(13,36,69,.24)!important}
+#modalAgendaDashboard .modal-content:before,#modalTugasDashboard .modal-content:before{content:"";position:absolute;inset:0 0 auto;height:4px;background:linear-gradient(90deg,#19b7a5,#2878ed,#7668e8)}
+#modalAgendaDashboard .modal-header,#modalTugasDashboard .modal-header{position:relative;align-items:flex-start;padding:1.4rem 1.55rem 1rem;background:radial-gradient(ellipse at 0 0,rgba(40,120,237,.09),transparent 62%);border-bottom:1px solid #e9eff7!important}
+#modalAgendaDashboard .modal-header>div,#modalTugasDashboard .modal-header>div{display:grid;gap:.25rem}
+#modalAgendaDashboard .modal-header .small,#modalTugasDashboard .modal-header .small{font-size:.68rem;letter-spacing:.12em;color:#2878ed!important}
+#modalAgendaDashboard .modal-title,#modalTugasDashboard .modal-title{font-size:1.3rem!important;font-weight:850!important;letter-spacing:-.035em;color:#183451}
+#modalAgendaDashboard .btn-close,#modalTugasDashboard .btn-close{width:2.35rem;height:2.35rem;padding:.7rem;border:1px solid #dce7f4;border-radius:.8rem;background-color:#fff;box-shadow:0 4px 12px rgba(24,52,81,.08);opacity:.8;transition:transform .2s ease,box-shadow .2s ease,opacity .2s ease}
+#modalAgendaDashboard .btn-close:hover,#modalTugasDashboard .btn-close:hover{opacity:1;transform:rotate(90deg);box-shadow:0 7px 18px rgba(24,52,81,.14)}
+#modalAgendaDashboard .modal-body,#modalTugasDashboard .modal-body{padding:1.1rem 1.55rem 1.5rem}
+#modalAgendaDashboard .od-modal-list,#modalTugasDashboard .od-modal-list{max-height:min(58vh,560px);overflow:auto;padding:.1rem .25rem .1rem 0}
+#modalAgendaDashboard .od-agenda-item,#modalTugasDashboard .od-agenda-item{position:relative;margin:.25rem 0 .75rem;padding:1rem 1.1rem;border:1px solid #e5edf7;border-radius:1rem;background:linear-gradient(120deg,#fff,#f9fcff);box-shadow:0 5px 16px rgba(27,62,105,.045);transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}
+#modalAgendaDashboard .od-agenda-item:hover,#modalTugasDashboard .od-agenda-item:hover{transform:translateY(-2px);border-color:#c6dcf8;box-shadow:0 10px 23px rgba(27,76,137,.09)}
+#modalAgendaDashboard .od-agenda-item .fw-bold,#modalTugasDashboard .od-agenda-item .fw-bold{font-size:.96rem;line-height:1.4;color:#173654}
+#modalAgendaDashboard .od-agenda-item .badge,#modalTugasDashboard .od-agenda-item .badge{flex:0 0 auto;padding:.42rem .65rem;border:1px solid #dce8f5;border-radius:999px;background:#edf5ff!important;color:#2866ad!important;font-size:.64rem;font-weight:800;letter-spacing:.035em}
+#modalAgendaDashboard .od-agenda-item .od-muted,#modalTugasDashboard .od-agenda-item .od-muted{color:#71839a!important}
+#modalAgendaDashboard .od-agenda-item .small,#modalTugasDashboard .od-agenda-item .small{font-size:.78rem}
+#modalTugasDashboard .od-agenda-item .od-progress{height:8px;border:1px solid #e0eaf6;background:#e9f0f8;box-shadow:inset 0 1px 2px rgba(22,49,83,.08)}
+#modalTugasDashboard .od-agenda-item .od-progress>span{background:linear-gradient(90deg,#18b7a5,#2878ed);box-shadow:0 2px 7px rgba(40,120,237,.25)}
+#modalAgendaDashboard .od-empty,#modalTugasDashboard .od-empty{margin:.5rem 0;padding:2.3rem 1rem;border:1px dashed #d6e3f2;border-radius:1rem;background:rgba(255,255,255,.7);color:#74869d}
+#modalAgendaDashboard .alert,#modalTugasDashboard .alert{border-radius:.9rem}
+.modal-backdrop.show{opacity:.58;backdrop-filter:blur(5px)}
+@media(max-width:575.98px){#modalAgendaDashboard .modal-dialog,#modalTugasDashboard .modal-dialog{max-width:calc(100% - 1rem);margin:.5rem auto}#modalAgendaDashboard .modal-header,#modalTugasDashboard .modal-header{padding:1.1rem 1rem .85rem}#modalAgendaDashboard .modal-body,#modalTugasDashboard .modal-body{padding:.85rem 1rem 1rem}#modalAgendaDashboard .modal-title,#modalTugasDashboard .modal-title{font-size:1.12rem!important}#modalAgendaDashboard .od-agenda-item,#modalTugasDashboard .od-agenda-item{padding:.85rem}}
