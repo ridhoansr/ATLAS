@@ -358,6 +358,9 @@
                         </ul>
                     </li>
                     <?php endif ?>
+                    <?php if (session()->get('workspace_kode') === 'OFFICE' && $pemilikMenu): ?>
+                    <li class="nav-header">PENGATURAN</li>
+                    <?php endif ?>
                     <?php if ($pemilikMenu): ?>
                     <li class="nav-item"><a href="<?= site_url('peran-hak-akses') ?>" class="nav-link<?= str_starts_with(trim(uri_string(), '/'), 'peran-hak-akses') ? ' active' : '' ?>"><i class="nav-icon bi bi-shield-lock"></i><p>Peran dan Hak Akses</p></a></li>
                     <li class="nav-item"><a href="<?= site_url('pengguna') ?>" class="nav-link<?= str_starts_with(trim(uri_string(), '/'), 'pengguna') ? ' active' : '' ?>"><i class="nav-icon bi bi-people"></i><p>Manajemen Pengguna</p></a></li>
