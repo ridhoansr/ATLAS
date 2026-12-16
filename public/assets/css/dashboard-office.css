@@ -74,3 +74,41 @@
 @keyframes odFloatIn{from{opacity:.65;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:1199.98px){.office-dashboard .od-chart-panel{min-height:250px}.office-dashboard .od-donut-large{width:175px;flex-basis:175px}}
 @media(max-width:575.98px){.office-dashboard .od-chart-panel .od-donut-wrap{min-height:150px;gap:.75rem}.office-dashboard .od-donut-large{width:125px;flex-basis:125px}.office-dashboard .od-chart-panel .od-legend-row{font-size:.78rem}.office-dashboard .od-info-section{padding:.8rem}.office-dashboard .od-dpa-card .od-metric-value{font-size:.72rem;white-space:normal}}
+
+/* Chart realisasi anggaran: efek kedalaman, sorotan hover, dan tooltip */
+.office-dashboard .od-visual-chart{position:relative;isolation:isolate;overflow:visible;min-height:320px;background:radial-gradient(ellipse at 8% 0%,rgba(69,153,255,.075),transparent 48%),linear-gradient(145deg,#fff 0%,#f8fbff 100%)}
+.office-dashboard .od-total-chart-body{display:flex;align-items:center;justify-content:center;gap:clamp(1rem,3vw,2.25rem);min-height:235px;padding:.3rem .4rem .6rem}
+.office-dashboard .od-total-chart-visual{display:grid;place-items:center;flex:0 0 190px;max-width:46%}
+.office-dashboard .od-budget-chart{width:100%;max-width:190px;perspective:700px}
+.office-dashboard .od-budget-donut{width:100%;overflow:visible;filter:drop-shadow(0 9px 7px rgba(25,66,120,.16));transform:rotateX(13deg);transition:transform .35s ease,filter .35s ease}
+.office-dashboard .od-budget-chart:hover .od-budget-donut{transform:rotateX(0) scale(1.055);filter:drop-shadow(0 14px 11px rgba(25,66,120,.22))}
+.office-dashboard .od-total-chart-data{flex:1;min-width:0}
+.office-dashboard .od-chart-kicker{font-size:.78rem;color:var(--od-muted);font-weight:600}
+.office-dashboard .od-budget-percent{font-size:1.85rem;line-height:1.2;font-weight:900;letter-spacing:-.05em;color:#2475e8;text-shadow:0 3px 12px rgba(36,117,232,.15)}
+.office-dashboard .od-chart-legend{display:grid;gap:.55rem;margin-top:.8rem}
+.office-dashboard .od-chart-legend-item{display:grid;grid-template-columns:10px minmax(0,1fr) auto;align-items:center;gap:.45rem;font-size:.76rem;color:var(--od-muted)}
+.office-dashboard .od-chart-legend-item strong{font-size:.78rem;color:var(--od-ink);font-weight:800;text-align:right}
+.office-dashboard .od-chart-dot{display:inline-block;width:9px;height:9px;border-radius:50%;box-shadow:0 2px 5px rgba(20,40,70,.16)}
+.office-dashboard .od-dot-realisasi{background:linear-gradient(135deg,#52e0d0,#1760d5)}
+.office-dashboard .od-dot-sisa{background:linear-gradient(135deg,#d5e2f2,#8ea6c5)}
+.office-dashboard .od-chart-total{display:flex;justify-content:space-between;gap:.5rem;margin-top:.25rem;padding-top:.65rem;border-top:1px solid #e7eef7;font-size:.76rem;color:var(--od-muted)}
+.office-dashboard .od-chart-total strong{color:#17345c;font-size:.84rem}
+.office-dashboard .od-dpa-chart-list{display:grid;gap:1.15rem;max-height:245px;overflow:auto;padding:.25rem .3rem .5rem 0}
+.office-dashboard .od-dpa-chart-item{padding:.2rem .25rem .35rem;border-radius:.75rem;transition:background .2s ease,transform .2s ease;cursor:help}
+.office-dashboard .od-dpa-chart-item:hover{background:linear-gradient(90deg,rgba(37,112,225,.055),rgba(18,184,196,.035));transform:translateX(3px)}
+.office-dashboard .od-dpa-chart-heading{display:flex;align-items:center;justify-content:space-between;gap:.75rem;margin-bottom:.5rem;font-size:.79rem}
+.office-dashboard .od-dpa-chart-heading>div{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.office-dashboard .od-dpa-chart-heading>div strong{color:#183657;font-weight:850}
+.office-dashboard .od-dpa-chart-heading>div span{color:var(--od-muted);font-size:.72rem}
+.office-dashboard .od-dpa-chart-percent{flex:0 0 auto;color:#1675d1;font-size:.82rem;font-weight:900}
+.office-dashboard .od-dpa-chart-track{height:17px;border-radius:99px;background:linear-gradient(180deg,#e8eff8,#d9e4f1);box-shadow:inset 0 2px 4px rgba(35,63,101,.12),0 3px 0 #c5d3e4;overflow:hidden;position:relative}
+.office-dashboard .od-dpa-chart-track>span{display:block;position:relative;height:100%;border-radius:inherit;background:linear-gradient(100deg,#36c8c4 0%,#248ce5 58%,#536de5 100%);box-shadow:inset 0 2px 3px rgba(255,255,255,.55),0 3px 8px rgba(37,112,225,.25);transition:width .8s cubic-bezier(.2,.75,.25,1),filter .25s ease}
+.office-dashboard .od-dpa-chart-item:hover .od-dpa-chart-track>span{filter:brightness(1.12) saturate(1.12)}
+.office-dashboard .od-dpa-chart-values{display:flex;justify-content:space-between;gap:.5rem;margin-top:.45rem;color:var(--od-muted);font-size:.68rem}
+.office-dashboard .od-dpa-chart-values b{color:#304967;font-weight:800}
+.office-dashboard .od-dpa-chart-foot{display:flex;gap:1rem;align-items:center;border-top:1px solid #e9eff6;padding-top:.65rem;margin-top:.6rem;color:var(--od-muted);font-size:.7rem}
+.office-dashboard .od-dpa-chart-foot>span{display:flex;align-items:center;gap:.35rem}
+.office-dashboard .od-chart-empty{min-height:225px;display:grid;place-items:center}
+@media(max-width:1199.98px){.office-dashboard .od-visual-chart{min-height:300px}.office-dashboard .od-dpa-chart-list{max-height:220px}}
+@media(max-width:575.98px){.office-dashboard .od-visual-chart{min-height:0}.office-dashboard .od-total-chart-body{gap:.5rem;min-height:185px}.office-dashboard .od-total-chart-visual{flex-basis:125px}.office-dashboard .od-budget-percent{font-size:1.45rem}.office-dashboard .od-chart-legend-item,.office-dashboard .od-chart-legend-item strong{font-size:.68rem}.office-dashboard .od-chart-total,.office-dashboard .od-chart-total strong{font-size:.68rem}.office-dashboard .od-dpa-chart-values{font-size:.62rem}.office-dashboard .od-dpa-chart-list{max-height:260px}}
+@media(prefers-reduced-motion:reduce){.office-dashboard .od-budget-donut,.office-dashboard .od-dpa-chart-track>span,.office-dashboard .od-dpa-chart-item{transition:none}}
