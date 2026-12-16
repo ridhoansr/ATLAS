@@ -338,7 +338,7 @@ document.addEventListener('DOMContentLoaded',function(){
    const length=item.value/total*circ;
    const circle=document.createElementNS('http://www.w3.org/2000/svg','circle');
    circle.setAttribute('class','agenda-donut-segment');circle.setAttribute('cx','60');circle.setAttribute('cy','60');circle.setAttribute('r',radius);circle.setAttribute('stroke',item.color);circle.setAttribute('color',item.color);
-   circle.style.setProperty('--dash',length+' '+circ);circle.style.strokeDashoffset=String(-offset);
+   circle.style.setProperty('--dash',length);circle.style.strokeDashoffset=String(-offset);
    circle.dataset.tooltip=item.label+'|'+item.value+' agenda ('+Math.round(item.value/total*100)+'%)';
    circle.setAttribute('tabindex','0');circle.setAttribute('role','img');circle.setAttribute('aria-label',circle.dataset.tooltip);
    circle.addEventListener('mouseenter',e=>showTip(circle,e));circle.addEventListener('mousemove',e=>moveTip(e,circle));circle.addEventListener('mouseleave',hideTip);
