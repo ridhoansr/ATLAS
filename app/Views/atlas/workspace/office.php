@@ -45,7 +45,7 @@ $donutAnggaran3d = static function (float $realisasi, float $pagu, callable $rup
         . '</svg></div>';
 };
 ?>
-<link rel="stylesheet" href="<?= base_url('assets/css/dashboard-office.css') ?>?v=1.1.0">
+<link rel="stylesheet" href="<?= base_url('assets/css/dashboard-office.css') ?>?v=1.2.0">
 
 <div class="office-dashboard">
     <div class="d-flex flex-wrap align-items-end justify-content-between gap-2 mb-3">
