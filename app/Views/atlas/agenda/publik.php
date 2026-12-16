@@ -26,7 +26,7 @@ body{background:#f3f6fa;color:#24364b}
 .agenda-donut-segment{fill:none;stroke-width:15;stroke-linecap:round;transform:rotate(-90deg);transform-origin:60px 60px;stroke-dasharray:0 314.16;animation:agendaDonutDraw 1.25s cubic-bezier(.2,.7,.2,1) forwards;transition:stroke-width .2s ease,filter .2s ease,opacity .2s ease;cursor:pointer}
 .agenda-donut-segment:hover{stroke-width:21;filter:drop-shadow(0 0 5px currentColor);opacity:1}
 .agenda-donut-segment.is-muted{opacity:.28}
-.agenda-donut-center{pointer-events:none}
+.agenda-donut-center{pointer-events:none;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;height:100%;overflow:visible;white-space:nowrap}.agenda-donut-center strong{display:block;font-size:1.55rem;line-height:1.05;margin-bottom:3px}.agenda-donut-center span{display:block;font-size:.55rem!important;line-height:1.1;letter-spacing:.015em;color:#718197;white-space:nowrap}
 .agenda-month-item{cursor:pointer}
 .agenda-month-bar{transform:scaleY(0);transform-origin:bottom;animation:agendaBarGrow .85s cubic-bezier(.2,.75,.25,1) forwards;transition:filter .2s ease,opacity .2s ease}
 .agenda-month-item:hover .agenda-month-bar{filter:brightness(1.12) drop-shadow(0 0 7px rgba(54,183,187,.55));opacity:1}
@@ -109,7 +109,7 @@ $nilaiMaksBulanan = max(1, ...array_column($grafikBulanan ?? [], 'jumlah'));
    <svg class="agenda-donut-svg" id="agendaStatusDonut" viewBox="0 0 120 120" role="img" aria-label="Komposisi status agenda">
     <circle class="agenda-donut-track" cx="60" cy="60" r="50"></circle>
     <g id="agendaDonutSegments"></g>
-    <foreignObject x="30" y="39" width="60" height="42"><div xmlns="http://www.w3.org/1999/xhtml" class="agenda-donut-center"><strong><?= number_format($totalStat,0,',','.') ?></strong><span class="small text-secondary">Agenda</span></div></foreignObject>
+    <foreignObject x="25" y="35" width="70" height="50"><div xmlns="http://www.w3.org/1999/xhtml" class="agenda-donut-center"><strong><?= number_format($totalStat,0,',','.') ?></strong><span class="small text-secondary">Agenda</span></div></foreignObject>
    </svg>
    <div class="agenda-legend"><span><i style="background:#4388bd"></i>Berlangsung</span><span><i style="background:#d5a34b"></i>Akan datang</span><span><i style="background:#249b91"></i>Selesai</span></div>
   </div></div>
