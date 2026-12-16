@@ -22,6 +22,28 @@ $donut = static function (array $bagian, int $total, string $tengah): string {
     }
     return '<svg viewBox="0 0 100 100" role="img" aria-label="Diagram donat"><circle cx="50" cy="50" r="42" fill="none" stroke="#e9eff7" stroke-width="11"/>' . $lingkaran . '<text x="50" y="47" text-anchor="middle" font-size="19" font-weight="800" fill="currentColor">' . $total . '</text><text x="50" y="61" text-anchor="middle" font-size="7" fill="#718096">' . esc($tengah) . '</text></svg>';
 };
+
+$donutAnggaran3d = static function (float $realisasi, float $pagu, callable $rupiah, callable $persen): string {
+    $rasio = $pagu > 0 ? max(0, min(100, ($realisasi / $pagu) * 100)) : 0;
+    $keliling = 2 * M_PI * 39;
+    $terpakai = $keliling * ($rasio / 100);
+    $sisa = $keliling - $terpakai;
+    $nilaiRealisasi = esc($rupiah($realisasi));
+    $nilaiSisa = esc($rupiah(max(0, $pagu - $realisasi)));
+    $labelPersen = esc($persen($rasio));
+    return '<div class="od-budget-chart" role="img" aria-label="Realisasi ' . $labelPersen . ' dari total pagu">'
+        . '<svg viewBox="0 0 120 120" class="od-budget-donut" aria-hidden="true">'
+        . '<defs><linearGradient id="odDonutBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#58b9ff"/><stop offset="100%" stop-color="#1760d5"/></linearGradient><linearGradient id="odDonutTeal" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#52e0d0"/><stop offset="100%" stop-color="#0c9f9c"/></linearGradient></defs>'
+        . '<circle cx="60" cy="64" r="39" fill="none" stroke="#d7e3f2" stroke-width="13" opacity=".9"/>'
+        . '<circle cx="60" cy="60" r="39" fill="none" stroke="#a8b9d0" stroke-width="13" stroke-dasharray="' . $keliling . ' 0" transform="rotate(-90 60 60)" opacity=".22"/>'
+        . '<circle cx="60" cy="64" r="39" fill="none" stroke="#0a827f" stroke-width="13" stroke-dasharray="' . $terpakai . ' ' . $sisa . '" stroke-dashoffset="0" transform="rotate(-90 60 64)" opacity=".55"/>'
+        . '<circle cx="60" cy="60" r="39" fill="none" stroke="url(#odDonutBlue)" stroke-width="13" stroke-dasharray="' . $sisa . ' ' . $terpakai . '" stroke-dashoffset="-' . $terpakai . '" transform="rotate(-90 60 60)" opacity=".98"><title>Sisa pagu: ' . $nilaiSisa . '</title></circle>'
+        . '<circle cx="60" cy="60" r="39" fill="none" stroke="url(#odDonutTeal)" stroke-width="13" stroke-dasharray="' . $terpakai . ' ' . $sisa . '" transform="rotate(-90 60 60)"><title>Realisasi: ' . $nilaiRealisasi . '</title></circle>'
+        . '<circle cx="60" cy="60" r="29" fill="#fff"/>'
+        . '<text x="60" y="57" text-anchor="middle" font-size="15" font-weight="850" fill="#17345c">' . $labelPersen . '</text>'
+        . '<text x="60" y="69" text-anchor="middle" font-size="6.5" fill="#718198">TERSERAP</text>'
+        . '</svg></div>';
+};
 ?>
 <link rel="stylesheet" href="<?= base_url('assets/css/dashboard-office.css') ?>?v=1.1.0">
 
@@ -62,38 +84,51 @@ $donut = static function (array $bagian, int $total, string $tengah): string {
                 <?php else: ?><div class="od-empty">Tidak memiliki akses modul Tugas.</div><?php endif ?>
             </section>
         </div>
+
         <div class="col-12 col-xl-6">
-            <section class="od-panel p-3 h-100">
-                <div class="od-panel-head justify-content-between"><div class="d-flex align-items-center gap-2"><span class="od-head-icon"><i class="bi bi-wallet2"></i></span><h2 class="od-panel-title">Realisasi Anggaran — Total Pagu</h2></div><span class="badge rounded-pill text-bg-primary-subtle text-primary-emphasis"><?= $persen($anggaran['persentase']) ?></span></div>
+            <section class="od-panel p-3 od-visual-chart h-100">
+                <div class="od-panel-head justify-content-between">
+                    <div class="d-flex align-items-center gap-2"><span class="od-head-icon"><i class="bi bi-wallet2"></i></span><h2 class="od-panel-title">Realisasi Anggaran — Total Pagu</h2></div>
+                    <span class="badge rounded-pill text-bg-primary-subtle text-primary-emphasis"><?= $persen($anggaran['persentase']) ?></span>
+                </div>
                 <?php if ($punyaAksesRealisasi): ?>
-                <div class="od-budget-main">
-                    <div class="d-flex align-items-center justify-content-between gap-2 mb-3"><div><div class="od-muted small">Capaian realisasi seluruh DPA</div><div class="od-budget-percent"><?= $persen($anggaran['persentase']) ?></div></div><i class="bi bi-graph-up-arrow text-primary fs-1"></i></div>
-                    <div class="od-progress mb-3"><span style="width:<?= min(100,max(0,(float)$anggaran['persentase'])) ?>%"></span></div>
-                    <div class="row g-2">
-                        <div class="col-4"><div class="od-metric"><div class="od-metric-label">Total Pagu</div><div class="od-metric-value"><?= $rupiah($anggaran['total_pagu']) ?></div></div></div>
-                        <div class="col-4"><div class="od-metric"><div class="od-metric-label">Realisasi</div><div class="od-metric-value text-primary"><?= $rupiah($anggaran['total_realisasi']) ?></div></div></div>
-                        <div class="col-4"><div class="od-metric"><div class="od-metric-label">Sisa Pagu</div><div class="od-metric-value"><?= $rupiah($anggaran['sisa_pagu']) ?></div></div></div>
+                <div class="od-total-chart-body">
+                    <div class="od-total-chart-visual"><?= $donutAnggaran3d((float)$anggaran['total_realisasi'],(float)$anggaran['total_pagu'],$rupiah,$persen) ?></div>
+                    <div class="od-total-chart-data">
+                        <div class="od-chart-kicker">Capaian realisasi seluruh DPA</div>
+                        <div class="od-budget-percent"><?= $persen($anggaran['persentase']) ?></div>
+                        <div class="od-chart-legend">
+                            <div class="od-chart-legend-item"><i class="od-chart-dot od-dot-realisasi"></i><span>Realisasi</span><strong><?= $rupiah($anggaran['total_realisasi']) ?></strong></div>
+                            <div class="od-chart-legend-item"><i class="od-chart-dot od-dot-sisa"></i><span>Sisa pagu</span><strong><?= $rupiah(max(0,(float)$anggaran['sisa_pagu'])) ?></strong></div>
+                            <div class="od-chart-total"><span>Total pagu</span><strong><?= $rupiah($anggaran['total_pagu']) ?></strong></div>
+                        </div>
                     </div>
                 </div>
                 <?php else: ?><div class="od-empty">Tidak memiliki akses modul Realisasi Keuangan.</div><?php endif ?>
             </section>
         </div>
-    </div>
-
-    <div class="row g-3 mb-4">
-        <div class="col-12"><section class="od-panel p-3">
-            <div class="od-panel-head"><span class="od-head-icon"><i class="bi bi-bar-chart-line"></i></span><h2 class="od-panel-title">Realisasi Anggaran per DPA</h2></div>
-            <?php if ($punyaAksesRealisasi): ?>
-                <?php if (empty($anggaran['daftar_dpa'])): ?><div class="od-empty">Belum ada dokumen DPA aktif untuk tahun anggaran ini.</div>
-                <?php else: foreach ($anggaran['daftar_dpa'] as $item): ?>
-                    <article class="od-dpa-card">
-                        <div class="d-flex justify-content-between align-items-start gap-2 mb-2"><div class="od-dpa-name"><?= esc($item['nomor_dpa']) ?><div class="small od-muted fw-normal">Versi <?= esc(ucwords(strtolower($item['jenis_versi']))) ?> · <?= esc($item['tahun_anggaran']) ?></div></div><strong class="text-primary"><?= $persen($item['persentase']) ?></strong></div>
-                        <div class="row g-2 mb-2"><div class="col-4"><div class="od-metric"><div class="od-metric-label">Total Pagu</div><div class="od-metric-value"><?= $rupiah($item['pagu']) ?></div></div></div><div class="col-4"><div class="od-metric"><div class="od-metric-label">Realisasi</div><div class="od-metric-value text-primary"><?= $rupiah($item['realisasi']) ?></div></div></div><div class="col-4"><div class="od-metric"><div class="od-metric-label">Sisa Pagu</div><div class="od-metric-value"><?= $rupiah($item['sisa']) ?></div></div></div></div>
-                        <div class="od-progress"><span style="width:<?= min(100,max(0,(float)$item['persentase'])) ?>%"></span></div>
-                    </article>
-                <?php endforeach; endif ?>
-            <?php else: ?><div class="od-empty">Tidak memiliki akses modul Realisasi Keuangan.</div><?php endif ?>
-        </section></div>
+        <div class="col-12 col-xl-6">
+            <section class="od-panel p-3 od-visual-chart h-100">
+                <div class="od-panel-head"><span class="od-head-icon"><i class="bi bi-bar-chart-line"></i></span><h2 class="od-panel-title">Realisasi Anggaran per DPA</h2></div>
+                <?php if ($punyaAksesRealisasi): ?>
+                    <?php if (empty($anggaran['daftar_dpa'])): ?>
+                        <div class="od-empty od-chart-empty">Belum ada dokumen DPA aktif untuk tahun anggaran ini.</div>
+                    <?php else: ?>
+                        <div class="od-dpa-chart-list">
+                            <?php foreach ($anggaran['daftar_dpa'] as $index => $item): ?>
+                                <?php $rasioDpa = (float)$item['pagu'] > 0 ? max(0,min(100,((float)$item['realisasi']/(float)$item['pagu'])*100)) : 0; ?>
+                                <div class="od-dpa-chart-item" title="<?= esc($item['nomor_dpa'] . ' | Pagu: ' . $rupiah($item['pagu']) . ' | Realisasi: ' . $rupiah($item['realisasi']) . ' | Sisa: ' . $rupiah($item['sisa'])) ?>">
+                                    <div class="od-dpa-chart-heading"><div class="min-w-0"><strong><?= esc($item['nomor_dpa']) ?></strong><span> <?= esc(ucwords(strtolower($item['jenis_versi']))) ?> · <?= esc($item['tahun_anggaran']) ?></span></div><strong class="od-dpa-chart-percent"><?= $persen($rasioDpa) ?></strong></div>
+                                    <div class="od-dpa-chart-track"><span style="width:<?= $rasioDpa ?>%"></span></div>
+                                    <div class="od-dpa-chart-values"><span>Realisasi <b><?= $rupiah($item['realisasi']) ?></b></span><span>Pagu <b><?= $rupiah($item['pagu']) ?></b></span></div>
+                                </div>
+                            <?php endforeach ?>
+                        </div>
+                        <div class="od-dpa-chart-foot"><span><i class="od-chart-dot od-dot-realisasi"></i> Realisasi</span><span><i class="od-chart-dot od-dot-sisa"></i> Sisa pagu</span></div>
+                    <?php endif ?>
+                <?php else: ?><div class="od-empty">Tidak memiliki akses modul Realisasi Keuangan.</div><?php endif ?>
+            </section>
+        </div>
     </div>
 
     <!-- SECTION 2: INFOBOX AGENDA -->
