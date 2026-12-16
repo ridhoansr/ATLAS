@@ -1,8 +1,8 @@
 <?php
 
-namespace App\\Controllers;
+namespace App\Controllers;
 
-use CodeIgniter\\Exceptions\\PageNotFoundException;
+use CodeIgniter\Exceptions\PageNotFoundException;
 use Throwable;
 
 class SavingPublikController extends BaseController
@@ -69,18 +69,18 @@ class SavingPublikController extends BaseController
         ];
     }
 
-    public function data(string $slug): \\CodeIgniter\\HTTP\\ResponseInterface
+    public function data(string $slug): \CodeIgniter\HTTP\ResponseInterface
     {
         try {
             [$kategori] = $this->kategoriPublik($slug);
             $dari = trim((string) $this->request->getGet('dari'));
             $sampai = trim((string) $this->request->getGet('sampai'));
             foreach ([$dari, $sampai] as $tanggal) {
-                if ($tanggal !== '' && !preg_match('/^\\d{4}-\\d{2}-\\d{2}$/', $tanggal)) {
+                if ($tanggal !== '' && !preg_match('/^\d{4}-\d{2}-\d{2}$/', $tanggal)) {
                     return $this->response->setStatusCode(422)->setJSON(['berhasil' => false, 'pesan' => 'Format tanggal filter tidak valid.']);
                 }
             }
-            $hasil = (new \\App\\Libraries\\LayananSaving())->halamanTransaksi(
+            $hasil = (new \App\Libraries\LayananSaving())->halamanTransaksi(
                 (int) $kategori['id'],
                 max(1, (int) $this->request->getGet('halaman')),
                 (int) ($this->request->getGet('per_halaman') ?: 25),
@@ -98,7 +98,7 @@ class SavingPublikController extends BaseController
     public function index(string $slug)
     {
         [$kategori, $periode] = $this->kategoriPublik($slug);
-        $halamanAwal = (new \\App\\Libraries\\LayananSaving())->halamanTransaksi((int) $kategori['id'], 1, 25);
+        $halamanAwal = (new \App\Libraries\LayananSaving())->halamanTransaksi((int) $kategori['id'], 1, 25);
         $grafik = $this->ringkasanGrafik((int) $kategori['id'], (float) $kategori['saldo_awal'], (int) $periode['tahun']);
 
         return view('atlas/saving/publik', [
