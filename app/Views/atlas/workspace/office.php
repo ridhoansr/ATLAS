@@ -8,9 +8,9 @@ $tugas = $ringkasanTugas ?? ['jumlah_tugas'=>0,'jumlah_rincian'=>0,'selesai'=>0,
 $rupiah = static fn($n) => 'Rp ' . number_format((float) $n, 0, ',', '.');
 $angka = static fn($n) => number_format((int) $n, 0, ',', '.');
 $persen = static fn($n) => number_format((float) $n, 1, ',', '.') . '%';
-$donut = static function (array $bagian, int $total, string $tengah): string {
+$donut = static function (array $bagian, int $total, string $tengah, array $label = []): string {
     $warna = ['#0d9488', '#2878ed', '#18b77a', '#e8a23a'];
-    $label = ['Hari ini', 'Akan datang', 'Selesai', 'Lainnya'];
+    $label = $label ?: ['Hari ini', 'Akan datang', 'Selesai', 'Lainnya'];
     $keliling = 2 * M_PI * 42;
     $offset = 0;
     $lingkaran = '';
@@ -64,7 +64,7 @@ $donutAnggaran3d = static function (float $realisasi, float $pagu, callable $rup
                 <div class="od-panel-head"><span class="od-head-icon"><i class="bi bi-calendar2-week"></i></span><h2 class="od-panel-title">Ringkasan Agenda</h2></div>
                 <?php if ($punyaAksesAgenda): ?>
                 <?php $totalAgenda = (int) $agenda['hari_ini'] + (int) $agenda['mendatang'] + (int) $agenda['selesai']; ?>
-                <div class="od-donut-wrap"><div class="od-donut od-donut-large"><?= $donut([(int)$agenda['hari_ini'],(int)$agenda['mendatang'],(int)$agenda['selesai']],$totalAgenda,'Agenda') ?></div>
+                <div class="od-donut-wrap"><div class="od-donut od-donut-large"><?= $donut([(int)$agenda['hari_ini'],(int)$agenda['mendatang'],(int)$agenda['selesai']],$totalAgenda,'Agenda',['Hari ini','Akan datang','Selesai']) ?></div>
                     <div class="od-legend">
                         <?php foreach ([['Hari ini',$agenda['hari_ini'],'#0d9488'],['Akan datang',$agenda['mendatang'],'#2878ed'],['Selesai',$agenda['selesai'],'#18b77a']] as $item): ?>
                         <div class="od-legend-row"><span class="od-legend-name"><i class="od-dot" style="background:<?= $item[2] ?>"></i><?= esc($item[0]) ?></span><span class="od-legend-value"><?= $angka($item[1]) ?></span></div>
@@ -79,7 +79,7 @@ $donutAnggaran3d = static function (float $realisasi, float $pagu, callable $rup
                 <div class="od-panel-head"><span class="od-head-icon"><i class="bi bi-list-check"></i></span><h2 class="od-panel-title">Ringkasan Tugas</h2></div>
                 <?php if ($punyaAksesTugas): ?>
                 <?php $totalTugas = (int)$tugas['jumlah_rincian']; ?>
-                <div class="od-donut-wrap"><div class="od-donut od-donut-large"><?= $donut([(int)$tugas['dalam_proses'],(int)$tugas['selesai']],$totalTugas,'Tugas') ?></div>
+                <div class="od-donut-wrap"><div class="od-donut od-donut-large"><?= $donut([(int)$tugas['dalam_proses'],(int)$tugas['selesai']],$totalTugas,'Tugas',['Dalam proses','Selesai']) ?></div>
                     <div class="od-legend">
                         <div class="od-legend-row"><span class="od-legend-name"><i class="od-dot" style="background:#2878ed"></i>Dalam proses</span><span class="od-legend-value"><?= $angka($tugas['dalam_proses']) ?></span></div>
                         <div class="od-legend-row"><span class="od-legend-name"><i class="od-dot" style="background:#18b77a"></i>Selesai</span><span class="od-legend-value"><?= $angka($tugas['selesai']) ?></span></div>
