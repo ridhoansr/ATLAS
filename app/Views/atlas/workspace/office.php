@@ -10,6 +10,7 @@ $angka = static fn($n) => number_format((int) $n, 0, ',', '.');
 $persen = static fn($n) => number_format((float) $n, 1, ',', '.') . '%';
 $donut = static function (array $bagian, int $total, string $tengah): string {
     $warna = ['#0d9488', '#2878ed', '#18b77a', '#e8a23a'];
+    $label = ['Hari ini', 'Akan datang', 'Selesai', 'Lainnya'];
     $keliling = 2 * M_PI * 42;
     $offset = 0;
     $lingkaran = '';
@@ -17,10 +18,13 @@ $donut = static function (array $bagian, int $total, string $tengah): string {
         $nilai = max(0, (int) $nilai);
         if ($total < 1 || $nilai < 1) continue;
         $panjang = ($nilai / $total) * $keliling;
-        $lingkaran .= '<circle cx="50" cy="50" r="42" fill="none" stroke="' . $warna[$i % count($warna)] . '" stroke-width="11" stroke-dasharray="' . $panjang . ' ' . ($keliling - $panjang) . '" stroke-dashoffset="' . (-$offset) . '" transform="rotate(-90 50 50)"/>';
+        $warnaBagian = $warna[$i % count($warna)];
+        $tooltip = esc($label[$i] ?? ('Bagian ' . ($i + 1))) . ': ' . number_format($nilai, 0, ',', '.') . ' (' . number_format(($nilai / $total) * 100, 1, ',', '.') . '%)';
+        $lingkaran .= '<circle class="od-donut-segment-shadow" cx="50" cy="53" r="42" fill="none" stroke="' . $warnaBagian . '" stroke-width="12" stroke-dasharray="' . $panjang . ' ' . ($keliling - $panjang) . '" stroke-dashoffset="' . (-$offset) . '" transform="rotate(-90 50 50)"/>'
+            . '<circle class="od-donut-segment" cx="50" cy="50" r="42" fill="none" stroke="' . $warnaBagian . '" stroke-width="11" stroke-linecap="round" stroke-dasharray="' . $panjang . ' ' . ($keliling - $panjang) . '" stroke-dashoffset="' . (-$offset) . '" transform="rotate(-90 50 50)"><title>' . $tooltip . '</title></circle>';
         $offset += $panjang;
     }
-    return '<svg viewBox="0 0 100 100" role="img" aria-label="Diagram donat"><circle cx="50" cy="50" r="42" fill="none" stroke="#e9eff7" stroke-width="11"/>' . $lingkaran . '<text x="50" y="47" text-anchor="middle" font-size="19" font-weight="800" fill="currentColor">' . $total . '</text><text x="50" y="61" text-anchor="middle" font-size="7" fill="#718096">' . esc($tengah) . '</text></svg>';
+    return '<svg class="od-donut-svg" viewBox="0 0 100 100" role="img" aria-label="Diagram donat ' . esc($tengah) . ', total ' . $total . '"><circle cx="50" cy="53" r="42" fill="none" stroke="#cbd8e8" stroke-width="12" opacity=".72"/><circle cx="50" cy="50" r="42" fill="none" stroke="#e9eff7" stroke-width="11"/>' . $lingkaran . '<text x="50" y="47" text-anchor="middle" font-size="19" font-weight="800" fill="currentColor">' . $total . '</text><text x="50" y="61" text-anchor="middle" font-size="7" fill="#718096">' . esc($tengah) . '</text></svg>';
 };
 
 $donutAnggaran3d = static function (float $realisasi, float $pagu, callable $rupiah, callable $persen): string {
