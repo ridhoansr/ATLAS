@@ -10,8 +10,7 @@
         <form method="get" class="filter-row">
             <input class="form-control" type="month" name="periode" value="<?= esc($data['period']) ?>">
             <button class="btn-soft" type="submit"><i class="bi bi-filter"></i> Tampilkan</button>
-            <a class="btn-saku" href="<?= site_url('laporan/pdf?periode=' . $data['period']) ?>"><i class="bi bi-file-pdf"></i> PDF</a>
-            <a class="btn-saku" href="<?= site_url('laporan/excel?periode=' . $data['period']) ?>"><i class="bi bi-file-earmark-excel"></i> Excel</a>
+            <a class="btn-saku" href="<?= site_url('home/saku-baiman/laporan/pdf?periode=' . $data['period']) ?>"><i class="bi bi-file-pdf"></i> PDF</a>
         </form>
     </div>
 </div>
