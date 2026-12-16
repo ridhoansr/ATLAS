@@ -32,12 +32,12 @@ class SavingPublikController extends BaseController
         return [$cocok[0], $periode, $workspace];
     }
 
-    private function ringkasanGrafik(int $kategoriId, float $saldoAwal): array
+    private function ringkasanGrafik(int $kategoriId, float $saldoAwal, int $tahun): array
     {
         $db = db_connect();
         $bulanan = $db->table('saving_transaksi')
             ->select('MONTH(tanggal) AS bulan, COALESCE(SUM(masuk),0) AS masuk, COALESCE(SUM(keluar),0) AS keluar', false)
-            ->where('kategori_id', $kategoriId)->where('YEAR(tanggal)', (int) date('Y'))
+            ->where('kategori_id', $kategoriId)->where('tanggal >=', $tahun . '-01-01')->where('tanggal <=', $tahun . '-12-31')
             ->groupBy('MONTH(tanggal)')->get()->getResultArray();
 
         $rekap = [];
@@ -99,7 +99,7 @@ class SavingPublikController extends BaseController
     {
         [$kategori, $periode] = $this->kategoriPublik($slug);
         $halamanAwal = (new \\App\\Libraries\\LayananSaving())->halamanTransaksi((int) $kategori['id'], 1, 25);
-        $grafik = $this->ringkasanGrafik((int) $kategori['id'], (float) $kategori['saldo_awal']);
+        $grafik = $this->ringkasanGrafik((int) $kategori['id'], (float) $kategori['saldo_awal'], (int) $periode['tahun']);
 
         return view('atlas/saving/publik', [
             'judul' => 'Saving ' . $kategori['nama_kategori'],
