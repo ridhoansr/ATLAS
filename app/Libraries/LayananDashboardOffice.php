@@ -125,13 +125,15 @@ class LayananDashboardOffice
         $totalRealisasi = 0.0;
         $daftarDpa = [];
         foreach ($dpa as $item) {
-            // ID versi harus dibandingkan dengan ID versi, bukan ID dokumen DPA.
+            // Realisasi mengikuti mekanisme halaman detail: gabungkan transaksi aktif
+            // lintas versi dalam satu DPA, sedangkan pagu tetap memakai versi terakhir.
             $baris = $this->db->table('realisasi_keuangan t')
                 ->select('COALESCE(SUM(t.nominal), 0) AS total', false)
                 ->join('dpa_rekening r', 'r.id = t.dpa_rekening_id')
                 ->join('dpa_subkegiatan s', 's.id = r.dpa_subkegiatan_id')
                 ->join('dpa_kegiatan k', 'k.id = s.dpa_kegiatan_id')
-                ->where('k.dpa_versi_id', (int) $item['versi_id'])
+                ->join('dpa_versi v', 'v.id = k.dpa_versi_id')
+                ->where('v.dpa_id', (int) $item['id'])
                 ->where('t.status_transaksi', 'AKTIF')
                 ->get()->getRowArray();
             $pagu = (float) $item['pagu'];
