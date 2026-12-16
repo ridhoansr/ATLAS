@@ -104,30 +104,36 @@ class LayananDashboardOffice
 
     private function ringkasanAnggaran(int $workspaceId, int $tahun): array
     {
+        // Ikuti aturan modul Realisasi Keuangan: gunakan versi terakhir yang DISETUJUI
+        // berdasarkan nomor_versi, bukan asumsi bahwa ID terbesar selalu versi terbaru.
         $dpa = $this->db->table('dpa d')
-            ->select('d.id, d.nomor_dpa, d.tahun_anggaran, v.jenis_versi,
+            ->select('d.id, d.nomor_dpa, d.tahun_anggaran, v.id AS versi_id, v.nomor_versi, v.jenis_versi,
                 COALESCE(SUM(CASE WHEN r.rekening_induk_id IS NULL THEN r.jumlah_anggaran ELSE 0 END), 0) AS pagu', false)
-            ->join('dpa_versi v', "v.id = (SELECT MAX(v2.id) FROM dpa_versi v2 WHERE v2.dpa_id = d.id AND v2.status_versi = \'DISETUJUI\')", 'inner', false)
+            ->join('dpa_versi v', "v.id = (SELECT v2.id FROM dpa_versi v2 WHERE v2.dpa_id = d.id AND v2.status_versi = 'DISETUJUI' ORDER BY v2.nomor_versi DESC, v2.id DESC LIMIT 1)", 'inner', false)
             ->join('dpa_kegiatan k', 'k.dpa_versi_id = v.id', 'left')
             ->join('dpa_subkegiatan s', 's.dpa_kegiatan_id = k.id', 'left')
             ->join('dpa_rekening r', 'r.dpa_subkegiatan_id = s.id', 'left')
-            ->where('d.workspace_id', $workspaceId)->where('d.tahun_anggaran', $tahun)
-            ->where('d.status_aktif', 1)->where('d.dihapus_pada', null)
-            ->groupBy('d.id, d.nomor_dpa, d.tahun_anggaran, v.jenis_versi')
-            ->orderBy('d.nomor_dpa')->get()->getResultArray();
+            ->where('d.workspace_id', $workspaceId)
+            ->where('d.tahun_anggaran', $tahun)
+            ->where('d.status_aktif', 1)
+            ->where('d.dihapus_pada', null)
+            ->groupBy('d.id, d.nomor_dpa, d.tahun_anggaran, v.id, v.nomor_versi, v.jenis_versi')
+            ->orderBy('d.nomor_dpa')
+            ->get()->getResultArray();
 
         $totalPagu = 0.0;
         $totalRealisasi = 0.0;
         $daftarDpa = [];
         foreach ($dpa as $item) {
+            // ID versi harus dibandingkan dengan ID versi, bukan ID dokumen DPA.
             $baris = $this->db->table('realisasi_keuangan t')
                 ->select('COALESCE(SUM(t.nominal), 0) AS total', false)
                 ->join('dpa_rekening r', 'r.id = t.dpa_rekening_id')
                 ->join('dpa_subkegiatan s', 's.id = r.dpa_subkegiatan_id')
                 ->join('dpa_kegiatan k', 'k.id = s.dpa_kegiatan_id')
-                ->join('dpa_versi v', 'v.id = k.dpa_versi_id')
-                ->where('v.id', (int) $item['id'])
-                ->where('t.status_transaksi', 'AKTIF')->get()->getRowArray();
+                ->where('k.dpa_versi_id', (int) $item['versi_id'])
+                ->where('t.status_transaksi', 'AKTIF')
+                ->get()->getRowArray();
             $pagu = (float) $item['pagu'];
             $realisasi = (float) ($baris['total'] ?? 0);
             $item['pagu'] = $pagu;
@@ -140,10 +146,12 @@ class LayananDashboardOffice
         }
 
         return [
-            'total_pagu' => $totalPagu, 'total_realisasi' => $totalRealisasi,
+            'total_pagu' => $totalPagu,
+            'total_realisasi' => $totalRealisasi,
             'sisa_pagu' => $totalPagu - $totalRealisasi,
             'persentase' => $totalPagu > 0 ? round(($totalRealisasi / $totalPagu) * 100, 2) : 0,
-            'per_dpa' => $daftarDpa, 'daftar_dpa' => $daftarDpa,
+            'per_dpa' => $daftarDpa,
+            'daftar_dpa' => $daftarDpa,
         ];
     }
 
