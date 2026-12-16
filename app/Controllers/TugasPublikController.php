@@ -66,9 +66,62 @@ class TugasPublikController extends BaseController
         }
         unset($tugas);
 
+        // Statistik dihitung dari tugas utama yang telah lolos visibilitas publik dan filter periode.
+        $hariIni = date('Y-m-d');
+        $statistik = ['total' => count($data), 'berlangsung' => 0, 'akan_datang' => 0, 'selesai' => 0];
+        $totalProgres = 0.0;
+        $grafikBulanan = [];
+        $tugasPrioritasProgres = [];
+
+        foreach ($data as $tugas) {
+            $progres = min(100, max(0, (float) ($tugas['ringkasan']['progres'] ?? 0)));
+            $tanggalMulai = (string) ($tugas['tanggal_mulai'] ?? '');
+            if ($progres >= 100) {
+                $statistik['selesai']++;
+            } elseif ($tanggalMulai !== '' && $tanggalMulai > $hariIni) {
+                $statistik['akan_datang']++;
+            } else {
+                $statistik['berlangsung']++;
+            }
+
+            $totalProgres += $progres;
+            $bulan = $tanggalMulai !== '' ? substr($tanggalMulai, 0, 7) : '';
+            if ($bulan !== '') $grafikBulanan[$bulan] = ($grafikBulanan[$bulan] ?? 0) + 1;
+
+            if ($progres > 0 && $progres < 100) {
+                $tugasPrioritasProgres[] = [
+                    'judul' => $tugas['judul_tugas'] ?? '',
+                    'progres' => $progres,
+                    'tanggal_mulai' => $tanggalMulai,
+                    'tenggat_waktu' => $tugas['tenggat_waktu'] ?? '',
+                ];
+            }
+        }
+
+        $progresKeseluruhan = $data ? round($totalProgres / count($data), 2) : 0.0;
+        ksort($grafikBulanan);
+        $labelBulan = [
+            '01'=>'Jan','02'=>'Feb','03'=>'Mar','04'=>'Apr','05'=>'Mei','06'=>'Jun',
+            '07'=>'Jul','08'=>'Agu','09'=>'Sep','10'=>'Okt','11'=>'Nov','12'=>'Des',
+        ];
+        $grafikBulanan = [];
+        foreach (array_slice($grafikBulanan, -12, null, true) as $kunci => $jumlah) {
+            $bagian = explode('-', $kunci);
+            $grafikBulanan[] = [
+                'label' => ($labelBulan[$bagian[1] ?? ''] ?? $kunci),
+                'jumlah' => (int) $jumlah,
+            ];
+        }
+        usort($tugasPrioritasProgres, static fn(array $a, array $b): int => $b['progres'] <=> $a['progres']);
+        $tugasPrioritasProgres = array_slice($tugasPrioritasProgres, 0, 6);
+
         return view('atlas/tugas/publik', [
             'judul' => 'Informasi Progres Tugas',
             'daftarTugas' => $data,
+            'statistik' => $statistik,
+            'progresKeseluruhan' => $progresKeseluruhan,
+            'grafikBulanan' => $grafikBulanan,
+            'tugasPrioritasProgres' => $tugasPrioritasProgres,
             'filterTahun' => $tahunDipilih,
             'tanggalDariTampilan' => $tanggalDari !== '' ? $tanggalDari : $tahunDipilih . '-01-01',
             'tanggalSampaiTampilan' => $tanggalSampai !== '' ? $tanggalSampai : $tahunDipilih . '-12-31',
