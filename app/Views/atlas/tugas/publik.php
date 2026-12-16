@@ -20,6 +20,46 @@ body{background:#f3f6fa;color:#24364b}
 .task-card{transition:box-shadow .15s ease}
 .task-card:hover{box-shadow:0 12px 32px #172b4d14}
 @media(max-width:575px){.public-hero{border-radius:0 0 20px 20px}}
+
+/* Task Intelligence Dashboard */
+:root{--task-navy:#142d49;--task-cyan:#39b8c2;--task-blue:#397eae;--task-gold:#c69b4d}
+.task-stat{height:100%;border:1px solid transparent;border-radius:16px;padding:17px;position:relative;overflow:hidden;transition:transform .25s ease,box-shadow .25s ease;animation:taskRise .65s both}
+.task-stat:nth-child(2){animation-delay:.08s}.task-stat:nth-child(3){animation-delay:.16s}.task-stat:nth-child(4){animation-delay:.24s}
+.task-stat:hover{transform:translateY(-4px);box-shadow:0 14px 30px rgba(23,54,78,.12)}
+.task-stat-icon{width:39px;height:39px;border-radius:12px;display:grid;place-items:center;font-size:1.05rem;background:rgba(255,255,255,.7)}
+.task-stat-value{font-size:1.85rem;font-weight:800;letter-spacing:-.045em;line-height:1.15;color:#193b57;font-variant-numeric:tabular-nums}
+.task-stat-label{font-size:.72rem;text-transform:uppercase;letter-spacing:.07em;font-weight:800;color:#587187}
+.task-insight{background:#fff;border:1px solid #e7edf3;border-radius:17px;padding:19px;height:100%;box-shadow:0 8px 26px rgba(23,43,77,.045);transition:transform .25s ease,box-shadow .25s ease}
+.task-insight:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(23,43,77,.09)}
+.task-donut{width:176px;height:176px;margin:10px auto 14px;border-radius:50%;position:relative;background:conic-gradient(#279b88 0deg var(--done-angle),#d5a64f var(--done-angle) var(--upcoming-angle),#4389b8 var(--upcoming-angle) 360deg);display:grid;place-items:center;animation:taskDonutIn 1s cubic-bezier(.2,.7,.25,1) both;filter:drop-shadow(0 5px 12px rgba(42,121,147,.12))}
+.task-donut:before{content:"";position:absolute;inset:14px;border-radius:50%;background:#fff;box-shadow:inset 0 0 18px rgba(37,105,133,.07)}
+.task-donut-center{position:relative;text-align:center;z-index:1}
+.task-donut-center strong{display:block;font-size:1.9rem;line-height:1.1;color:#183a56}
+.task-donut-center span{font-size:.67rem;color:#7c8c9b;letter-spacing:.04em}
+.task-legend{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;font-size:.72rem;color:#718397}
+.task-legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+.task-month-chart{height:174px;display:flex;align-items:end;gap:clamp(7px,1.5vw,17px);padding:10px 4px 0;border-bottom:1px solid #e9eef3}
+.task-month-item{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:end;gap:7px;cursor:pointer}
+.task-month-track{height:126px;width:min(100%,36px);display:flex;align-items:end;background:#eff4f7;border-radius:8px 8px 3px 3px;overflow:hidden}
+.task-month-bar{width:100%;height:var(--bar-height);transform:scaleY(0);transform-origin:bottom;border-radius:8px 8px 3px 3px;background:linear-gradient(180deg,#62d3d4,#327da9);box-shadow:0 0 14px rgba(57,184,194,.15);animation:taskBarGrow .85s cubic-bezier(.2,.75,.25,1) forwards;animation-delay:var(--bar-delay,0s);transition:filter .2s ease}
+.task-month-item:hover .task-month-bar{filter:brightness(1.15) drop-shadow(0 0 7px rgba(57,184,194,.65))}
+.task-month-item:hover .task-month-count{color:#168f9d;transform:translateY(-2px)}
+.task-month-count{font-size:.72rem;font-weight:800;color:#38546d;transition:transform .2s ease,color .2s ease}
+.task-month-label{font-size:.68rem;color:#718397;white-space:nowrap}
+.task-progress-list{display:grid;gap:15px}
+.task-progress-row{padding-bottom:13px;border-bottom:1px solid #edf1f4}
+.task-progress-row:last-child{padding-bottom:0;border-bottom:0}
+.task-progress-track{height:8px;border-radius:99px;background:#eaf0f4;overflow:hidden}
+.task-progress-fill{height:100%;width:var(--progress);border-radius:99px;background:linear-gradient(90deg,#347fae,#45c0c4);transform:scaleX(0);transform-origin:left;animation:taskProgressIn .9s ease forwards;animation-delay:.2s}
+.task-search-empty{display:none}
+.task-chart-tooltip{position:fixed;z-index:1080;pointer-events:none;padding:8px 11px;border-radius:9px;background:#102942;color:white;font-size:12px;box-shadow:0 8px 24px rgba(10,32,51,.24);opacity:0;transform:translateY(5px);transition:opacity .14s ease,transform .14s ease}
+.task-chart-tooltip.show{opacity:1;transform:translateY(0)}
+@keyframes taskRise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes taskDonutIn{from{opacity:.35;transform:rotate(-45deg) scale(.88)}to{opacity:1;transform:rotate(0) scale(1)}}
+@keyframes taskBarGrow{to{transform:scaleY(1)}}
+@keyframes taskProgressIn{to{transform:scaleX(1)}}
+@media(max-width:575px){.task-stat{padding:13px}.task-stat-value{font-size:1.55rem}.task-insight{padding:14px}.task-donut{width:150px;height:150px}.task-month-chart{gap:5px}.task-month-label{font-size:.61rem}}
+@media(prefers-reduced-motion:reduce){.task-stat,.task-donut,.task-month-bar,.task-progress-fill{animation:none!important;transition:none!important}.task-month-bar,.task-progress-fill{transform:none}}
 </style>
 </head>
 <body>
@@ -72,6 +112,58 @@ body{background:#f3f6fa;color:#24364b}
 <div class="input-group" style="max-width:420px"><span class="input-group-text bg-white"><i class="bi bi-search text-secondary"></i></span><input type="search" id="cariTugasPublik" class="form-control" placeholder="Cari tugas..." aria-label="Cari tugas"></div>
 </div>
 </section>
+<?php
+$totalTugasStat = (int) ($statistik['total'] ?? 0);
+$berlangsungStat = (int) ($statistik['berlangsung'] ?? 0);
+$datangStat = (int) ($statistik['akan_datang'] ?? 0);
+$selesaiStat = (int) ($statistik['selesai'] ?? 0);
+$doneAngle = $totalTugasStat > 0 ? ($selesaiStat / $totalTugasStat) * 360 : 0;
+$upcomingAngle = $totalTugasStat > 0 ? (($selesaiStat + $datangStat) / $totalTugasStat) * 360 : 0;
+$maksBulanan = max(1, ...array_column($grafikBulanan ?? [], 'jumlah'));
+?>
+<section class="row g-3 mb-3">
+ <div class="col-6 col-xl-3"><div class="task-stat" style="background:#eaf4fa;color:#287da8"><div class="d-flex justify-content-between mb-3"><span class="task-stat-icon"><i class="bi bi-list-check"></i></span><span class="small opacity-75">01</span></div><div class="task-stat-value" data-count="<?= $totalTugasStat ?>">0</div><div class="task-stat-label mt-1">Total Tugas</div></div></div>
+ <div class="col-6 col-xl-3"><div class="task-stat" style="background:#fbf3e5;color:#b58a38"><div class="d-flex justify-content-between mb-3"><span class="task-stat-icon"><i class="bi bi-activity"></i></span><span class="small opacity-75">02</span></div><div class="task-stat-value" data-count="<?= $berlangsungStat ?>">0</div><div class="task-stat-label mt-1">Berlangsung</div></div></div>
+ <div class="col-6 col-xl-3"><div class="task-stat" style="background:#edf0fa;color:#6579b8"><div class="d-flex justify-content-between mb-3"><span class="task-stat-icon"><i class="bi bi-calendar-event"></i></span><span class="small opacity-75">03</span></div><div class="task-stat-value" data-count="<?= $datangStat ?>">0</div><div class="task-stat-label mt-1">Akan Datang</div></div></div>
+ <div class="col-6 col-xl-3"><div class="task-stat" style="background:#e8f5f0;color:#239b83"><div class="d-flex justify-content-between mb-3"><span class="task-stat-icon"><i class="bi bi-check-circle"></i></span><span class="small opacity-75">04</span></div><div class="task-stat-value" data-count="<?= $selesaiStat ?>">0</div><div class="task-stat-label mt-1">Selesai</div></div></div>
+</section>
+
+<section class="row g-3 mb-3">
+ <div class="col-12 col-lg-5"><div class="task-insight">
+  <div class="small fw-bold text-uppercase mb-1" style="letter-spacing:.12em;color:#2999a7">WORK PERFORMANCE</div><h2 class="h5 fw-bold mb-1" style="color:#193b57">Overall Task Progress</h2><p class="small text-secondary mb-2">Rata-rata progres tugas utama pada periode terpilih.</p>
+  <div class="task-donut" style="--done-angle:<?= number_format($doneAngle,2,'.','') ?>deg;--upcoming-angle:<?= number_format($upcomingAngle,2,'.','') ?>deg"><div class="task-donut-center"><strong><?= number_format((float)($progresKeseluruhan ?? 0),0,',','.') ?>%</strong><span>PROGRES RATA-RATA</span></div></div>
+  <div class="task-legend"><span><i style="background:#4389b8"></i>Berlangsung</span><span><i style="background:#d5a64f"></i>Akan datang</span><span><i style="background:#279b88"></i>Selesai</span></div>
+ </div></div>
+ <div class="col-12 col-lg-7"><div class="task-insight">
+  <div class="small fw-bold text-uppercase mb-1" style="letter-spacing:.12em;color:#2999a7">TASK DISTRIBUTION</div><h2 class="h5 fw-bold mb-1" style="color:#193b57">Komposisi Tugas</h2><p class="small text-secondary mb-3">Distribusi tugas berdasarkan status pelaksanaan.</p>
+  <div class="d-flex align-items-center gap-3 flex-wrap">
+   <div class="task-donut" style="width:142px;height:142px;flex:0 0 142px;margin:0;background:conic-gradient(#279b88 0deg <?= number_format($doneAngle,2,'.','') ?>deg,#d5a64f <?= number_format($doneAngle,2,'.','') ?>deg <?= number_format($upcomingAngle,2,'.','') ?>deg,#4389b8 <?= number_format($upcomingAngle,2,'.','') ?>deg 360deg)"><div class="task-donut-center"><strong><?= $totalTugasStat ?></strong><span>TUGAS</span></div></div>
+   <div class="flex-grow-1 small">
+    <div class="d-flex justify-content-between mb-2"><span><i class="bi bi-circle-fill me-1" style="font-size:.55rem;color:#4389b8"></i>Berlangsung</span><strong><?= $berlangsungStat ?></strong></div>
+    <div class="d-flex justify-content-between mb-2"><span><i class="bi bi-circle-fill me-1" style="font-size:.55rem;color:#d5a64f"></i>Akan datang</span><strong><?= $datangStat ?></strong></div>
+    <div class="d-flex justify-content-between"><span><i class="bi bi-circle-fill me-1" style="font-size:.55rem;color:#279b88"></i>Selesai</span><strong><?= $selesaiStat ?></strong></div>
+   </div>
+  </div>
+ </div></div>
+</section>
+
+<section class="row g-3 mb-3">
+ <div class="col-12 col-lg-7"><div class="task-insight">
+  <div class="small fw-bold text-uppercase mb-1" style="letter-spacing:.12em;color:#2999a7">MONTHLY TASK ACTIVITY</div><h2 class="h5 fw-bold mb-1" style="color:#193b57">Aktivitas Bulanan</h2><p class="small text-secondary mb-2">Jumlah tugas berdasarkan tanggal mulai.</p>
+  <?php if (!empty($grafikBulanan)): ?><div class="task-month-chart">
+   <?php foreach ($grafikBulanan as $i => $bulan): $tinggi=max(3,((int)$bulan['jumlah']/$maksBulanan)*100); ?>
+    <div class="task-month-item" tabindex="0" role="img" aria-label="<?= esc($bulan['label']) ?>, <?= (int)$bulan['jumlah'] ?> tugas" data-task-tooltip="<?= esc($bulan['label']) ?>|<?= (int)$bulan['jumlah'] ?> tugas" style="--bar-delay:<?= number_format($i*.06,2,'.','') ?>s"><span class="task-month-count"><?= (int)$bulan['jumlah'] ?></span><div class="task-month-track"><div class="task-month-bar" style="--bar-height:<?= number_format($tinggi,2,'.','') ?>%"></div></div><span class="task-month-label"><?= esc($bulan['label']) ?></span></div>
+   <?php endforeach ?>
+  </div><?php else: ?><div class="text-center text-secondary py-5">Belum ada data tugas pada periode ini.</div><?php endif ?>
+ </div></div>
+ <div class="col-12 col-lg-5"><div class="task-insight">
+  <div class="small fw-bold text-uppercase mb-1" style="letter-spacing:.12em;color:#2999a7">PROGRESS MONITORING</div><h2 class="h5 fw-bold mb-1" style="color:#193b57">Pantauan Progres</h2><p class="small text-secondary mb-3">Tugas yang sedang dalam proses.</p>
+  <?php if (!empty($tugasPrioritasProgres)): ?><div class="task-progress-list">
+   <?php foreach ($tugasPrioritasProgres as $item): ?><div class="task-progress-row"><div class="d-flex justify-content-between gap-2 mb-2"><span class="small fw-semibold text-truncate"><?= esc($item['judul']) ?></span><strong class="small text-nowrap"><?= number_format($item['progres'],0,',','.') ?>%</strong></div><div class="task-progress-track"><div class="task-progress-fill" style="--progress:<?= number_format($item['progres'],2,'.','') ?>%"></div></div></div><?php endforeach ?>
+  </div><?php else: ?><div class="text-center text-secondary py-4">Belum ada tugas yang memiliki progres.</div><?php endif ?>
+ </div></div>
+</section>
+
 <?php
 $tugasBerlangsung=[];$tugasAkanDatang=[];$tugasSelesai=[];
 $hariIni=date('Y-m-d');
@@ -133,6 +225,22 @@ document.getElementById('cariTugasPublik')?.addEventListener('input',function(){
   });
   bagian.querySelector('.hasil-cari-kosong')?.classList.toggle('d-none',terlihat!==0);
  });
+});
+</script>
+<script>
+document.addEventListener('DOMContentLoaded',function(){
+ const reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ document.querySelectorAll('.task-stat-value[data-count]').forEach(el=>{
+  const target=Number(el.dataset.count||0);
+  if(reduced){el.textContent=new Intl.NumberFormat('id-ID').format(target);return;}
+  const start=performance.now(),duration=850;
+  function tick(now){const p=Math.min(1,(now-start)/duration),ease=1-Math.pow(1-p,3);el.textContent=new Intl.NumberFormat('id-ID').format(Math.round(target*ease));if(p<1)requestAnimationFrame(tick);}
+  requestAnimationFrame(tick);
+ });
+ const tip=document.createElement('div');tip.className='task-chart-tooltip';document.body.appendChild(tip);
+ function show(el,e){tip.textContent=(el.dataset.taskTooltip||'').replace('|',': ');tip.classList.add('show');move(el,e);}
+ function move(el,e){const r=el.getBoundingClientRect(),x=e&&e.clientX?e.clientX:r.left+r.width/2,y=e&&e.clientY?e.clientY:r.top;tip.style.left=Math.min(innerWidth-tip.offsetWidth-10,Math.max(10,x+12))+'px';tip.style.top=Math.max(8,y-tip.offsetHeight-12)+'px';}
+ document.querySelectorAll('[data-task-tooltip]').forEach(el=>{el.addEventListener('mouseenter',e=>show(el,e));el.addEventListener('mousemove',e=>move(el,e));el.addEventListener('mouseleave',()=>tip.classList.remove('show'));el.addEventListener('focus',()=>show(el));el.addEventListener('blur',()=>tip.classList.remove('show'));});
 });
 </script>
 </body>
