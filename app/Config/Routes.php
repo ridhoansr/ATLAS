@@ -4,15 +4,29 @@ use CodeIgniter\Router\RouteCollection;
 
 /** @var RouteCollection $routes */
 
-// Agenda menggunakan satu URL; controller memilih tampilan berdasarkan sesi login.
-$routes->get('office/agenda', 'AgendaAksesController::index', ['as' => 'agenda-akses']);
+// Agenda publik tanpa autentikasi.
+$routes->get('agenda', 'AgendaPublikController::index', ['as' => 'agenda-publik']);
 $routes->get('agenda/hari-libur', 'AgendaPublikController::dataHariLibur', ['as' => 'agenda-publik-hari-libur']);
+
+// Agenda OFFICE untuk pengelolaan.
+$routes->get('office/agenda', 'AgendaAksesController::index', ['as' => 'agenda-akses']);
+
 $routes->get('tugas', 'TugasPublikController::index', ['as' => 'tugas-publik']);
+
+// Saving Publik: dapat diakses tanpa login maupun pemilihan workspace.
+$routes->get('saving/(:segment)', 'SavingPublikController::index/$1', ['as' => 'saving-publik']);
+$routes->get('saving/(:segment)/data', 'SavingPublikController::data/$1');
 
 // Halaman autentikasi.
 $routes->get('masuk', 'AuthController::masuk', ['as' => 'masuk']);
 $routes->post('masuk', 'AuthController::prosesMasuk');
 $routes->post('keluar', 'AuthController::keluar', ['filter' => 'autentikasi']);
+
+// Entry point PWA HOME: halaman PIN dapat dibuka tanpa sesi login.
+// Controller memvalidasi token perangkat atau sesi HOME sebelum menjalankan tindakan.
+$routes->get('home/pwa', 'HomePwaController::index', ['as' => 'home-pwa']);
+$routes->post('home/pwa/aktivasi', 'HomePwaController::aktivasi');
+$routes->post('home/pwa/buka', 'HomePwaController::buka');
 
 // Area yang hanya dapat diakses setelah login.
 $routes->group('', ['filter' => 'autentikasi'], static function (RouteCollection $routes): void {
@@ -137,12 +151,12 @@ $routes->group('', ['filter' => 'autentikasi'], static function (RouteCollection
         $routes->post('saving/tutup-buku', 'SavingController::tutupBuku', ['filter' => 'izin:saving.penutupan.tutup']);
     });
 
-// View publik Saving tetap berada di jalur OFFICE, tetapi tidak memakai filter login/workspace.
-$routes->get('office/saving/(:segment)', 'SavingPublikController::index/$1', ['as' => 'saving-publik']);
-$routes->get('office/saving/(:segment)/data', 'SavingPublikController::data/$1');
-
     // Modul HOME: keuangan pribadi dan rumah tangga.
     $routes->group('home', ['filter' => 'workspace:HOME'], static function (RouteCollection $routes): void {
+        $routes->get('pwa/perangkat', 'HomePwaController::perangkat');
+        $routes->post('pwa/perangkat/(:num)/cabut', 'HomePwaController::cabutPerangkat/$1');
+
+        
         $routes->get('keuangan', 'KeuanganHomeController::index', ['filter' => 'izin:keuangan.dashboard.lihat']);
         $routes->get('keuangan/data', 'KeuanganHomeController::data', ['filter' => 'izin:keuangan.dashboard.lihat']);
         $routes->get('keuangan/transaksi', 'TransaksiKeuanganHomeController::index', ['filter' => 'izin:keuangan.transaksi.lihat']);
@@ -166,6 +180,8 @@ $routes->get('office/saving/(:segment)/data', 'SavingPublikController::data/$1')
 
         // Transaksi.
         $routes->get('saku-baiman/transaksi', 'TransaksiKeuanganController::index', ['filter' => 'izin:keuangan.transaksi.lihat']);
+        $routes->get('saku-baiman/transaksi/quick-data', 'TransaksiKeuanganController::quickData', ['filter' => 'izin:keuangan.transaksi.tambah']);
+        $routes->post('saku-baiman/transaksi/quick-store', 'TransaksiKeuanganController::quickStore', ['filter' => 'izin:keuangan.transaksi.tambah']);
         $routes->get('saku-baiman/transaksi/tambah', 'TransaksiKeuanganController::create', ['filter' => 'izin:keuangan.transaksi.tambah']);
         $routes->get('saku-baiman/transaksi/(:num)/edit', 'TransaksiKeuanganController::edit/$1', ['filter' => 'izin:keuangan.transaksi.ubah']);
         $routes->get('saku-baiman/transaksi/(:num)', 'TransaksiKeuanganController::show/$1', ['filter' => 'izin:keuangan.transaksi.lihat']);

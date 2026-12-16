@@ -30,33 +30,51 @@ class TransaksiKeuanganController extends SakuBaimanController {
   $items=$this->db()->table('transaction_items')->where('transaction_id',$id)->get()->getResultArray();
   return view('atlas/keuangan-home/transactions/form',['title'=>'Edit Transaksi','activeMenu'=>'transaksi','transaction'=>$t,'items'=>$items,'type'=>$t['type'],'categories'=>$this->cats(),'subs'=>$this->subs()]);
  }
+ public function quickData(){
+  return $this->response->setJSON([
+   'berhasil'=>true,
+   'kategori'=>$this->db()->table('categories')->where(['is_active'=>1,'type'=>'expense'])->orderBy('sort_order')->orderBy('name')->get()->getResultArray(),
+   'subkategori'=>$this->subs(),
+   'csrfHash'=>csrf_hash(),
+  ]);
+ }
+ public function quickStore(){
+  if((string)$this->request->getPost('_quick_input')!=='1')return $this->response->setStatusCode(400)->setJSON(['berhasil'=>false,'pesan'=>'Permintaan input cepat tidak valid.','csrfHash'=>csrf_hash()]);
+  return $this->save(null);
+ }
  public function store(){return $this->save(null);}
  public function update(int $id){return $this->save($id);}
  private function save(?int $id){
+  $ajax=$this->request->isAJAX() || (string)$this->request->getPost('_quick_input')==='1';
+  $gagal=function(string $pesan,int $status=422) use($ajax){
+   if($ajax)return $this->response->setStatusCode($status)->setJSON(['berhasil'=>false,'pesan'=>$pesan,'csrfHash'=>csrf_hash()]);
+   return redirect()->back()->withInput()->with('error',$pesan);
+  };
   $db=$this->db();$type=(string)$this->request->getPost('type');$date=(string)$this->request->getPost('transaction_date');$description=trim((string)$this->request->getPost('description'));$notes=trim((string)$this->request->getPost('notes'));$items=$this->request->getPost('items')??[];
-  if(!in_array($type,['income','expense'],true)||!preg_match('/^\\d{4}-\\d{2}-\\d{2}$/',$date)||!is_array($items)||!count($items))return redirect()->back()->withInput()->with('error','Lengkapi tanggal, jenis, dan setidaknya satu item.');
+  if(!in_array($type,['income','expense'],true)||!preg_match('/^\\d{4}-\\d{2}-\\d{2}$/',$date)||!is_array($items)||!count($items))return $gagal('Lengkapi tanggal, jenis, dan setidaknya satu item.');
   $old=null;
-  if($id){$old=$db->table('transactions')->where('id',$id)->get()->getRowArray();if(!$old)return redirect()->to(saku_url('transaksi'))->with('error','Transaksi tidak ditemukan.');if($old['source']==='recurring')return redirect()->to(saku_url('transaksi'))->with('error','Transaksi berkala dikelola di menu Pemasukan Tetap atau Pengeluaran Tetap.');if($this->isPeriodClosed($old['transaction_date'])||$this->isPeriodClosed($date))return redirect()->back()->with('error','Periode transaksi sudah ditutup.');}
-  elseif($this->isPeriodClosed($date))return redirect()->back()->with('error','Periode transaksi sudah ditutup.');
+  if($id){$old=$db->table('transactions')->where('id',$id)->get()->getRowArray();if(!$old)return $gagal('Transaksi tidak ditemukan.',404);if($old['source']==='recurring')return $gagal('Transaksi berkala dikelola di menu Pemasukan Tetap atau Pengeluaran Tetap.',422);if($this->isPeriodClosed($old['transaction_date'])||$this->isPeriodClosed($date))return $gagal('Periode transaksi sudah ditutup.',409);}
+  elseif($this->isPeriodClosed($date))return $gagal('Periode transaksi sudah ditutup.',409);
   $clean=[];$total=0;
   foreach($items as $it){$name=trim((string)($it['item_name']??''));$amount=(float)($it['amount']??0);$cid=(int)($it['category_id']??0);$sid=(int)($it['subcategory_id']??0);
    $cat=$db->table('categories')->where(['id'=>$cid,'type'=>$type,'is_active'=>1])->get()->getRowArray();
-   if($name===''||$amount<=0||!$cat)return redirect()->back()->withInput()->with('error','Setiap item wajib memiliki nama, kategori sesuai jenis transaksi, dan nominal positif.');
-   $sub=null;if($sid>0){$sub=$db->table('subcategories')->where(['id'=>$sid,'category_id'=>$cid,'is_active'=>1])->get()->getRowArray();if(!$sub)return redirect()->back()->withInput()->with('error','Subkategori tidak sesuai dengan kategori.');}
+   if($name===''||$amount<=0||!$cat)return $gagal('Setiap item wajib memiliki nama, kategori sesuai jenis transaksi, dan nominal positif.');
+   $sub=null;if($sid>0){$sub=$db->table('subcategories')->where(['id'=>$sid,'category_id'=>$cid,'is_active'=>1])->get()->getRowArray();if(!$sub)return $gagal('Subkategori tidak sesuai dengan kategori.');}
    $clean[]=['category_id'=>$cid,'subcategory_id'=>$sid?:null,'category_name_snapshot'=>$cat['name'],'subcategory_name_snapshot'=>$sub['name']??null,'item_name'=>$name,'amount'=>$amount,'notes'=>trim((string)($it['notes']??''))];$total+=$amount;
   }
   if($description==='')$description=count($clean)===1?$clean[0]['item_name']:($type==='income'?'Pemasukan':'Belanja');
   $receipt=$this->request->getFile('receipt');$receiptData=[];
   if($receipt&&$receipt->isValid()&&!$receipt->hasMoved()){
-   if(!in_array(strtolower($receipt->getExtension()),['pdf','jpg','jpeg','png','webp'],true)||$receipt->getSizeByUnit('mb')>4)return redirect()->back()->withInput()->with('error','Bukti harus PDF/JPG/PNG/WebP maksimal 4 MB.');
+   if(!in_array(strtolower($receipt->getExtension()),['pdf','jpg','jpeg','png','webp'],true)||$receipt->getSizeByUnit('mb')>4)return $gagal('Bukti harus PDF/JPG/PNG/WebP maksimal 4 MB.');
    $dir=WRITEPATH.'uploads/receipts';if(!is_dir($dir))mkdir($dir,0750,true);$n=$receipt->getRandomName();$receipt->move($dir,$n);$receiptData=['receipt_path'=>$n,'receipt_original_name'=>$receipt->getClientName()];
   }
   $db->transBegin();$now=date('Y-m-d H:i:s');
   if($id){$data=['type'=>$type,'transaction_date'=>$date,'description'=>$description,'total_amount'=>$total,'notes'=>$notes,'updated_at'=>$now]+$receiptData;$db->table('transactions')->where('id',$id)->update($data);$db->table('transaction_items')->where('transaction_id',$id)->delete();$tid=$id;}
-  else{$db->table('transactions')->insert(['type'=>$type,'transaction_date'=>$date,'description'=>$description,'total_amount'=>$total,'notes'=>$notes,'source'=>'manual','created_by'=>session()->get('user_id'),'created_at'=>$now]+$receiptData);$tid=(int)$db->insertID();}
+  else{$db->table('transactions')->insert(['type'=>$type,'transaction_date'=>$date,'description'=>$description,'total_amount'=>$total,'notes'=>$notes,'source'=>'manual','created_by'=>(int)(session()->get('pengguna_id') ?? session()->get('user_id')),'created_at'=>$now]+$receiptData);$tid=(int)$db->insertID();}
   foreach($clean as $item)$db->table('transaction_items')->insert($item+['transaction_id'=>$tid,'created_at'=>$now]);
-  if($db->transStatus()===false){$db->transRollback();return redirect()->back()->withInput()->with('error','Transaksi gagal disimpan.');}$db->transCommit();
+  if($db->transStatus()===false){$db->transRollback();return $gagal('Transaksi gagal disimpan.',500);}$db->transCommit();
   $this->audit($id?'update':'create','transaction',$tid,['type'=>$type,'date'=>$date,'amount'=>$total,'item_count'=>count($clean)]);
+  if($ajax)return $this->response->setJSON(['berhasil'=>true,'pesan'=>$id?'Transaksi diperbarui.':'Pengeluaran berhasil ditambahkan.','redirect'=>saku_url('transaksi'),'csrfHash'=>csrf_hash()]);
   return redirect()->to(saku_url('transaksi'))->with('success',$id?'Transaksi diperbarui.':'Transaksi berhasil ditambahkan.');
  }
  public function show(int $id){

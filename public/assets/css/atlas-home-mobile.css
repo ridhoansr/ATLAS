@@ -1,0 +1,170 @@
+/* Navigasi mobile hanya aktif pada workspace HOME. */
+.atlas-home-bottom-nav{display:none}
+@media(max-width:767.98px){
+ body.atlas-home-mobile{padding-bottom:calc(76px + env(safe-area-inset-bottom))!important}
+ body.atlas-home-mobile .app-sidebar{display:none!important}
+ body.atlas-home-mobile .app-main{margin-left:0!important}
+ body.atlas-home-mobile .app-header{position:sticky;top:0;z-index:1035}body.atlas-home-mobile .app-header [data-lte-toggle=sidebar]{display:none!important}
+ body.atlas-home-mobile .app-content{padding-left:.85rem!important;padding-right:.85rem!important}
+ body.atlas-home-mobile .content-header{padding-left:.85rem!important;padding-right:.85rem!important}
+ body.atlas-home-mobile .atlas-home-bottom-nav{position:fixed;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));left:0;right:0;bottom:0;z-index:1040;padding:8px 7px calc(8px + env(safe-area-inset-bottom));background:rgba(255,255,255,.96);border-top:1px solid rgba(24,49,72,.10);box-shadow:0 -8px 28px rgba(16,46,66,.10);backdrop-filter:blur(18px)}
+ body.atlas-home-mobile .atlas-home-bottom-nav a,body.atlas-home-mobile .atlas-home-bottom-nav button{min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:0;background:none;color:#71808d;text-decoration:none;font-size:.62rem;font-weight:650;line-height:1.1;padding:2px}
+ body.atlas-home-mobile .atlas-home-bottom-nav i{font-size:1.2rem}
+ body.atlas-home-mobile .atlas-home-bottom-nav .is-active{color:#159f95}
+ body.atlas-home-mobile .atlas-home-bottom-nav .nav-quick{margin-top:-20px}
+ body.atlas-home-mobile .atlas-home-bottom-nav .nav-quick .quick-circle{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#19b9aa,#128b9c);color:#fff;box-shadow:0 7px 18px rgba(22,169,156,.34);border:4px solid #fff}
+ body.atlas-home-mobile .atlas-home-bottom-nav .nav-quick i{font-size:1.45rem}
+ body.atlas-home-mobile .app-footer{padding-bottom:1rem}
+ body.atlas-home-mobile .atlas-table{min-width:700px}
+}
+.atlas-home-more-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:8px 4px 14px}
+.atlas-home-more-grid a{display:flex;min-height:88px;flex-direction:column;align-items:center;justify-content:center;gap:9px;border:1px solid #e8eef2;border-radius:15px;color:#344b5c;text-decoration:none;font-size:.75rem;font-weight:650;text-align:center;padding:9px;background:#fff}
+.atlas-home-more-grid a i{font-size:1.45rem;color:#159f95}
+.atlas-quick-expense .modal-content{border:0;border-radius:22px;overflow:hidden}.atlas-quick-expense .modal-header{background:#102e42;color:#fff;border:0}.atlas-quick-expense .modal-title{font-weight:800}.atlas-quick-expense .form-control,.atlas-quick-expense .form-select{min-height:46px;border-radius:12px}.atlas-quick-expense .amount-field{font-size:1.4rem;font-weight:800;height:58px}
+@media(max-width:767.98px){.atlas-quick-expense .modal-dialog{position:fixed;left:0;right:0;bottom:0;margin:0;max-width:none;transform:translateY(100%);transition:transform .25s ease}.atlas-quick-expense.show .modal-dialog{transform:translateY(0)}.atlas-quick-expense .modal-content{border-radius:22px 22px 0 0;max-height:90dvh;overflow:auto;padding-bottom:env(safe-area-inset-bottom)}.atlas-quick-expense .modal-body{padding:18px}}
+
+
+/* Perbaikan lebar konten dan responsivitas laporan HOME. */
+@media (max-width: 767.98px) {
+    body.atlas-home-mobile,
+    body.atlas-home-mobile .app-wrapper,
+    body.atlas-home-mobile .app-main,
+    body.atlas-home-mobile .app-content,
+    body.atlas-home-mobile .app-content > .container-fluid,
+    body.atlas-home-mobile .saku-baiman-shell {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+    }
+
+    body.atlas-home-mobile {
+        overflow-x: hidden !important;
+    }
+
+    body.atlas-home-mobile .app-wrapper {
+        min-height: 100vh;
+        min-height: 100dvh;
+    }
+
+    body.atlas-home-mobile .app-main {
+        flex: 1 1 auto !important;
+        margin-left: 0 !important;
+    }
+
+    body.atlas-home-mobile .app-content > .container-fluid {
+        padding-left: .65rem !important;
+        padding-right: .65rem !important;
+    }
+
+    body.atlas-home-mobile .saku-baiman-shell {
+        padding: 2px !important;
+        overflow-x: clip;
+    }
+
+    body.atlas-home-mobile .saku-baiman-shell .report-hero,
+    body.atlas-home-mobile .saku-baiman-shell .metric-card,
+    body.atlas-home-mobile .saku-baiman-shell .panel {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+    }
+
+    body.atlas-home-mobile .saku-baiman-shell .report-hero .panel-head {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        width: 100%;
+        min-width: 0;
+    }
+
+    body.atlas-home-mobile .saku-baiman-shell .report-hero .filter-row {
+        display: grid !important;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 8px;
+        width: 100% !important;
+        max-width: 100%;
+        min-width: 0;
+        margin: 8px 0 0 !important;
+    }
+
+    body.atlas-home-mobile .saku-baiman-shell .report-hero .filter-row > * {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        justify-content: center;
+        box-sizing: border-box;
+    }
+
+    body.atlas-home-mobile .saku-baiman-shell .table-responsive {
+        display: block;
+        width: 100%;
+        max-width: 100%;
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    body.atlas-home-mobile .saku-baiman-shell .table-responsive > table {
+        min-width: 720px;
+        width: max-content;
+        max-width: none;
+    }
+}
+
+
+/* ATLAS HOME - Tipografi modal input cepat lebih ringkas pada perangkat mobile. */
+.atlas-quick-expense .modal-header { padding: 12px 16px; }
+.atlas-quick-expense .modal-header .small {
+    font-size: 10px !important;
+    letter-spacing: .08em;
+}
+.atlas-quick-expense .modal-title {
+    font-size: 18px !important;
+    line-height: 1.25;
+}
+.atlas-quick-expense .modal-body { padding: 14px 16px; }
+.atlas-quick-expense .modal-body .form-label,
+.atlas-quick-expense .modal-body label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 14px !important;
+    line-height: 1.35;
+    font-weight: 600;
+}
+.atlas-quick-expense .form-control,
+.atlas-quick-expense .form-select {
+    min-height: 42px;
+    padding: 9px 12px;
+    border-radius: 11px;
+    font-size: 15px !important;
+    line-height: 1.35;
+}
+.atlas-quick-expense .amount-field {
+    height: 48px;
+    min-height: 48px;
+    font-size: 20px !important;
+    font-weight: 750;
+}
+.atlas-quick-expense textarea.form-control { min-height: 76px; }
+.atlas-quick-expense .modal-body .mb-3 { margin-bottom: 12px !important; }
+.atlas-quick-expense .modal-footer { padding: 10px 16px; }
+.atlas-quick-expense .modal-footer .btn {
+    padding: 8px 13px;
+    font-size: 13px !important;
+}
+@media (max-width: 767.98px) {
+    .atlas-quick-expense .modal-content { max-height: 88dvh; }
+    .atlas-quick-expense .modal-body { padding: 12px 16px; }
+    .atlas-quick-expense .modal-body .form-label,
+    .atlas-quick-expense .modal-body label { font-size: 13px !important; }
+    .atlas-quick-expense .form-control,
+    .atlas-quick-expense .form-select {
+        min-height: 40px;
+        padding: 8px 11px;
+        font-size: 14px !important;
+    }
+    .atlas-quick-expense .amount-field {
+        height: 46px;
+        min-height: 46px;
+        font-size: 19px !important;
+    }
+}

@@ -2,28 +2,27 @@
 <?= $this->section('konten') ?>
 <div class="card-saku panel mb-3 report-hero">
     <div class="panel-head flex-wrap">
-        <div>
+        <div class="report-heading">
             <div class="eyebrow">FINANCIAL OVERVIEW</div>
             <h5 class="panel-title">Laporan Bulanan</h5>
             <div class="panel-subtitle">Ringkasan pemasukan, pengeluaran, rincian item transaksi, dan realisasi anggaran.</div>
         </div>
         <form method="get" class="filter-row">
-            <input class="form-control" type="month" name="periode" value="<?= esc($data['period']) ?>">
+            <input class="form-control" type="month" name="periode" value="<?= esc($data['period']) ?>" aria-label="Periode laporan">
             <button class="btn-soft" type="submit"><i class="bi bi-filter"></i> Tampilkan</button>
-            <a class="btn-saku" href="<?= site_url('laporan/pdf?periode=' . $data['period']) ?>"><i class="bi bi-file-pdf"></i> PDF</a>
-            <a class="btn-saku" href="<?= site_url('laporan/excel?periode=' . $data['period']) ?>"><i class="bi bi-file-earmark-excel"></i> Excel</a>
+            <a class="btn-saku" href="<?= site_url('home/saku-baiman/laporan/pdf?periode=' . $data['period']) ?>"><i class="bi bi-file-pdf"></i> PDF</a>
         </form>
     </div>
 </div>
-<div class="row g-3 mb-3">
-    <div class="col-md-6">
+<div class="row g-3 mb-3 report-metrics">
+    <div class="col-12 col-md-6">
         <div class="metric-card card-saku" style="--tint:#e4f5ed;--accent:#15966d">
             <div class="metric-top"><span class="metric-label">Total Pemasukan</span><span class="metric-icon"><i class="bi bi-arrow-down-left-circle"></i></span></div>
             <div class="metric-value"><?= saku_rupiah($data['income']) ?></div>
             <div class="small-muted mt-2">Akumulasi pemasukan selama <?= esc($data['periodLabel']) ?></div>
         </div>
     </div>
-    <div class="col-md-6">
+    <div class="col-12 col-md-6">
         <div class="metric-card card-saku" style="--tint:#fff0eb;--accent:#df765e">
             <div class="metric-top"><span class="metric-label">Total Pengeluaran</span><span class="metric-icon"><i class="bi bi-arrow-up-right-circle"></i></span></div>
             <div class="metric-value"><?= saku_rupiah($data['expense']) ?></div>
@@ -33,7 +32,7 @@
 </div>
 <div class="card-saku panel mb-3">
     <div class="panel-head mb-3"><div><h5 class="panel-title">Rincian Transaksi</h5><div class="panel-subtitle">Setiap item ditampilkan bersama kategori dan subkategori masing-masing.</div></div><span class="report-count"><?= count($data['transactions']) ?> transaksi</span></div>
-    <div class="table-responsive">
+    <div class="table-responsive report-table-wrap">
         <table class="table table-saku align-middle">
             <thead><tr><th>Tanggal</th><th>Jenis</th><th>Deskripsi</th><th>Nama Item</th><th>Kategori</th><th>Subkategori</th><th class="text-end">Nominal Item</th></tr></thead>
             <tbody>
@@ -61,7 +60,7 @@
 </div>
 <div class="card-saku panel">
     <div class="panel-head mb-3"><div><h5 class="panel-title">Realisasi Anggaran</h5><div class="panel-subtitle">Perbandingan pagu dan realisasi untuk setiap subkategori.</div></div></div>
-    <div class="table-responsive">
+    <div class="table-responsive report-table-wrap">
         <table class="table table-saku align-middle"><thead><tr><th>Kategori</th><th>Subkategori</th><th class="text-end">Pagu</th><th class="text-end">Realisasi</th><th class="text-end">Sisa</th><th style="min-width:150px">Progress</th></tr></thead>
         <tbody>
         <?php foreach ($data['budgets'] as $budget): ?>
@@ -80,14 +79,26 @@
     </div>
 </div>
 <style>
-.report-hero{background:linear-gradient(125deg,#fff 0%,#f1f7ff 58%,#e9f8fa 100%);border:1px solid #dce8f4}
+.report-hero{background:linear-gradient(125deg,#fff 0%,#f1f7ff 58%,#e9f8fa 100%);border:1px solid #dce8f4;min-width:0;width:100%;max-width:100%}
+.report-hero .panel-head{display:flex;align-items:center;justify-content:space-between;gap:1rem;min-width:0}
+.report-heading{min-width:0;flex:1 1 260px}
+.report-hero .filter-row{display:flex;flex-direction:row;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:.5rem;margin-left:auto;min-width:0}
+.report-hero .filter-row input{width:215px;min-width:0;flex:1 1 170px}
+.report-hero .filter-row button,.report-hero .filter-row a{flex:0 0 auto;white-space:nowrap}
 .eyebrow{font-size:.68rem;letter-spacing:.16em;font-weight:800;color:#3285bb;margin-bottom:6px}
-.report-count{background:#eaf2fc;color:#285c99;border-radius:99px;padding:7px 12px;font-size:.78rem;font-weight:700}
+.report-count{background:#eaf2fc;color:#285c99;border-radius:99px;padding:7px 12px;font-size:.78rem;font-weight:700;white-space:nowrap}
 .report-pill{display:inline-flex;padding:5px 9px;border-radius:99px;font-size:.72rem;font-weight:700;white-space:nowrap}
 .report-pill.income{background:#e2f6ed;color:#16865e}.report-pill.expense{background:#fff0eb;color:#c75d4b}
 .report-total-row td{background:#f3f7fc;color:#43546a;font-size:.82rem;border-top:0}
-.report-progress{height:7px;border-radius:20px;background:#e9eef5;margin:2px 0 5px}
-.report-progress .progress-bar{border-radius:20px}
-@media(max-width:768px){.report-hero .filter-row{width:100%;flex-wrap:wrap}.report-hero .filter-row .form-control{flex:1 1 100%}}
+.report-progress{height:7px;border-radius:20px;background:#e9eef5;margin:2px 0 5px}.report-progress .progress-bar{border-radius:20px}
+.report-table-wrap{width:100%;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.report-table-wrap table{min-width:720px}
+@media(max-width:767.98px){
+ .report-hero .panel-head{align-items:stretch;flex-direction:column}
+ .report-hero .filter-row{display:grid;grid-template-columns:minmax(0,1fr);width:100%;margin:8px 0 0;justify-content:stretch}
+ .report-hero .filter-row input,.report-hero .filter-row button,.report-hero .filter-row a{width:100%;max-width:100%;min-width:0;justify-content:center}
+ .report-metrics>[class*="col-"]{width:100%;max-width:100%}
+ .report-count{align-self:flex-start}
+}
 </style>
 <?= $this->endSection() ?>

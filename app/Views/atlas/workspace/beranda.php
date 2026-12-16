@@ -23,7 +23,10 @@
             <div class="card-body p-4">
                 <h2 class="h5 fw-bold">Ruang kerja siap dikembangkan</h2>
                 <p class="text-secondary mb-0">Fondasi workspace <?= esc($kodeWorkspace) ?> sudah aktif. Modul-modul akan ditambahkan secara bertahap tanpa memisahkan Core ATLAS.</p>
-                <div class="mt-3">
+                <div class="mt-3 d-flex flex-wrap gap-2">
+                    <?php if (($kodeWorkspace ?? '') === 'HOME'): ?>
+                    <a href="<?= site_url('home/pwa') ?>" class="btn btn-primary"><i class="bi bi-phone me-1"></i>Aktivasi / Buka PWA Home</a>
+                    <?php endif; ?>
                     <a href="<?= site_url('workspace') ?>" class="btn btn-outline-primary">
                         <i class="bi bi-arrow-left-right me-1"></i> Ganti Workspace
                     </a>

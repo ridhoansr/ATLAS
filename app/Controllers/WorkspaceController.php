@@ -125,8 +125,8 @@ class WorkspaceController extends BaseController
         if (! $pengguna || ! password_verify($password, $pengguna['kata_sandi'])) {
             return redirect()->back()->with('pesan_gagal', 'Password akun tidak sesuai. PIN Home tidak diubah.');
         }
-        if (! preg_match('/^[0-9]+$/', $pin)) {
-            return redirect()->back()->with('pesan_gagal', 'PIN Home hanya boleh berisi angka.');
+        if (! preg_match('/^\d{6}$/', $pin)) {
+            return redirect()->back()->with('pesan_gagal', 'PIN Home harus terdiri dari tepat 6 digit angka.');
         }
         if ($pin !== $konfirmasi) {
             return redirect()->back()->with('pesan_gagal', 'Konfirmasi PIN Home tidak sama.');

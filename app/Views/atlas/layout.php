@@ -1,4 +1,4 @@
-<?php $sakuBaimanAktif = str_starts_with(uri_string(), 'home/saku-baiman'); ?>
+<?php $sakuBaimanAktif = str_starts_with(uri_string(), 'home/saku-baiman'); $atlasHomeAktif = session()->get('workspace_kode') === 'HOME'; ?>
 <!doctype html>
 <html lang="id">
 <head>
@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="ATLAS - Adaptive Task, Life & Activity System">
     <meta name="theme-color" content="#172b4d">
+    <?php if ($atlasHomeAktif): ?><link rel="manifest" href="<?= base_url('home/manifest.webmanifest') ?>"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><?php endif; ?>
     <meta name="csrf-name" content="<?= esc(csrf_token()) ?>">
     <meta name="csrf-hash" content="<?= esc(csrf_hash()) ?>">
     <title><?= esc($judul ?? 'ATLAS') ?> | ATLAS</title>
@@ -24,8 +25,10 @@
     </script>
     <link href="<?= base_url('assets/adminlte/css/adminlte.min.css') ?>?v=4.10.4" rel="stylesheet">
     <link href="<?= base_url('assets/bootstrap-icons/bootstrap-icons.min.css') ?>?v=1.13.2" rel="stylesheet">
+    <?php if ($atlasHomeAktif): ?><link rel="apple-touch-icon" href="<?= base_url('assets/img/logo.png') ?>"><?php endif; ?>
     <link href="<?= base_url('assets/overlayscrollbars/css/overlayscrollbars.min.css') ?>?v=2.17.1" rel="stylesheet">
     <link href="<?= base_url('assets/sweetalert2/sweetalert2.min.css') ?>?v=11.26.26" rel="stylesheet">
+    <?php if ($atlasHomeAktif): ?><link href="<?= base_url('assets/css/atlas-home-mobile.css') ?>?v=1.0.1" rel="stylesheet"><?php endif; ?>
     <?php if ($sakuBaimanAktif): ?>
         <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
         <link href="<?= base_url('assets/css/saku-baiman.css') ?>?v=1.0.0" rel="stylesheet">
@@ -180,7 +183,7 @@
         @media(max-width:575.98px){.content-header h1{font-size:1.35rem}.atlas-table{min-width:850px}}
     </style>
 </head>
-<body class="layout-fixed sidebar-expand-lg bg-body-tertiary">
+<body class="layout-fixed sidebar-expand-lg bg-body-tertiary<?= $atlasHomeAktif ? ' atlas-home-mobile' : '' ?>">
 <div class="app-wrapper">
     <nav class="app-header navbar navbar-expand border-bottom">
         <div class="container-fluid">
@@ -358,6 +361,9 @@
                         </ul>
                     </li>
                     <?php endif ?>
+                    <?php if (session()->get('workspace_kode') === 'OFFICE' && $pemilikMenu): ?>
+                    <li class="nav-header">PENGATURAN</li>
+                    <?php endif ?>
                     <?php if ($pemilikMenu): ?>
                     <li class="nav-item"><a href="<?= site_url('peran-hak-akses') ?>" class="nav-link<?= str_starts_with(trim(uri_string(), '/'), 'peran-hak-akses') ? ' active' : '' ?>"><i class="nav-icon bi bi-shield-lock"></i><p>Peran dan Hak Akses</p></a></li>
                     <li class="nav-item"><a href="<?= site_url('pengguna') ?>" class="nav-link<?= str_starts_with(trim(uri_string(), '/'), 'pengguna') ? ' active' : '' ?>"><i class="nav-icon bi bi-people"></i><p>Manajemen Pengguna</p></a></li>
@@ -398,7 +404,7 @@
     <?php if (in_array(session()->get('workspace_kode'), ['HOME', 'OFFICE'], true)): ?>
     <div class="modal fade" id="modalGantiWorkspace" tabindex="-1" aria-hidden="true"><div class="modal-dialog modal-dialog-centered modal-sm"><div class="modal-content rounded-4 border-0 shadow"><form action="<?= site_url('workspace/ganti') ?>" method="post"><?= csrf_field() ?><div class="modal-header border-0"><h5 class="modal-title fw-bold">Pindah Workspace</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button></div><div class="modal-body"><p class="mb-0 text-secondary">Anda akan berpindah ke <strong><?= session()->get('workspace_kode') === 'OFFICE' ? 'Home Workspace' : 'Office Workspace' ?></strong>.</p><?php if (session()->get('workspace_kode') === 'OFFICE'): ?><div class="mt-3"><label for="pinHomePindah" class="form-label fw-semibold">PIN Home</label><input type="password" class="form-control form-control-lg text-center" id="pinHomePindah" name="pin_home" inputmode="numeric" pattern="[0-9]+" autocomplete="off" required></div><?php endif; ?></div><div class="modal-footer border-0"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button><button type="submit" class="btn btn-primary">Lanjutkan</button></div></form></div></div></div>
     <?php endif; ?>
-    <div class="modal fade" id="modalPinHomeAkun" tabindex="-1" aria-hidden="true"><div class="modal-dialog modal-dialog-centered"><div class="modal-content atlas-password-modal"><form action="<?= site_url('akun/pin-home') ?>" method="post"><?= csrf_field() ?><div class="modal-header border-0"><div><div class="small fw-bold text-uppercase atlas-password-eyebrow">Keamanan Akun</div><h5 class="modal-title fw-bold">Atur PIN Home</h5><p class="small text-secondary mb-0">PIN ini melindungi akses ke Home Workspace.</p></div><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button></div><div class="modal-body"><div class="mb-3"><label class="form-label fw-semibold" for="passwordAkunPin">Password Akun</label><input class="form-control" type="password" id="passwordAkunPin" name="password_akun" autocomplete="current-password" required></div><div class="mb-3"><label class="form-label fw-semibold" for="pinHomeBaru">PIN Home</label><input class="form-control" type="password" id="pinHomeBaru" name="pin_home" inputmode="numeric" pattern="[0-9]+" autocomplete="new-password" required></div><div><label class="form-label fw-semibold" for="konfirmasiPinHome">Ulangi PIN Home</label><input class="form-control" type="password" id="konfirmasiPinHome" name="konfirmasi_pin_home" inputmode="numeric" pattern="[0-9]+" autocomplete="new-password" required></div><p class="small text-secondary mt-3 mb-0">Demi keamanan, masukkan password akun untuk menyimpan atau mengganti PIN.</p></div><div class="modal-footer border-0"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button><button type="submit" class="btn btn-primary">Simpan PIN</button></div></form></div></div></div>
+    <div class="modal fade" id="modalPinHomeAkun" tabindex="-1" aria-hidden="true"><div class="modal-dialog modal-dialog-centered"><div class="modal-content atlas-password-modal"><form action="<?= site_url('akun/pin-home') ?>" method="post"><?= csrf_field() ?><div class="modal-header border-0"><div><div class="small fw-bold text-uppercase atlas-password-eyebrow">Keamanan Akun</div><h5 class="modal-title fw-bold">Atur PIN Home</h5><p class="small text-secondary mb-0">PIN 6 digit ini melindungi akses ke Home Workspace dan PWA ATLAS Home.</p></div><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button></div><div class="modal-body"><div class="mb-3"><label class="form-label fw-semibold" for="passwordAkunPin">Password Akun</label><input class="form-control" type="password" id="passwordAkunPin" name="password_akun" autocomplete="current-password" required></div><div class="mb-3"><label class="form-label fw-semibold" for="pinHomeBaru">PIN Home</label><input class="form-control" type="password" id="pinHomeBaru" name="pin_home" inputmode="numeric" pattern="[0-9]{6}" minlength="6" maxlength="6" autocomplete="new-password" required></div><div><label class="form-label fw-semibold" for="konfirmasiPinHome">Ulangi PIN Home</label><input class="form-control" type="password" id="konfirmasiPinHome" name="konfirmasi_pin_home" inputmode="numeric" pattern="[0-9]{6}" minlength="6" maxlength="6" autocomplete="new-password" required></div><p class="small text-secondary mt-3 mb-0">Demi keamanan, masukkan password akun untuk menyimpan atau mengganti PIN.</p></div><div class="modal-footer border-0"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button><button type="submit" class="btn btn-primary">Simpan PIN</button></div></form></div></div></div>
     <div class="modal fade" id="modalUbahPassword" tabindex="-1" aria-labelledby="judulModalUbahPassword" aria-hidden="true"><div class="modal-dialog modal-dialog-centered"><div class="modal-content atlas-password-modal"><form id="formUbahPassword" action="<?= site_url('akun/ubah-password') ?>" method="post">
 <?= csrf_field() ?>
 <div class="modal-header border-0 pb-1"><div><div class="small fw-bold text-uppercase atlas-password-eyebrow">Keamanan Akun</div><h5 class="modal-title fw-bold" id="judulModalUbahPassword">Ubah Password</h5><p class="text-secondary small mb-0">Perbarui password untuk menjaga keamanan akun ATLAS.</p></div><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button></div>
@@ -614,5 +620,54 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 });
 </script>
+
+<?php if ($atlasHomeAktif): ?>
+<nav class="atlas-home-bottom-nav" aria-label="Navigasi ATLAS Home">
+    <a href="<?= site_url('home/saku-baiman') ?>" class="<?= uri_string()==='home/saku-baiman'?'is-active':'' ?>"><i class="bi bi-grid-1x2"></i><span>Dashboard</span></a>
+    <a href="<?= site_url('home/saku-baiman/transaksi') ?>" class="<?= str_starts_with(uri_string(),'home/saku-baiman/transaksi')?'is-active':'' ?>"><i class="bi bi-receipt"></i><span>Transaksi</span></a>
+    <button type="button" class="nav-quick" data-bs-toggle="modal" data-bs-target="#atlasQuickExpenseModal"><span class="quick-circle"><i class="bi bi-plus-lg"></i></span><span>Pengeluaran</span></button>
+    <a href="<?= site_url('home/saku-baiman/tabungan') ?>" class="<?= str_starts_with(uri_string(),'home/saku-baiman/tabungan')?'is-active':'' ?>"><i class="bi bi-wallet2"></i><span>Tabungan</span></a>
+    <button type="button" data-bs-toggle="modal" data-bs-target="#atlasHomeMoreModal"><i class="bi bi-grid-3x3"></i><span>Lainnya</span></button>
+</nav>
+
+<div class="modal fade" id="atlasHomeMoreModal" tabindex="-1" aria-hidden="true">
+ <div class="modal-dialog modal-dialog-centered"><div class="modal-content border-0 rounded-4 shadow">
+  <div class="modal-header"><h5 class="modal-title fw-bold">Menu ATLAS Home</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button></div>
+  <div class="modal-body"><div class="atlas-home-more-grid">
+   <a href="<?= site_url('home/saku-baiman/rekening') ?>"><i class="bi bi-bank"></i>Rekening</a>
+   <a href="<?= site_url('home/daftar-belanja') ?>"><i class="bi bi-basket"></i>Belanja</a>
+   <a href="<?= site_url('home/saku-baiman/pemasukan-tetap') ?>"><i class="bi bi-calendar-plus"></i>Pemasukan Tetap</a>
+   <a href="<?= site_url('home/saku-baiman/pengeluaran-tetap') ?>"><i class="bi bi-calendar-minus"></i>Pengeluaran Tetap</a>
+   <a href="<?= site_url('home/saku-baiman/penutupan-buku') ?>"><i class="bi bi-journal-check"></i>Penutupan Buku</a>
+   <a href="<?= site_url('home/saku-baiman/laporan') ?>"><i class="bi bi-bar-chart-line"></i>Laporan</a>
+   <a href="<?= site_url('home/rapor') ?>"><i class="bi bi-mortarboard"></i>Rapor</a>
+   <a href="<?= site_url('home/pwa/perangkat') ?>"><i class="bi bi-phone"></i>Perangkat PWA</a>
+  </div>
+  <button type="button" id="atlasInstallPwa" class="btn btn-outline-primary w-100 mb-2" hidden><i class="bi bi-download me-2"></i>Pasang ATLAS Home</button>
+  </div>
+ </div></div>
+</div>
+
+<div class="modal fade atlas-quick-expense" id="atlasQuickExpenseModal" tabindex="-1" aria-labelledby="atlasQuickExpenseTitle" aria-hidden="true">
+ <div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+  <div class="modal-header"><div><div class="small text-white-50">CATAT CEPAT</div><h5 class="modal-title" id="atlasQuickExpenseTitle">Tambah Pengeluaran</h5></div><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Tutup"></button></div>
+  <form id="atlasQuickExpenseForm" action="<?= site_url('home/saku-baiman/transaksi/quick-store') ?>" data-data-url="<?= site_url('home/saku-baiman/transaksi/quick-data') ?>" method="post">
+   <div class="modal-body">
+    <?= csrf_field() ?><input type="hidden" name="_quick_input" value="1"><input type="hidden" name="type" value="expense">
+    <div class="mb-3"><label class="form-label fw-semibold" for="atlasQuickAmount">Nominal (Rp)</label><input class="form-control amount-field" id="atlasQuickAmount" type="number" name="items[0][amount]" min="1" step="1" inputmode="numeric" placeholder="0" required></div>
+    <div class="mb-3"><label class="form-label fw-semibold" for="atlasQuickDate">Tanggal</label><input class="form-control" id="atlasQuickDate" type="date" name="transaction_date" value="<?= date('Y-m-d') ?>" required></div>
+    <div class="mb-3"><label class="form-label fw-semibold" for="atlasQuickItem">Nama pengeluaran</label><input class="form-control" id="atlasQuickItem" name="items[0][item_name]" maxlength="150" placeholder="Contoh: Belanja makan" required></div>
+    <div class="mb-3"><label class="form-label fw-semibold" for="atlasQuickCategory">Kategori</label><select class="form-select" id="atlasQuickCategory" name="items[0][category_id]" required><option value="">Pilih kategori</option></select></div>
+    <div class="mb-3"><label class="form-label fw-semibold" for="atlasQuickSubcategory">Subkategori</label><select class="form-select" id="atlasQuickSubcategory" name="items[0][subcategory_id]" data-items="[]"><option value="">Tanpa subkategori</option></select></div>
+    <div><label class="form-label fw-semibold" for="atlasQuickDescription">Keterangan (opsional)</label><textarea class="form-control" id="atlasQuickDescription" name="description" rows="2" placeholder="Tambahkan keterangan"></textarea></div>
+   </div>
+   <div class="modal-footer border-0 pt-0"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button><button type="submit" id="atlasQuickSubmit" class="btn btn-primary px-4"><i class="bi bi-check2-circle me-2"></i>Simpan Pengeluaran</button></div>
+  </form>
+ </div></div>
+</div>
+<script src="<?= base_url('assets/js/atlas-home-mobile.js') ?>?v=1.0.0"></script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('<?= base_url('home/service-worker.js') ?>',{scope:'<?= base_url('home/') ?>'}).catch(()=>{}));}</script>
+<?php endif; ?>
+
 </body>
 </html>

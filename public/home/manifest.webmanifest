@@ -1,0 +1,16 @@
+{
+  "id": "./pwa",
+  "name": "ATLAS Home",
+  "short_name": "ATLAS Home",
+  "description": "Workspace pribadi ATLAS untuk keuangan dan kebutuhan sehari-hari.",
+  "start_url": "./pwa",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f3f6fa",
+  "theme_color": "#102e42",
+  "icons": [
+    {"src": "../assets/img/logo.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "../assets/img/logo.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

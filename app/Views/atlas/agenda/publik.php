@@ -48,7 +48,7 @@ body{background:#f3f6fa;color:#24364b}
 <h1 class="h2 fw-bold mb-2">Agenda Kegiatan</h1>
 <p class="text-white-50 mb-3">Informasi jadwal dan kegiatan yang dipublikasikan oleh ATLAS.</p>
 <nav class="d-flex flex-wrap gap-2">
-<a href="<?= site_url('office/agenda') ?>" class="btn btn-light btn-sm rounded-pill px-3"><i class="bi bi-calendar3 me-1"></i>Agenda</a>
+<a href="<?= site_url('agenda') ?>" class="btn btn-light btn-sm rounded-pill px-3"><i class="bi bi-calendar3 me-1"></i>Agenda</a>
 <a href="<?= site_url('tugas') ?>" class="btn btn-outline-light btn-sm rounded-pill px-3"><i class="bi bi-list-check me-1"></i>Progres Tugas</a>
 </nav>
 </div>

@@ -1,0 +1,10 @@
+[16-Dec-2026 13:51:04 Asia/Jakarta] PHP Fatal error:  Uncaught Error: Class "CodeIgniter\Exceptions\InvalidArgumentException" not found in /home/aria9771/public_html/atlas.arianitwins.my.id/vendor/codeigniter4/framework/system/Config/DotEnv.php:190
+Stack trace:
+#0 /home/aria9771/public_html/atlas.arianitwins.my.id/vendor/codeigniter4/framework/system/Config/DotEnv.php(140): CodeIgniter\Config\DotEnv->sanitizeValue('WRITEPATH . 'se...')
+#1 /home/aria9771/public_html/atlas.arianitwins.my.id/vendor/codeigniter4/framework/system/Config/DotEnv.php(88): CodeIgniter\Config\DotEnv->normaliseVariable('app.sessionSave...')
+#2 /home/aria9771/public_html/atlas.arianitwins.my.id/vendor/codeigniter4/framework/system/Config/DotEnv.php(45): CodeIgniter\Config\DotEnv->parse()
+#3 /home/aria9771/public_html/atlas.arianitwins.my.id/vendor/codeigniter4/framework/system/Boot.php(226): CodeIgniter\Config\DotEnv->load()
+#4 /home/aria9771/public_html/atlas.arianitwins.my.id/vendor/codeigniter4/framework/system/Boot.php(55): CodeIgniter\Boot::loadDotEnv(Object(Config\Paths))
+#5 /home/aria9771/public_html/atlas.arianitwins.my.id/public/index.php(59): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+#6 {main}
+  thrown in /home/aria9771/public_html/atlas.arianitwins.my.id/vendor/codeigniter4/framework/system/Config/DotEnv.php on line 190

@@ -23,8 +23,7 @@
         <div class="text-center mb-4">
             <div class="atlas-mark">ATLAS<span>.</span></div>
             <div class="text-secondary small mt-1">Adaptive Task, Life & Activity System</div>
-            <h1 class="h5 fw-bold mt-4 mb-1">Masuk ke ATLAS</h1>
-            <p class="text-secondary small">Gunakan akun ATLAS Anda untuk melanjutkan.</p>
+           
         </div>
         <?php foreach (['pesan_info' => 'info', 'pesan_gagal' => 'danger'] as $kunci => $jenis): ?>
             <?php if ($pesan = session()->getFlashdata($kunci)): ?>
