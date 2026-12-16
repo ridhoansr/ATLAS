@@ -112,3 +112,16 @@
 @media(max-width:1199.98px){.office-dashboard .od-visual-chart{min-height:300px}.office-dashboard .od-dpa-chart-list{max-height:220px}}
 @media(max-width:575.98px){.office-dashboard .od-visual-chart{min-height:0}.office-dashboard .od-total-chart-body{gap:.5rem;min-height:185px}.office-dashboard .od-total-chart-visual{flex-basis:125px}.office-dashboard .od-budget-percent{font-size:1.45rem}.office-dashboard .od-chart-legend-item,.office-dashboard .od-chart-legend-item strong{font-size:.68rem}.office-dashboard .od-chart-total,.office-dashboard .od-chart-total strong{font-size:.68rem}.office-dashboard .od-dpa-chart-values{font-size:.62rem}.office-dashboard .od-dpa-chart-list{max-height:260px}}
 @media(prefers-reduced-motion:reduce){.office-dashboard .od-budget-donut,.office-dashboard .od-dpa-chart-track>span,.office-dashboard .od-dpa-chart-item{transition:none}}
+
+
+/* Donut Agenda dan Tugas: kedalaman 3D, animasi halus, dan tooltip */
+.office-dashboard .od-donut-large{perspective:900px;transform-style:preserve-3d}
+.office-dashboard .od-donut-large .od-donut-svg{display:block;width:100%;height:auto;overflow:visible;filter:drop-shadow(0 9px 7px rgba(23,53,91,.13));transform:rotateX(9deg);transform-origin:50% 50%;transition:transform .35s cubic-bezier(.2,.75,.25,1),filter .35s ease}
+.office-dashboard .od-donut-large:hover .od-donut-svg{transform:rotateX(0) scale(1.045);filter:drop-shadow(0 15px 11px rgba(23,53,91,.2))}
+.office-dashboard .od-donut-segment-shadow{opacity:.42;filter:brightness(.72);pointer-events:none}
+.office-dashboard .od-donut-segment{cursor:help;stroke-linejoin:round;transition:stroke-width .22s ease,filter .22s ease,opacity .22s ease}
+.office-dashboard .od-donut-segment:hover{stroke-width:15;filter:brightness(1.13) drop-shadow(0 3px 3px rgba(18,44,78,.28));opacity:1}
+.office-dashboard .od-donut-segment:focus{outline:none;stroke-width:15}
+.office-dashboard .od-donut-large:hover .od-donut-segment-shadow{opacity:.55}
+@media(max-width:575.98px){.office-dashboard .od-donut-large .od-donut-svg{transform:rotateX(6deg)}}
+@media(prefers-reduced-motion:reduce){.office-dashboard .od-donut-large .od-donut-svg,.office-dashboard .od-donut-segment{transition:none}}
